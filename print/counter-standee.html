@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CLUTCHPRINT AI — Printable Counter QR Standee | T FIX®</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/standee.css">
+</head>
+<body class="theme-light" data-lang-mode="both">
+  <!-- Non-printing Configuration Toolbar -->
+  <aside class="toolbar" aria-label="Standee Print Controls">
+    <div class="toolbar-inner">
+      <div class="toolbar-group">
+        <a class="tb-btn tb-link" href="index.html">Back to CLUTCHPRINT AI</a>
+        <div class="tb-seg" role="group" aria-label="Standee Theme">
+          <button id="theme-light" type="button" class="tb-btn" aria-pressed="true">Print Light</button>
+          <button id="theme-dark" type="button" class="tb-btn" aria-pressed="false">Display Dark</button>
+        </div>
+        <div class="tb-seg" role="group" aria-label="Standee Language">
+          <button id="lang-both" type="button" class="tb-btn" aria-pressed="true">EN + മലയാളം</button>
+          <button id="lang-en" type="button" class="tb-btn" aria-pressed="false">English</button>
+          <button id="lang-ml" type="button" class="tb-btn" aria-pressed="false">മലയാളം</button>
+        </div>
+      </div>
+
+      <div class="toolbar-group wifi-inputs">
+        <label class="tb-field">
+          <span>Guest Wi-Fi SSID (Optional)</span>
+          <input id="wifi-ssid" type="text" maxlength="64" placeholder="e.g. TFIX-Print-WiFi">
+        </label>
+        <label class="tb-field">
+          <span>Password</span>
+          <input id="wifi-pass" type="text" maxlength="64" placeholder="Leave blank if open">
+        </label>
+        <button id="print-btn" type="button" class="tb-btn tb-primary">Print A4 Standee</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Printable A4 Counter Standee -->
+  <main class="sheet-wrap">
+    <article class="standee-sheet" aria-label="T FIX Counter Portal Standee">
+      <div class="sheet-frame">
+        <header class="standee-head">
+          <div class="brand-lockup">
+            <div class="brand-emblem" aria-hidden="true">
+              <svg viewBox="-6 -6 301 260" width="44" height="40">
+                <path d="M0 0.3H288.7L144.3 246.6Z M31.1 18.5L144.5 212L257.9 18.5Z M92 37H198V59H158V171H131V59H92Z" fill="currentColor" fill-rule="nonzero"/>
+              </svg>
+            </div>
+            <div>
+              <p class="brand-kicker">POWERED BY T FIX®</p>
+              <h1 class="brand-title">CLUTCHPRINT AI</h1>
+            </div>
+          </div>
+          <div class="express-pill">
+            <span class="lang-en">EXPRESS #CP COUNTER</span>
+            <span class="lang-ml">എക്സ്പ്രസ് #CP കൗണ്ടർ</span>
+          </div>
+        </header>
+
+        <section class="hero-copy">
+          <h2 class="hero-en lang-en">Scan to Upload &amp; Print Directly</h2>
+          <p class="hero-ml lang-ml">നേരിട്ട് അപ്‌ലോഡ് ചെയ്ത് പ്രിന്റ് ചെയ്യാൻ സ്കാൻ ചെയ്യൂ</p>
+          <p class="sub-en lang-en">Skip WhatsApp or USB transfers — upload from your phone, verify exact rates, and track your #CP token.</p>
+          <p class="sub-ml lang-ml">വാട്സാപ്പ് / പെൻഡ്രൈവ് കാത്തിരിപ്പ് ഒഴിവാക്കി ഫോണിൽ നിന്ന് നേരിട്ട് ഫയലുകൾ അപ്‌ലോഡ് ചെയ്ത് #CP ടോക്കൺ നേടൂ.</p>
+        </section>
+
+        <section class="qr-stage" id="qr-stage">
+          <div class="qr-card">
+            <p class="qr-tag">
+              <span class="lang-en">PORTAL QR · SCAN WITH CAMERA</span>
+              <span class="lang-ml">ഫോൺ ക്യാമറ ഉപയോഗിച്ച് സ്കാൻ ചെയ്യുക</span>
+            </p>
+            <div id="portal-qr" class="qr-target" aria-label="QR code for https://print.tfix.in/?from=counter"></div>
+            <p class="qr-url">https://print.tfix.in/?from=counter</p>
+          </div>
+
+          <div class="qr-card wifi-card" id="wifi-card" hidden>
+            <p class="qr-tag">
+              <span class="lang-en">SHOP GUEST WI-FI</span>
+              <span class="lang-ml">ഷോപ്പ് ഗസ്റ്റ് Wi-Fi</span>
+            </p>
+            <div id="wifi-qr" class="qr-target" aria-label="Guest Wi-Fi QR Code"></div>
+            <p class="qr-url" id="wifi-label"></p>
+          </div>
+        </section>
+
+        <section class="steps-grid" aria-label="3-Step Upload Flow">
+          <div class="step-box">
+            <span class="step-num">01</span>
+            <h3 class="lang-en">Upload &amp; Check Pages</h3>
+            <p class="step-ml lang-ml">ഫയലുകൾ അപ്‌ലോഡ് ചെയ്ത് പേജുകൾ പരിശോധിക്കുക</p>
+            <p class="step-detail">PDF, JPG, PNG, DOCX, PPTX · Up to 10 files</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">02</span>
+            <h3 class="lang-en">Pay UPI or at Counter</h3>
+            <p class="step-ml lang-ml">നിരക്ക് പരിശോധിച്ച് UPI / കൗണ്ടറിൽ പണമടയ്ക്കുക</p>
+            <p class="step-detail">Staff-verified release · No hidden fees</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">03</span>
+            <h3 class="lang-en">Collect with #CP Token</h3>
+            <p class="step-ml lang-ml">#CP ടോക്കൺ കാണിച്ച് പ്രിന്റുകൾ കൈപ്പറ്റുക</p>
+            <p class="step-detail">Live status &amp; ready browser alerts</p>
+          </div>
+        </section>
+
+        <section class="perks-strip" aria-label="Portal Benefits">
+          <div class="perk-item">
+            <strong class="lang-en">CLUTCH Rewards</strong>
+            <span class="lang-ml">CLUTCH റിവാർഡ്സ്</span>
+            <p class="lang-en">Earn ₹5 credit for every ₹100 completed prints.</p>
+            <p class="lang-ml">ഓരോ ₹100 പ്രിന്റിംഗിനും ₹5 റിവാർഡ് ക്രെഡിറ്റ്.</p>
+          </div>
+          <div class="perk-item">
+            <strong class="lang-en">25 Free PDF Tools</strong>
+            <span class="lang-ml">25 സൗജന്യ PDF ടൂളുകൾ</span>
+            <p class="lang-en">Merge, compress, passport sheet &amp; blank-page scan in browser.</p>
+            <p class="lang-ml">Merge, Compress, Passport Sheet — ഫോണിൽ തന്നെ തയ്യാറാക്കാം.</p>
+          </div>
+          <div class="perk-item">
+            <strong class="lang-en">Same-Day B&amp;W Saver</strong>
+            <span class="lang-ml">സെയിം-ഡേ B&amp;W ലാഭം</span>
+            <p class="lang-en">Daily B&amp;W minimum applies only once per mobile per day.</p>
+            <p class="lang-ml">ഒരു ദിവസത്തെ ആദ്യ B&amp;W ഓർഡറിൽ മാത്രം മിനിമം ചാർജ്.</p>
+          </div>
+        </section>
+
+        <footer class="standee-foot">
+          <div class="foot-addr">
+            <strong>T FIX® | Trouble &amp; Tech</strong>
+            <span>South Pipeline Road, CUSAT PO, Kalamassery, Kochi 682022</span>
+          </div>
+          <div class="foot-links">
+            <span>print.tfix.in</span>
+            <span>·</span>
+            <span>tfix.in</span>
+            <span>·</span>
+            <span>repair.tfix.in</span>
+          </div>
+        </footer>
+      </div>
+    </article>
+  </main>
+
+  <script src="assets/vendor/qrcode.min.js"></script>
+  <script src="assets/standee.js"></script>
+</body>
+</html>

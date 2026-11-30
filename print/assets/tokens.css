@@ -1,0 +1,57 @@
+/* CLUTCHPRINT AI — Design System Tokens (Powered by T FIX®) */
+:root {
+  color-scheme: dark;
+
+  /* Core Obsidian & Graphite Palette */
+  --bg-obsidian: #0B0D10;
+  --surface-base: #14171C;
+  --surface-elevated: #1B1F25;
+  --surface-subtle: #222730;
+  --surface-input: #101318;
+
+  /* Champagne Gold Accents */
+  --gold-primary: #D9BC7A;
+  --gold-hover: #E6CF96;
+  --gold-deep: #B5934B;
+  --gold-ink: #0B0D10;
+  --gold-tint: rgba(217, 188, 122, 0.12);
+  --gold-border: rgba(217, 188, 122, 0.36);
+
+  /* Accessible Typography Hierarchy */
+  --text-primary: #F4F4F5;
+  --text-secondary: #B2B6BF;
+  --text-muted: #8E95A2;
+
+  /* Structural Borders */
+  --border-default: #30343B;
+  --border-strong: #464C56;
+
+  /* Semantic States */
+  --semantic-success: #34D399;
+  --semantic-success-bg: rgba(52, 211, 153, 0.12);
+  --semantic-success-border: rgba(52, 211, 153, 0.35);
+
+  --semantic-warning: #F59E0B;
+  --semantic-warning-bg: rgba(245, 158, 11, 0.12);
+  --semantic-warning-border: rgba(245, 158, 11, 0.38);
+
+  --semantic-error: #F87171;
+  --semantic-error-bg: rgba(248, 113, 113, 0.12);
+  --semantic-error-border: rgba(248, 113, 113, 0.4);
+
+  /* Typography */
+  --font-sans: "Inter", "Noto Sans Malayalam", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* Radii & Spacing */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --container-max: 1240px;
+  --touch-min: 44px;
+  --touch-cta: 48px;
+
+  /* Geometric Scroll Parallax Progress */
+  --scroll-p: 0;
+}

@@ -1,0 +1,1350 @@
+/* CLUTCHPRINT AI — Core Application Logic (Hostinger PHP & Server-Reference Parity) */
+(() => {
+  "use strict";
+
+  const SHOP = {
+    whatsapp: "919656369773",
+    phone: "+919656369773",
+    mapQuery: "T FIX, South Pipeline Road, CUSAT PO, Kalamassery 682022",
+    googleReview: "https://g.page/r/Cb1isOl2ImLuECk/review",
+    hours: {
+      0: ["09:30", "21:30"],
+      1: ["08:30", "21:30"],
+      2: ["08:30", "21:30"],
+      3: ["08:30", "21:30"],
+      4: ["08:30", "21:30"],
+      5: ["08:30", "21:30"],
+      6: ["08:30", "21:30"]
+    },
+    upi: {
+      id: "8907724736@okbizaxis",
+      mc: "5251"
+      /* NOTE: Never store or display UPI payee name anywhere */
+    }
+  };
+
+  /* Authoritative rates matching Server-Reference/app/config.py & pricing.py */
+  const RATES = {
+    A4: { bw: { single: 2, double: 3, min: 10 }, colour: { single: 10, double: 15 } },
+    A3: { bw: { single: 5, double: 7, min: 15 }, colour: { single: 15, double: 20 } }
+  };
+
+  const API = window.CLUTCHPRINT_API_BASE || "api/";
+  const MAX_FILES = 10;
+  const MAX_FILE_MB = 25;
+  const MAX_ORDER_MB = 60;
+  const ALLOWED_EXT = ["pdf", "jpg", "jpeg", "png", "docx", "pptx", "ppt"];
+  const STORE_ORDERS = "tprint-orders";
+  const STORE_ME = "clutch-me";
+  const STORE_LANG = "tfix-print-lang";
+  const STORE_ALERTS = "clutch-alerts";
+  const STORE_GROUPS = "clutch-groups";
+  const CODE_RE = /^(CP-\d{3,9}|TP[A-Z0-9]{6})$/;
+
+  /* ============ State ============ */
+  let lang = "en";
+  try {
+    const saved = localStorage.getItem(STORE_LANG);
+    if (saved === "ml" || saved === "en") lang = saved;
+  } catch {}
+
+  const defaults = {
+    color: false,
+    doubleside: false,
+    paper_size: "A4",
+    orientation: "portrait",
+    duplex_edge: "long",
+    pages_per_sheet: 1,
+    copies: 1
+  };
+
+  let files = [];
+  let nextId = 1;
+  let uploadState = "idle"; // idle | uploading | failed
+  let currentOrderCode = null;
+  let counterMode = false;
+  let counterDismissed = false;
+  const orderCache = {};
+  let joinGroup = null;
+  const grpCache = {};
+  let srvOnline = null;
+  let shopOpen = false;
+  let greenStats = null;
+  let pdfLibPromise = null;
+  let pdfJsPromise = null;
+  let qrLibPromise = null;
+  let rzpLibPromise = null;
+  let lastQrUrl = "";
+
+  /* ============ DOM & Utilities ============ */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const icon = (name, size = 18, cls = "") => window.CPIcons.svg(name, size, cls);
+  const t = (key, vars) => {
+    const dict = window.CPI18N[lang] || window.CPI18N.en;
+    let str = dict[key] || window.CPI18N.en[key] || key;
+    if (vars) for (const [k, v] of Object.entries(vars)) str = str.split("{" + k + "}").join(String(v));
+    return str;
+  };
+  const rupee = n => "₹" + (Math.round(n * 100) / 100).toLocaleString("en-IN");
+  const formatSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+  const extOf = name => (String(name).split(".").pop() || "").toLowerCase();
+
+  function el(tag, props = {}, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") node.className = v;
+      else if (k === "text") node.textContent = v;
+      else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) node.setAttribute(k, String(v));
+    }
+    kids.flat().forEach(c => { if (c != null && c !== false) node.append(c); });
+    return node;
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const box = $("#toast");
+    box.textContent = msg;
+    box.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.classList.remove("is-visible"), 2800);
+  }
+
+  async function copyText(str, okMsg) {
+    try { await navigator.clipboard.writeText(str); toast(okMsg); }
+    catch { toast(str); }
+  }
+
+  /* Local vendor first, CDN fallback for live deployment */
+  function loadScriptSeq(urls) {
+    return new Promise((resolve, reject) => {
+      let i = 0;
+      const attempt = () => {
+        if (i >= urls.length) { reject(new Error("Script unavailable")); return; }
+        const s = document.createElement("script");
+        s.src = urls[i++];
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => { s.remove(); attempt(); };
+        document.head.append(s);
+      };
+      attempt();
+    });
+  }
+
+  function loadPdfLib() {
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    if (!pdfLibPromise) {
+      pdfLibPromise = loadScriptSeq([
+        "assets/vendor/pdf-lib.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"
+      ]).then(() => window.PDFLib || Promise.reject(new Error("PDFLib missing")));
+      pdfLibPromise.catch(() => { pdfLibPromise = null; });
+    }
+    return pdfLibPromise;
+  }
+
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (!pdfJsPromise) {
+      pdfJsPromise = loadScriptSeq([
+        "assets/vendor/pdf.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
+      ]).then(() => {
+        if (!window.pdfjsLib) throw new Error("pdfjsLib missing");
+        const localWorker = document.currentScript || !!document.querySelector('script[src*="assets/vendor/pdf.min.js"]');
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = localWorker
+          ? "assets/vendor/pdf.worker.min.js"
+          : "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        return window.pdfjsLib;
+      });
+      pdfJsPromise.catch(() => { pdfJsPromise = null; });
+    }
+    return pdfJsPromise;
+  }
+
+  function loadQrLib() {
+    if (window.QRCode) return Promise.resolve(window.QRCode);
+    if (!qrLibPromise) {
+      qrLibPromise = loadScriptSeq([
+        "assets/vendor/qrcode.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+      ]).then(() => window.QRCode || Promise.reject(new Error("QRCode missing")));
+      qrLibPromise.catch(() => { qrLibPromise = null; });
+    }
+    return qrLibPromise;
+  }
+
+  function loadRazorpayJs() {
+    if (window.Razorpay) return Promise.resolve(window.Razorpay);
+    if (!rzpLibPromise) {
+      rzpLibPromise = loadScriptSeq(["https://checkout.razorpay.com/v1/checkout.js"])
+        .then(() => window.Razorpay || Promise.reject(new Error("Razorpay Checkout unavailable")));
+      rzpLibPromise.catch(() => { rzpLibPromise = null; });
+    }
+    return rzpLibPromise;
+  }
+
+  async function startRazorpayPayment(o, amount, errEl, btnEl) {
+    errEl.hidden = true;
+    const origText = t("rzpPayBtn", { amt: rupee(amount) });
+    btnEl.disabled = true;
+    btnEl.textContent = t("rzpCreating");
+    try {
+      const r = await fetch(API + "create-order.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: o.code, token: o.token })
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.order_id || !data.key_id) {
+        throw new Error(data.error || t("rzpCreateFail"));
+      }
+      const RazorpayCtor = await loadRazorpayJs();
+      const me = loadMe();
+      let settled = false;
+      const rzp = new RazorpayCtor({
+        key: data.key_id,
+        amount: data.amount,
+        currency: data.currency || "INR",
+        name: "CLUTCHPRINT AI — T FIX®",
+        description: "Print Order #" + o.code,
+        order_id: data.order_id,
+        prefill: { name: (me && me.name) || "", contact: me && me.phone ? "+91" + me.phone : "" },
+        theme: { color: "#D9BC7A" },
+        handler: async resp => {
+          settled = true;
+          btnEl.disabled = true;
+          btnEl.textContent = t("rzpVerifying");
+          try {
+            const vr = await fetch(API + "verify-payment.php", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                code: o.code,
+                token: o.token,
+                razorpay_payment_id: resp.razorpay_payment_id,
+                razorpay_order_id: resp.razorpay_order_id,
+                razorpay_signature: resp.razorpay_signature
+              })
+            });
+            const vd = await vr.json().catch(() => ({}));
+            if (!vr.ok || !vd.verified) {
+              throw new Error(vd.error || t("rzpVerifyFail"));
+            }
+            toast(t("rzpPaidReceipt", { id: resp.razorpay_payment_id }));
+            await refreshOrders();
+          } catch (ve) {
+            errEl.textContent = (ve && ve.message) || t("rzpVerifyFail");
+            errEl.hidden = false;
+            btnEl.disabled = false;
+            btnEl.textContent = origText;
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            if (!settled) {
+              btnEl.disabled = false;
+              btnEl.textContent = origText;
+              errEl.textContent = t("rzpDismissed");
+              errEl.hidden = false;
+            }
+          }
+        }
+      });
+      rzp.on("payment.failed", failEvt => {
+        settled = true;
+        const msg = failEvt && failEvt.error && failEvt.error.description ? failEvt.error.description : t("rzpFailed");
+        errEl.textContent = msg;
+        errEl.hidden = false;
+        btnEl.disabled = false;
+        btnEl.textContent = origText;
+      });
+      rzp.open();
+    } catch (err) {
+      errEl.textContent = (err && err.message) || t("rzpCreateFail");
+      errEl.hidden = false;
+      btnEl.disabled = false;
+      btnEl.textContent = origText;
+    }
+  }
+
+  /* ============ Exact Server-Reference Pricing Parity ============ */
+  function tprintCost(pages, colour, double, copies, size, pps, applyMin) {
+    const r = RATES[size][colour ? "colour" : "bw"];
+    const printPages = Math.ceil(pages / Math.max(1, pps || 1));
+    let sheets, odd = 0, base;
+    if (double) {
+      odd = printPages % 2;
+      sheets = Math.floor(printPages / 2);
+      base = sheets * r.double + odd * r.single;
+    } else {
+      sheets = printPages;
+      base = sheets * r.single;
+    }
+    base *= copies;
+    let total = base;
+    if (!colour && applyMin) {
+      total = (printPages > 1 && double) ? base - r.double + RATES[size].bw.min : base - r.single + RATES[size].bw.min;
+    }
+    return { total, sheets: (sheets + odd) * copies, minApplied: !colour && applyMin };
+  }
+
+  function parseRange(str, total) {
+    const s = String(str || "").replace(/\s+/g, "");
+    if (!s) return null;
+    if (!/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(s)) return null;
+    const set = new Set();
+    for (const part of s.split(",")) {
+      const [a, b = a] = part.split("-").map(Number);
+      if (a < 1 || a > b || (total != null && b > total) || b - a > 5000) return null;
+      for (let p = a; p <= b; p++) set.add(p);
+    }
+    return [...set].sort((x, y) => x - y);
+  }
+
+  function selectedPages(f) {
+    if (!f.range) return f.pages;
+    const list = parseRange(f.range, f.pages);
+    return list ? list.length : null;
+  }
+
+  /* Magic-byte header sanity check before queueing upload */
+  async function verifyMagicBytes(file, ext) {
+    const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+    if (ext === "pdf") {
+      const txt = new TextDecoder("latin1").decode(head);
+      return txt.includes("%PDF-");
+    }
+    if (ext === "jpg" || ext === "jpeg") return head[0] === 0xFF && head[1] === 0xD8 && head[2] === 0xFF;
+    if (ext === "png") return head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4E && head[3] === 0x47;
+    if (ext === "docx" || ext === "pptx") return head[0] === 0x50 && head[1] === 0x4B; // ZIP PK header
+    return true; // .ppt legacy OLE
+  }
+
+  /* Lightweight binary PDF fallback page counter if PDF.js is unavailable offline */
+  async function fallbackPdfPageCount(file) {
+    try {
+      const buf = new Uint8Array(await file.slice(0, Math.min(file.size, 2 * 1048576)).arrayBuffer());
+      const str = new TextDecoder("latin1").decode(buf);
+      const m = str.match(/\/Count\s+(\d+)/g);
+      if (m && m.length) {
+        const nums = m.map(x => parseInt(x.replace(/[^\d]/g, ""), 10)).filter(Boolean);
+        if (nums.length) return Math.max(...nums);
+      }
+      const leaves = str.match(/\/Type\s*\/Page\b(?!s)/g);
+      if (leaves && leaves.length) return leaves.length;
+    } catch {}
+    return null;
+  }
+
+  async function inspectFile(f) {
+    if (f.ext === "jpg" || f.ext === "jpeg" || f.ext === "png") {
+      f.pages = 1;
+      renderFiles();
+      return;
+    }
+    if (f.ext !== "pdf") {
+      f.pages = null;
+      renderFiles();
+      return;
+    }
+    f.counting = true;
+    renderFiles();
+    try {
+      const lib = await loadPdfJs();
+      const bytes = new Uint8Array(await f.file.arrayBuffer());
+      const doc = await lib.getDocument({ data: bytes }).promise;
+      f.pages = doc.numPages;
+      f.counting = false;
+      renderFiles();
+      await scanPdfPages(f, doc);
+      doc.destroy();
+    } catch {
+      f.pages = await fallbackPdfPageCount(f.file);
+      f.counting = false;
+      renderFiles();
+    }
+  }
+
+  async function scanPdfPages(f, doc) {
+    const upto = Math.min(doc.numPages, 60);
+    const blank = [], colour = [];
+    const c = document.createElement("canvas"), ctx = c.getContext("2d", { willReadFrequently: true });
+    f.scan = { blank, colour, checked: 0, total: doc.numPages, done: false };
+    for (let i = 1; i <= upto; i++) {
+      if (!files.includes(f)) return;
+      const page = await doc.getPage(i), v0 = page.getViewport({ scale: 1 });
+      const v = page.getViewport({ scale: 64 / Math.max(1, v0.width) });
+      c.width = Math.max(1, Math.ceil(v.width)); c.height = Math.max(1, Math.ceil(v.height));
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: ctx, viewport: v }).promise;
+      page.cleanup();
+      const d = ctx.getImageData(0, 0, c.width, c.height).data;
+      let ink = 0, col = 0, n = c.width * c.height;
+      for (let k = 0; k < d.length; k += 4) {
+        const mx = Math.max(d[k], d[k + 1], d[k + 2]), mn = Math.min(d[k], d[k + 1], d[k + 2]);
+        if (mn < 235) ink++;
+        if (mx - mn > 48 && mx > 60) col++;
+      }
+      if (ink / n < 0.0015) blank.push(i);
+      else if (col / n > 0.002) colour.push(i);
+      f.scan.checked = i;
+      if (i % 10 === 0 || i === upto) renderFiles();
+    }
+    f.scan.done = true;
+    renderFiles();
+  }
+
+  /* ============ Shop Hours (Asia/Kolkata) & Server Status ============ */
+  function nowIST() {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
+    }).formatToParts(new Date());
+    const get = k => parts.find(p => p.type === k).value;
+    return {
+      day: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday")),
+      mins: (+get("hour") % 24) * 60 + +get("minute")
+    };
+  }
+  const toMins = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  function fmt12(s) { let [h, m] = s.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + String(m).padStart(2, "0") + " " + ap; }
+
+  function updateStatusCards() {
+    const { day, mins } = nowIST();
+    const [openStr, closeStr] = SHOP.hours[day];
+    shopOpen = mins >= toMins(openStr) && mins < toMins(closeStr);
+    let when = "";
+    if (!shopOpen) {
+      const before = mins < toMins(openStr);
+      const nd = before ? day : (day + 1) % 7;
+      when = (before ? t("today") : t("tomorrow")) + " " + fmt12(SHOP.hours[nd][0]);
+    }
+    $("#st-shop-val").textContent = shopOpen ? t("stShopOpen", { close: fmt12(closeStr) }) : t("stShopClosed", { when });
+    $("#st-shop-dot").className = "dot " + (shopOpen ? "dot-ok" : "dot-warn");
+    $("#st-shop-sub").textContent = openStr + " – " + closeStr + " IST";
+
+    $("#st-order-val").textContent = t("stOrderOn");
+    $("#st-order-dot").className = "dot dot-ok";
+    $("#st-order-sub").textContent = shopOpen ? "24/7 upload · live pricing check" : t("stOrderNoteClosed");
+
+    $("#st-pickup-val").textContent = shopOpen ? t("stPickupOpen") : t("stPickupClosed", { when });
+    $("#st-pickup-dot").className = "dot " + (shopOpen ? "dot-ok" : "dot-warn");
+    $("#st-pickup-sub").textContent = "South Pipeline Rd, Kalamassery";
+
+    if (srvOnline === true) {
+      $("#st-srv-val").textContent = t("stServerOn");
+      $("#st-srv-dot").className = "dot dot-ok";
+    } else if (srvOnline === false) {
+      $("#st-srv-val").textContent = t("stServerOff");
+      $("#st-srv-dot").className = "dot " + (shopOpen ? "dot-err" : "dot-warn");
+    } else {
+      $("#st-srv-val").textContent = t("stServerChk");
+      $("#st-srv-dot").className = "dot dot-warn";
+    }
+  }
+
+  async function checkServer() {
+    try {
+      const r = await fetch(API + "server.php", { cache: "no-store" });
+      srvOnline = r.ok ? !!(await r.json()).online : false;
+    } catch { srvOnline = false; }
+    updateStatusCards();
+    renderPass();
+  }
+
+  /* ============ Workspace Actions & Rendering ============ */
+  function hideFormError() { $("#form-error").hidden = true; }
+  function showFormError(msg) { const e = $("#form-error"); e.textContent = msg; e.hidden = false; }
+
+  async function addFiles(fileList) {
+    hideFormError();
+    uploadState = "idle";
+    for (const file of fileList) {
+      const ext = extOf(file.name);
+      if (!ALLOWED_EXT.includes(ext)) { showFormError(t("errType", { f: file.name })); continue; }
+      if (file.size > MAX_FILE_MB * 1048576) { showFormError(t("errBig", { f: file.name, max: MAX_FILE_MB })); continue; }
+      if (files.length >= MAX_FILES) { showFormError(t("errMany", { max: MAX_FILES })); break; }
+      if (!(await verifyMagicBytes(file, ext))) { showFormError(t("errMime", { f: file.name })); continue; }
+
+      const f = {
+        id: nextId++,
+        file,
+        name: file.name,
+        ext,
+        pages: null,
+        counting: false,
+        range: "",
+        rangeOpen: false,
+        blankSkipped: 0,
+        uploadStatus: "queued",
+        color: defaults.color,
+        doubleside: defaults.doubleside,
+        paper_size: defaults.paper_size,
+        orientation: defaults.orientation,
+        duplex_edge: defaults.duplex_edge,
+        pages_per_sheet: defaults.pages_per_sheet,
+        copies: defaults.copies,
+        scan: null
+      };
+      files.push(f);
+      inspectFile(f);
+    }
+    renderFiles();
+  }
+
+  function addGeneratedFile(bytes, name, hint = {}) {
+    const file = new File([bytes], name, { type: "application/pdf" });
+    addFiles([file]).then(() => {
+      const f = files.find(x => x.file === file);
+      if (f) {
+        if (hint.color != null) f.color = hint.color;
+        if (hint.doubleside != null) f.doubleside = hint.doubleside;
+        renderFiles();
+      }
+      toast(t("tlAddedPrint", { f: name }));
+      $("#workspace").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  function validPhone(raw) {
+    let d = String(raw || "").replace(/\D+/g, "");
+    if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+    else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+    return /^[6-9]\d{9}$/.test(d) ? d : null;
+  }
+
+  async function openPreviewModal(f) {
+    const modal = $("#preview-modal"), title = $("#preview-title"), body = $("#preview-body");
+    title.textContent = f.name + " · " + formatSize(f.file.size);
+    body.replaceChildren(el("p", { class: "text-secondary", text: "Loading local preview…" }));
+    modal.hidden = false;
+
+    try {
+      if (f.ext === "jpg" || f.ext === "jpeg" || f.ext === "png") {
+        const u = URL.createObjectURL(f.file);
+        const im = el("img", { src: u, alt: f.name, style: "max-height:65vh;margin:0 auto;border-radius:8px;" });
+        im.onload = () => URL.revokeObjectURL(u);
+        body.replaceChildren(im);
+      } else if (f.ext === "pdf") {
+        const pdfjs = await loadPdfJs();
+        const doc = await pdfjs.getDocument({ data: await f.file.arrayBuffer() }).promise;
+        const page = await doc.getPage(1);
+        const v = page.getViewport({ scale: 1.25 });
+        const c = document.createElement("canvas");
+        c.width = Math.round(v.width); c.height = Math.round(v.height);
+        c.style.margin = "0 auto";
+        await page.render({ canvasContext: c.getContext("2d"), viewport: v }).promise;
+        page.cleanup(); doc.destroy();
+        body.replaceChildren(
+          el("p", { class: "file-meta", style: "margin-bottom:8px;", text: "Page 1 preview (" + (f.pages || "?") + " total pages)" }),
+          c
+        );
+      } else {
+        body.replaceChildren(el("p", { class: "text-secondary", text: "Preview unavailable for Office formats in browser. File integrity verified and ready for print server conversion." }));
+      }
+    } catch {
+      body.replaceChildren(el("p", { class: "text-secondary", text: "Local preview could not render this document offline. Upload submission remains unaffected." }));
+    }
+  }
+
+  function renderFileCard(f, idx) {
+    const metaParts = [
+      f.ext.toUpperCase(),
+      formatSize(f.file.size),
+      f.counting ? t("counting") : f.pages == null ? t("atShopPages") : (f.pages === 1 ? t("page1") : t("pagesN", { n: f.pages }))
+    ];
+    const selN = selectedPages(f);
+    const est = selN == null ? null : tprintCost(selN, f.color, f.doubleside, f.copies, f.paper_size, f.pages_per_sheet, idx === 0);
+
+    const statusBadge = f.uploadStatus === "failed"
+      ? el("span", { class: "badge badge-err", text: t("fileStatusFailed") })
+      : f.uploadStatus === "uploading"
+        ? el("span", { class: "badge badge-gold", text: t("fileStatusUploading", { p: "" }).replace("… %", "…") })
+        : el("span", { class: "badge badge-neutral", text: est ? rupee(est.total) : t("fileStatusReady") });
+
+    const seg = (label, key, optA, optB) => el("div", { class: "seg-group", role: "group", "aria-label": label + " — " + f.name },
+      ...[[false, optA], [true, optB]].map(([val, txt]) =>
+        el("button", {
+          type: "button",
+          class: "seg-btn",
+          "aria-pressed": String(f[key] === val),
+          text: txt,
+          onclick: () => { f[key] = val; renderFiles(); }
+        })
+      )
+    );
+
+    const copiesCtrl = el("div", { class: "stepper-ctrl", "aria-label": t("optCopies") },
+      el("button", { type: "button", text: "−", "aria-label": t("optCopies") + " -", onclick: () => { f.copies = Math.max(1, f.copies - 1); renderFiles(); } }),
+      el("span", { text: "×" + f.copies }),
+      el("button", { type: "button", text: "+", "aria-label": t("optCopies") + " +", onclick: () => { f.copies = Math.min(500, f.copies + 1); renderFiles(); } })
+    );
+
+    const paperSel = el("select", { class: "select-compact", "aria-label": t("optPaper") },
+      el("option", { value: "A4", selected: f.paper_size === "A4", text: "A4" }),
+      el("option", { value: "A3", selected: f.paper_size === "A3", text: "A3" })
+    );
+    paperSel.addEventListener("change", () => { f.paper_size = paperSel.value; renderFiles(); });
+
+    const orientSel = el("select", { class: "select-compact", "aria-label": t("optOrient") },
+      el("option", { value: "portrait", selected: f.orientation === "portrait", text: t("portrait") }),
+      el("option", { value: "landscape", selected: f.orientation === "landscape", text: t("landscape") })
+    );
+    orientSel.addEventListener("change", () => { f.orientation = orientSel.value; });
+
+    const ppsSel = el("select", { class: "select-compact", "aria-label": t("optPps") },
+      ...[1, 2, 4, 6].map(n => el("option", { value: String(n), selected: f.pages_per_sheet === n, text: n === 1 ? "1/sh" : n + "/sh" }))
+    );
+    ppsSel.addEventListener("change", () => { f.pages_per_sheet = Number(ppsSel.value); renderFiles(); });
+
+    const rangeBtn = el("button", {
+      type: "button",
+      class: "btn btn-ghost",
+      text: f.rangeOpen ? t("choosePages") : t("allPages"),
+      onclick: () => {
+        f.rangeOpen = !f.rangeOpen;
+        if (!f.rangeOpen) { f.range = ""; f.blankSkipped = 0; }
+        renderFiles();
+      }
+    });
+
+    const rangeInp = el("input", {
+      type: "text",
+      class: "input-field",
+      style: "margin-top:10px;",
+      placeholder: t("rangePh"),
+      value: f.range,
+      hidden: !f.rangeOpen,
+      "aria-label": t("choosePages") + " — " + f.name
+    });
+    const rangeErr = el("p", { class: "file-meta", style: "color:var(--semantic-error);", hidden: true });
+    const checkRange = () => {
+      const bad = f.range && !parseRange(f.range, f.pages);
+      rangeErr.hidden = !bad;
+      rangeErr.textContent = f.pages ? t("rangeErr", { n: f.pages }) : t("rangeErrU");
+    };
+    rangeInp.addEventListener("input", () => {
+      f.range = rangeInp.value.trim();
+      f.blankSkipped = 0;
+      checkRange();
+      renderSummary();
+    });
+    checkRange();
+
+    let scanNode = null;
+    if (f.scan) {
+      const s = f.scan;
+      if (!s.done) {
+        scanNode = el("p", { class: "file-meta", style: "margin-top:8px;color:var(--gold-primary);", text: t("tipScanning", { i: s.checked, n: Math.min(s.total, 60) }) });
+      } else if (s.blank.length && s.blank.length < s.total && !f.range) {
+        const keep = [];
+        for (let i = 1; i <= s.total; i++) if (!s.blank.includes(i)) keep.push(i);
+        scanNode = el("div", { class: "alert-banner alert-info" },
+          el("span", { text: t("tipBlank", { n: s.blank.length, p: s.blank.join(", "), rs: rupee(s.blank.length * 2) }) }),
+          el("button", { type: "button", class: "btn btn-ghost", text: t("tipApply"), onclick: () => { f.range = keep.join(","); f.rangeOpen = true; f.blankSkipped = s.blank.length; renderFiles(); } })
+        );
+      } else if (s.colour.length && !f.color) {
+        scanNode = el("p", { class: "file-meta", style: "margin-top:8px;color:var(--text-secondary);", text: t("tipColourInfo", { p: s.colour.slice(0, 8).join(", ") }) });
+      }
+    }
+
+    return el("li", { class: "file-card", "data-fid": String(f.id) },
+      el("div", { class: "file-card-top" },
+        el("div", { class: "file-name-row" },
+          el("p", { class: "file-name", text: (idx + 1) + ". " + f.name }),
+          el("p", { class: "file-meta", text: metaParts.join(" · ") })
+        ),
+        el("div", { class: "file-actions" },
+          statusBadge,
+          el("button", { type: "button", class: "icon-btn", "aria-label": t("previewBtn") + " " + f.name, title: t("previewBtn"), onclick: () => openPreviewModal(f) }, icon("eye", 16)),
+          el("button", { type: "button", class: "icon-btn", disabled: idx === 0, "aria-label": t("moveUpBtn"), title: t("moveUpBtn"), onclick: () => { const tmp = files[idx - 1]; files[idx - 1] = f; files[idx] = tmp; renderFiles(); } }, icon("up", 16)),
+          el("button", { type: "button", class: "icon-btn", disabled: idx === files.length - 1, "aria-label": t("moveDownBtn"), title: t("moveDownBtn"), onclick: () => { const tmp = files[idx + 1]; files[idx + 1] = f; files[idx] = tmp; renderFiles(); } }, icon("down", 16)),
+          el("button", { type: "button", class: "icon-btn", "aria-label": t("removeBtn") + " " + f.name, title: t("removeBtn"), onclick: () => { files = files.filter(x => x.id !== f.id); renderFiles(); } }, icon("trash", 16))
+        )
+      ),
+      el("div", { class: "file-controls-grid" },
+        seg(t("optInk"), "color", t("bw"), t("color")),
+        seg(t("optSides"), "doubleside", t("single"), t("duplex")),
+        copiesCtrl,
+        paperSel,
+        orientSel,
+        ppsSel,
+        rangeBtn
+      ),
+      rangeInp,
+      rangeErr,
+      scanNode
+    );
+  }
+
+  function computeSummary() {
+    let total = 0, totalPages = 0, totalSheets = 0, unknown = 0, anyMin = false;
+    const rows = files.map((f, i) => {
+      const p = selectedPages(f);
+      if (p == null) {
+        unknown++;
+        return { name: f.name, pages: null, cost: null, minApplied: false };
+      }
+      const q = tprintCost(p, f.color, f.doubleside, f.copies, f.paper_size, f.pages_per_sheet, i === 0);
+      total += q.total;
+      totalPages += p * f.copies;
+      totalSheets += q.sheets;
+      if (q.minApplied) anyMin = true;
+      return { name: f.name, pages: p * f.copies, sheets: q.sheets, cost: q.total, minApplied: q.minApplied };
+    });
+    return { total, totalPages, totalSheets, unknown, anyMin, rows };
+  }
+
+  function renderSummary() {
+    const s = computeSummary();
+    $("#sum-docs").textContent = String(files.length);
+    $("#sum-pages").textContent = files.length ? s.totalPages + (s.unknown ? "+" : "") : "0";
+    $("#sum-sheets").textContent = files.length ? s.totalSheets + (s.unknown ? "+" : "") : "0";
+    $("#sum-total").textContent = rupee(s.total) + (s.unknown ? " +" : "");
+
+    $("#summary-breakdown").replaceChildren(...s.rows.map(r =>
+      el("li", {},
+        el("span", { text: r.name + (r.pages != null ? " (" + r.pages + "p · " + r.sheets + " sh)" : " (pages checked on server)") + (r.minApplied ? " · Daily B&W Min" : "") }),
+        el("strong", { text: r.cost != null ? rupee(r.cost) : "At import" })
+      )
+    ));
+    $("#summary-note").textContent = t("sumMinNote", { a4: RATES.A4.bw.min, a3: RATES.A3.bw.min }) + (s.unknown ? " " + t("sumUnknownNote") : "");
+    $("#clear-all-btn").disabled = files.length === 0;
+    const sendBtn = $("#send-btn");
+    if (uploadState !== "uploading") {
+      sendBtn.textContent = uploadState === "failed" ? t("retryBtn") : t("sendBtn");
+    }
+    updateStepper();
+  }
+
+  function renderFiles() {
+    $("#file-list").replaceChildren(...files.map((f, i) => renderFileCard(f, i)));
+    renderSummary();
+  }
+
+  function updateStepper() {
+    const activeOrder = currentOrderCode && orderCache[currentOrderCode];
+    const hasFiles = files.length > 0;
+    $("#step-01").dataset.state = activeOrder ? "done" : hasFiles ? "done" : "active";
+    $("#step-02").dataset.state = activeOrder ? "done" : hasFiles ? "active" : "idle";
+    $("#step-03").dataset.state = activeOrder ? (activeOrder.status === "received" ? "active" : "done") : "idle";
+    $("#step-04").dataset.state = activeOrder ? (["ready", "collected"].includes(activeOrder.status) ? "done" : "active") : "idle";
+  }
+
+  /* ============ Order Submission with Retry Preservation ============ */
+  function submitOrder() {
+    hideFormError();
+    const name = $("#cust-name").value.trim();
+    const phone = validPhone($("#cust-phone").value);
+    if (!name) { showFormError(t("errName")); $("#cust-name").focus(); return; }
+    if (!phone) { showFormError(t("errPhone")); $("#cust-phone").focus(); return; }
+    if (!files.length) { showFormError(t("errFiles")); return; }
+    if (files.some(f => f.range && !parseRange(f.range, f.pages))) { showFormError(t("errRange")); return; }
+    if (files.reduce((acc, f) => acc + f.file.size, 0) > MAX_ORDER_MB * 1048576) {
+      showFormError(t("errTotal", { max: MAX_ORDER_MB })); return;
+    }
+
+    const sum = computeSummary();
+    const fd = new FormData();
+    fd.append("name", name);
+    fd.append("phone", phone);
+    fd.append("notes", $("#cust-notes").value.trim());
+    if (joinGroup) fd.append("group", joinGroup.code);
+    if (!sum.unknown) fd.append("est_total", String(sum.total));
+    fd.append("options", JSON.stringify(files.map(f => ({
+      color: f.color,
+      doubleside: f.doubleside,
+      duplex_edge: f.duplex_edge,
+      paper_size: f.paper_size,
+      orientation: f.orientation,
+      pages_per_sheet: f.pages_per_sheet,
+      copies: f.copies,
+      pages_range: (f.range || "").replace(/\s+/g, ""),
+      est_pages: f.pages,
+      blank_skipped: f.range ? (f.blankSkipped || 0) : 0
+    }))));
+    files.forEach(f => fd.append("files[]", f.file, f.name));
+
+    const btn = $("#send-btn"), barWrap = $("#upload-progress"), barFill = $("#upload-progress-fill");
+    uploadState = "uploading";
+    btn.disabled = true;
+    barWrap.hidden = false;
+    barFill.style.width = "0%";
+    files.forEach(f => { f.uploadStatus = "uploading"; });
+    renderFiles();
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", API + "order.php");
+    xhr.upload.onprogress = ev => {
+      if (!ev.lengthComputable) return;
+      const pct = Math.round((ev.loaded / ev.total) * 100);
+      barFill.style.width = pct + "%";
+      btn.textContent = t("uploadingBtn", { p: pct });
+    };
+    const markFailed = msg => {
+      uploadState = "failed";
+      btn.disabled = false;
+      barWrap.hidden = true;
+      files.forEach(f => { f.uploadStatus = "failed"; });
+      renderFiles();
+      showFormError(msg || t("errNet"));
+    };
+    xhr.onerror = () => markFailed(t("errNet"));
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch {}
+      if (xhr.status !== 201 || !data.code) {
+        markFailed(data.error || t("errNet"));
+        return;
+      }
+      uploadState = "idle";
+      btn.disabled = false;
+      barWrap.hidden = true;
+      saveOrder({ code: data.code, token: data.token, at: Date.now() });
+      saveMe({ name, phone });
+      currentOrderCode = data.code;
+      files = [];
+      $("#cust-notes").value = "";
+      renderFiles();
+      toast("#" + data.code + " confirmed.");
+      refreshOrders();
+      $("#order-pass").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    xhr.send(fd);
+  }
+
+  /* ============ Order Pass, Payment & Rewards ============ */
+  const loadLocalOrders = () => { try { const v = JSON.parse(localStorage.getItem(STORE_ORDERS) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const saveOrders = l => { try { localStorage.setItem(STORE_ORDERS, JSON.stringify(l.slice(0, 20))); } catch {} };
+  const saveOrder = o => saveOrders([o, ...loadLocalOrders().filter(x => x.code !== o.code)]);
+  const loadMe = () => { try { const v = JSON.parse(localStorage.getItem(STORE_ME) || "null"); return v && v.phone ? v : null; } catch { return null; } };
+  const saveMe = v => { try { localStorage.setItem(STORE_ME, JSON.stringify(v)); } catch {} };
+  const orderLink = o => o && o.token ? location.origin + location.pathname + "?order=" + encodeURIComponent(o.code) + "&t=" + encodeURIComponent(o.token) : location.origin + location.pathname + "#workspace";
+
+  async function refreshOrders() {
+    const list = loadLocalOrders().sort((a, b) => (b.at || 0) - (a.at || 0));
+    if (!currentOrderCode && list.length) currentOrderCode = list[0].code;
+    await Promise.all(list.filter(o => o.token).map(async o => {
+      try {
+        const r = await fetch(API + "status.php?code=" + encodeURIComponent(o.code) + "&t=" + encodeURIComponent(o.token), { cache: "no-store" });
+        if (r.ok) orderCache[o.code] = await r.json();
+      } catch {}
+    }));
+    renderPass();
+  }
+
+  function upiLink(o, amount) {
+    /* Strict rule compliance: Omit UPI payee name (pn) completely */
+    const q = new URLSearchParams({
+      pa: SHOP.upi.id,
+      mc: SHOP.upi.mc,
+      am: Number(amount).toFixed(2),
+      cu: "INR",
+      tn: o.code
+    });
+    return "upi://pay?" + q.toString().replace(/\+/g, "%20").replace(/%40/g, "@");
+  }
+
+  function renderQR(url) {
+    if (lastQrUrl === url) return;
+    lastQrUrl = url;
+    const box = $("#qr-box");
+    box.classList.remove("has-qr");
+    box.textContent = "QR · #CP";
+    loadQrLib().then(QR => {
+      box.replaceChildren();
+      box.classList.add("has-qr");
+      new QR(box, { text: url, width: 96, height: 96, colorDark: "#0B0D10", colorLight: "#FFFFFF" });
+    }).catch(() => {
+      box.classList.remove("has-qr");
+      box.textContent = "Token Link Ready";
+    });
+  }
+
+  function renderPass() {
+    const list = loadLocalOrders().sort((a, b) => (b.at || 0) - (a.at || 0));
+    const o = list.find(x => x.code === currentOrderCode) || list[0];
+    $("#my-orders").hidden = list.length < 2;
+    $("#my-orders-list").replaceChildren(...list.slice(0, 6).map(x =>
+      el("button", {
+        type: "button",
+        class: "cat-tab",
+        "aria-selected": String(o && x.code === o.code),
+        text: "#" + x.code,
+        onclick: () => { currentOrderCode = x.code; renderPass(); }
+      })
+    ));
+
+    if (!o) {
+      $("#token-number").textContent = "#CP-···";
+      $("#token-badge").textContent = t("bPreview");
+      $("#token-badge").className = "badge badge-neutral";
+      $("#qr-box").classList.remove("has-qr");
+      $("#qr-box").textContent = "T FIX®";
+      $("#pass-status").textContent = t("passEmpty");
+      $("#pass-total").textContent = "—";
+      $("#pass-file-list").replaceChildren();
+      $("#pay-box").replaceChildren();
+      $("#copy-token-btn").disabled = true;
+      $("#copy-link-btn").disabled = true;
+      renderRewards(null);
+      updateStepper();
+      return;
+    }
+
+    const s = orderCache[o.code];
+    const st = s ? s.status : "pending";
+    const statusMap = {
+      pending: ["bPending", "badge-neutral", srvOnline ? "pPendingOn" : "pPendingOff"],
+      received: ["bReceived", "badge-gold", "pReceived"],
+      paid: ["bPaid", "badge-gold", "pPaid"],
+      printing: ["bPrinting", "badge-gold", "pPrinting"],
+      ready: ["bReady", "badge-ok", "pReady"],
+      collected: ["bCollected", "badge-ok", "pCollected"],
+      cancelled: ["bCancelled", "badge-err", "pCancelled"]
+    };
+    const [bKey, bCls, pKey] = statusMap[st] || statusMap.pending;
+    const tokStr = "#" + o.code;
+    $("#token-number").textContent = tokStr;
+    $("#token-badge").textContent = t(bKey);
+    $("#token-badge").className = "badge " + bCls;
+    $("#copy-token-btn").disabled = false;
+    $("#copy-link-btn").disabled = false;
+    $("#copy-token-btn").onclick = () => copyText(tokStr, t("copiedTok", { tok: tokStr }));
+    $("#copy-link-btn").onclick = () => copyText(orderLink(o), t("copiedLink"));
+    renderQR(orderLink(o));
+
+    const amount = s && s.confirmed_total != null ? s.confirmed_total : s && s.est_total;
+    const confirmed = !!(s && s.confirmed_total != null);
+    const amtText = amount != null ? rupee(amount) : "";
+    $("#pass-total").textContent = amount != null ? amtText + (confirmed ? "" : " " + t("estTag")) : t("atShopPrice");
+    $("#pass-status").textContent = t(pKey, { amt: amtText }) + (s && s.group ? " · Group: " + s.group.title : "");
+
+    $("#pass-file-list").replaceChildren(...((s && s.files) || []).map(f =>
+      el("li", { style: "display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--border-default);" },
+        el("span", { text: f.error ? f.name + " — " + t("problemLbl") + " " + f.error : f.name + (f.pages ? " (" + f.pages + "p × " + f.copies + ")" : "") }),
+        el("strong", { text: f.cost != null ? rupee(f.cost) : "" })
+      )
+    ));
+
+    const payBox = $("#pay-box");
+    const canPayOnline = o.token && !["paid", "printing", "ready", "collected", "cancelled"].includes(st)
+      && !(s && s.razorpay_payment_id) && amount != null && Number(amount) >= 1;
+    if (s && s.razorpay_payment_id) {
+      payBox.replaceChildren(
+        el("div", { class: "alert-banner alert-ok", style: "margin-top:12px;" },
+          el("span", { text: t("rzpPaidReceipt", { id: s.razorpay_payment_id }) })
+        )
+      );
+    } else if (canPayOnline) {
+      const mobile = window.matchMedia("(pointer: coarse)").matches;
+      const rzpErr = el("div", { id: "rzp-error", class: "alert-banner alert-error", role: "alert", hidden: true });
+      const rzpBtn = el("button", {
+        type: "button",
+        id: "rzp-pay-btn",
+        class: "btn btn-primary",
+        style: "width:100%;margin-bottom:10px;",
+        text: t("rzpPayBtn", { amt: rupee(amount) }),
+        onclick: () => startRazorpayPayment(o, amount, rzpErr, rzpBtn)
+      });
+      const showUpiDetails = st === "received" && confirmed;
+      payBox.replaceChildren(el("div", { class: "bulk-box" },
+        rzpBtn,
+        rzpErr,
+        showUpiDetails ? (mobile ? el("a", { class: "btn btn-secondary", style: "width:100%;margin-bottom:10px;", href: upiLink(o, amount), text: t("upiPayBtn", { amt: rupee(amount) }) }) : null) : null,
+        showUpiDetails ? el("details", { open: !mobile },
+          el("summary", { style: "cursor:pointer;font-weight:600;", text: t("upiShowQr") }),
+          el("img", { class: "upi-qr-img", src: "assets/gpay-qr.png", alt: "Verified counter payment QR for UPI " + SHOP.upi.id, width: "492", height: "492", loading: "lazy" })
+        ) : null,
+        showUpiDetails ? el("div", { style: "display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-family:var(--font-mono);font-size:13px;" },
+          el("span", { class: "text-secondary", text: t("upiIdLbl") }),
+          el("strong", { text: SHOP.upi.id }),
+          el("button", { type: "button", class: "btn btn-ghost", text: t("upiCopyBtn"), onclick: () => copyText(SHOP.upi.id, t("copiedUpi")) })
+        ) : null,
+        showUpiDetails ? el("p", { class: "file-meta", style: "margin-top:8px;", text: t("upiNote", { tok: tokStr }) }) : null
+      ));
+    } else {
+      payBox.replaceChildren();
+    }
+
+    renderAlertBox(o, st);
+    renderRewards(s);
+    updateStepper();
+  }
+
+  function renderRewards(s) {
+    const r = s && s.rewards;
+    $("#rw-balance").textContent = rupee(r ? r.balance : 0);
+    const pct = r && r.step ? Math.min(100, Math.max(0, ((r.step - r.next_in) / r.step) * 100)) : 0;
+    $("#rw-bar").style.width = pct + "%";
+    const info = [];
+    if (r) {
+      info.push(t("rwNext", { n: rupee(r.next_in).replace("₹", "") }));
+      if (r.order_reward > 0) info.push(t("rwEarned", { r: r.order_reward }));
+      else if (s.status !== "collected" && s.status !== "cancelled") info.push(t("rwSoon"));
+    }
+    $("#rw-meta").textContent = info.join(" · ");
+    const hist = (r && r.history) || [];
+    $("#rw-hist-wrap").hidden = !hist.length;
+    $("#rw-hist").replaceChildren(...hist.map(h =>
+      el("li", { style: "display:flex;justify-content:space-between;gap:8px;padding:4px 0;" },
+        el("span", { text: (h.kind === "credit" ? t("rwCredit", { code: h.code || "", amt: h.amount }) : t("rwUsed")) }),
+        el("strong", { text: (h.points > 0 ? "+" : "−") + rupee(Math.abs(h.points)) })
+      )
+    ));
+  }
+
+  /* ============ Ready Web Push Alerts ============ */
+  const alertsOn = () => { try { return JSON.parse(localStorage.getItem(STORE_ALERTS) || "[]"); } catch { return []; } };
+  function renderAlertBox(o, status) {
+    const box = $("#alert-box"), btn = $("#alert-btn"), note = $("#alert-note");
+    const show = o && o.token && !["ready", "collected", "cancelled"].includes(status);
+    box.hidden = !show;
+    if (!show) return;
+    const pushSupported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    if (!pushSupported) { btn.disabled = true; note.textContent = t("alertNo"); note.hidden = false; return; }
+    if (Notification.permission === "denied") { btn.disabled = true; note.textContent = t("alertBlocked"); note.hidden = false; return; }
+    const active = alertsOn().includes(o.code);
+    btn.disabled = active;
+    btn.textContent = active ? t("alertOn") : t("alertBtn");
+    btn.onclick = async () => {
+      try {
+        if (await Notification.requestPermission() !== "granted") return;
+        const reg = await navigator.serviceWorker.register("sw.js");
+        await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          const k = await (await fetch(API + "push.php?action=key", { cache: "no-store" })).json();
+          const b64 = k.key.replace(/-/g, "+").replace(/_/g, "/");
+          const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+        }
+        const res = await fetch(API + "push.php?action=subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: o.code, token: o.token, endpoint: sub.endpoint })
+        });
+        if (res.ok) {
+          localStorage.setItem(STORE_ALERTS, JSON.stringify([o.code, ...alertsOn().filter(c => c !== o.code)].slice(0, 20)));
+          toast(t("alertDone"));
+          renderPass();
+        }
+      } catch { toast(t("alertNo")); }
+    };
+  }
+
+  /* ============ Class / Group Orders ============ */
+  const loadGroups = () => { try { const v = JSON.parse(localStorage.getItem(STORE_GROUPS) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const saveGroups = l => { try { localStorage.setItem(STORE_GROUPS, JSON.stringify(l.slice(0, 10))); } catch {} };
+
+  function renderCounterBanner() {
+    const b = $("#counter-banner");
+    if (b) b.hidden = !counterMode || counterDismissed;
+  }
+
+  function renderJoinBanner() {
+    const b = $("#group-banner");
+    b.hidden = !joinGroup;
+    if (!joinGroup) return;
+    $("#group-join-title").textContent = joinGroup.title + " · " + joinGroup.code;
+  }
+
+  async function loadJoinGroup(code) {
+    try {
+      const r = await fetch(API + "group.php?action=info&code=" + encodeURIComponent(code), { cache: "no-store" });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d.status === "open") { joinGroup = d; renderJoinBanner(); }
+    } catch {}
+  }
+
+  async function createGroup() {
+    const errEl = $("#grp-err");
+    errEl.hidden = true;
+    const rawName = ($("#grp-name").value || $("#cust-name").value || "").trim();
+    const rawPhoneVal = ($("#grp-phone").value || $("#cust-phone").value || "").trim();
+    const phone = validPhone(rawPhoneVal);
+    if (!rawName || !phone) { errEl.textContent = t("grpNeedProfile"); errEl.hidden = false; return; }
+    const title = $("#grp-title").value.trim();
+    if (!title) { errEl.textContent = t("grpNeedTitle"); errEl.hidden = false; $("#grp-title").focus(); return; }
+    $("#grp-name").value = $("#cust-name").value = rawName;
+    $("#grp-phone").value = $("#cust-phone").value = phone;
+    saveMe(rawName, phone);
+    const btn = $("#grp-create"); btn.disabled = true;
+    try {
+      const r = await fetch(API + "group.php?action=create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          note: $("#grp-note").value.trim(),
+          deadline: $("#grp-deadline").value,
+          rep_name: rawName,
+          rep_phone: phone
+        })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.status !== 201) { errEl.textContent = d.error || "Unable to create group."; errEl.hidden = false; return; }
+      saveGroups([{ code: d.code, admin: d.admin, title: d.title }, ...loadGroups()]);
+      $("#grp-title").value = $("#grp-note").value = $("#grp-deadline").value = "";
+      toast(t("grpCreated"));
+      refreshGroups();
+    } finally { btn.disabled = false; }
+  }
+
+  async function refreshGroups() {
+    await Promise.all(loadGroups().map(async g => {
+      try {
+        const r = await fetch(API + "group.php?action=manage&code=" + encodeURIComponent(g.code) + "&admin=" + encodeURIComponent(g.admin), { cache: "no-store" });
+        if (r.ok) grpCache[g.code] = await r.json();
+      } catch {}
+    }));
+    renderGroups();
+  }
+
+  function renderGroups() {
+    $("#my-groups").replaceChildren(...loadGroups().map(g => {
+      const d = grpCache[g.code];
+      const link = location.origin + location.pathname + "?group=" + g.code;
+      const wa = "https://wa.me/?text=" + encodeURIComponent((d ? d.title : g.title) + " — " + link);
+      return el("div", { class: "file-card" },
+        el("div", { style: "display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;" },
+          el("div", {},
+            el("p", { class: "file-meta", text: "GROUP · " + g.code }),
+            el("p", { class: "file-name", text: d ? d.title : g.title })
+          ),
+          el("div", { style: "display:flex;flex-wrap:wrap;gap:8px;" },
+            el("a", { class: "btn btn-ghost", href: wa, target: "_blank", rel: "noopener noreferrer", text: t("grpShareWa") }),
+            el("button", { type: "button", class: "btn btn-ghost", text: t("grpCopy"), onclick: () => copyText(link, t("copiedLink")) })
+          )
+        )
+      );
+    }));
+  }
+
+  /* ============ Rates & Environmental Stats ============ */
+  function renderRates() {
+    const rows = [
+      [t("bw") + " · A4", RATES.A4.bw],
+      [t("color") + " · A4", RATES.A4.colour],
+      [t("bw") + " · A3", RATES.A3.bw],
+      [t("color") + " · A3", RATES.A3.colour]
+    ];
+    $("#rate-cards").replaceChildren(...rows.map(([label, r]) =>
+      el("div", { class: "surface-card", style: "padding:16px;" },
+        el("span", { class: "status-label", text: label }),
+        el("p", { style: "margin:8px 0 4px;font-size:1.3rem;font-weight:800;", text: rupee(r.single) + " / side" }),
+        el("p", { class: "file-meta", style: "color:var(--gold-primary);", text: rupee(r.double) + " duplex" })
+      )
+    ));
+    $("#rate-note").textContent = t("rateNote", { a4: RATES.A4.bw.min, a3: RATES.A3.bw.min });
+  }
+
+  async function loadGreen() {
+    try {
+      const r = await fetch(API + "stats.php", { cache: "no-store" });
+      if (r.ok) greenStats = await r.json();
+    } catch {}
+    $("#green-text").textContent = greenStats && greenStats.sheets_saved > 0
+      ? t("greenVal", { n: Number(greenStats.sheets_saved).toLocaleString("en-IN"), kg: greenStats.paper_kg })
+      : t("greenZero");
+  }
+
+  /* ============ Language Application ============ */
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $$("[data-i18n]").forEach(elNode => {
+      elNode.textContent = t(elNode.dataset.i18n, {
+        maxFiles: MAX_FILES,
+        maxFileMb: MAX_FILE_MB,
+        maxOrderMb: MAX_ORDER_MB,
+        y: String(new Date().getFullYear())
+      });
+    });
+    $$("[data-i18n-ph]").forEach(inp => { inp.placeholder = t(inp.dataset.i18nPh); });
+    $("#lang-btn").textContent = t("langBtn");
+    $("#lang-btn").setAttribute("aria-label", t("langAria"));
+
+    const bwBtn = $('[data-bulk="color"][data-val="0"]'), colBtn = $('[data-bulk="color"][data-val="1"]');
+    if (bwBtn && colBtn) {
+      bwBtn.setAttribute("aria-pressed", String(!defaults.color));
+      colBtn.setAttribute("aria-pressed", String(defaults.color));
+    }
+    const sBtn = $('[data-bulk="doubleside"][data-val="0"]'), dBtn = $('[data-bulk="doubleside"][data-val="1"]');
+    if (sBtn && dBtn) {
+      sBtn.setAttribute("aria-pressed", String(!defaults.doubleside));
+      dBtn.setAttribute("aria-pressed", String(defaults.doubleside));
+    }
+
+    renderRates();
+    updateStatusCards();
+    renderFiles();
+    renderPass();
+    renderGroups();
+    if (window.CPTools) {
+      window.CPTools.renderDirectory();
+      window.CPTools.renderWorkspace();
+    }
+  }
+
+  /* ============ Boot & Event Binding ============ */
+  function init() {
+    /* Mobile menu drawer */
+    const menuBtn = $("#menu-toggle"), drawer = $("#mobile-drawer");
+    menuBtn.addEventListener("click", () => {
+      const open = drawer.hidden;
+      drawer.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+    $$(".mobile-nav-link").forEach(a => a.addEventListener("click", () => {
+      drawer.hidden = true;
+      menuBtn.setAttribute("aria-expanded", "false");
+    }));
+
+    /* Dropzone */
+    const dz = $("#dropzone"), inp = $("#file-input");
+    dz.addEventListener("click", () => inp.click());
+    dz.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } });
+    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("is-drag"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("is-drag"));
+    dz.addEventListener("drop", e => {
+      e.preventDefault();
+      dz.classList.remove("is-drag");
+      if (e.dataTransfer && e.dataTransfer.files) addFiles([...e.dataTransfer.files]);
+    });
+    inp.addEventListener("change", () => { addFiles([...inp.files]); inp.value = ""; });
+    $("#add-more-btn").addEventListener("click", () => inp.click());
+
+    /* Clear-All Modal Confirmation */
+    const clrModal = $("#clear-modal");
+    $("#clear-all-btn").addEventListener("click", () => {
+      if (!files.length) return;
+      $("#clear-modal-body").textContent = t("clearConfirmBody", { n: files.length });
+      clrModal.hidden = false;
+    });
+    $("#clear-cancel").addEventListener("click", () => { clrModal.hidden = true; });
+    $("#clear-confirm").addEventListener("click", () => {
+      files = [];
+      uploadState = "idle";
+      clrModal.hidden = true;
+      renderFiles();
+    });
+
+    /* Preview Modal Close */
+    $("#preview-close").addEventListener("click", () => { $("#preview-modal").hidden = true; });
+    $("#preview-modal").addEventListener("click", e => { if (e.target.id === "preview-modal") e.target.hidden = true; });
+
+    /* Bulk Settings (explicit opt-in to apply to existing files — never silently overwrites!) */
+    $$("[data-bulk]").forEach(btn => btn.addEventListener("click", () => {
+      const k = btn.dataset.bulk, v = btn.dataset.val === "1";
+      defaults[k] = v;
+      $$(`[data-bulk="${k}"]`).forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    }));
+    $("#bulk-paper").addEventListener("change", e => { defaults.paper_size = e.target.value; });
+    $("#bulk-orient").addEventListener("change", e => { defaults.orientation = e.target.value; });
+    $("#bulk-pps").addEventListener("change", e => { defaults.pages_per_sheet = Number(e.target.value); });
+    $("#bulk-copies-minus").addEventListener("click", () => { defaults.copies = Math.max(1, defaults.copies - 1); $("#bulk-copies-val").textContent = String(defaults.copies); });
+    $("#bulk-copies-plus").addEventListener("click", () => { defaults.copies = Math.min(500, defaults.copies + 1); $("#bulk-copies-val").textContent = String(defaults.copies); });
+    $("#apply-all-btn").addEventListener("click", () => {
+      files.forEach(f => {
+        f.color = defaults.color;
+        f.doubleside = defaults.doubleside;
+        f.paper_size = defaults.paper_size;
+        f.orientation = defaults.orientation;
+        f.pages_per_sheet = defaults.pages_per_sheet;
+        f.copies = defaults.copies;
+      });
+      renderFiles();
+      if (files.length) toast(t("appliedAllMsg"));
+    });
+
+    /* Submission & Language */
+    $("#send-btn").addEventListener("click", submitOrder);
+    $("#lang-btn").addEventListener("click", () => {
+      lang = lang === "en" ? "ml" : "en";
+      try { localStorage.setItem(STORE_LANG, lang); } catch {}
+      applyLang();
+    });
+    $("#grp-create").addEventListener("click", createGroup);
+    $("#group-leave").addEventListener("click", () => { joinGroup = null; renderJoinBanner(); });
+    $("#counter-banner-close").addEventListener("click", () => { counterDismissed = true; renderCounterBanner(); });
+
+    /* Autofill saved local profile + keep Organizer fields synced */
+    const me = loadMe();
+    if (me) {
+      if (me.name) $("#cust-name").value = $("#grp-name").value = me.name;
+      if (me.phone) $("#cust-phone").value = $("#grp-phone").value = me.phone;
+    }
+    const syncPair = (a, b) => {
+      $(a).addEventListener("input", () => { $(b).value = $(a).value; });
+      $(b).addEventListener("input", () => { $(a).value = $(b).value; });
+    };
+    syncPair("#cust-name", "#grp-name");
+    syncPair("#cust-phone", "#grp-phone");
+
+    /* Location & review links */
+    $("#map-link").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(SHOP.mapQuery);
+    $("#call-link").href = "tel:" + SHOP.phone;
+    $("#wa-link").href = "https://wa.me/" + SHOP.whatsapp;
+    $("#review-link").href = SHOP.googleReview;
+
+    /* URL query deep links */
+    const params = new URLSearchParams(location.search);
+    const fromSrc = (params.get("from") || params.get("source") || "").trim().toLowerCase();
+    counterMode = fromSrc === "counter" || fromSrc === "shop";
+    renderCounterBanner();
+    const gCode = (params.get("group") || "").toUpperCase();
+    if (/^G[A-Z0-9]{5}$/.test(gCode)) loadJoinGroup(gCode);
+    const oCode = (params.get("order") || "").toUpperCase(), oTok = params.get("t") || "";
+    if (CODE_RE.test(oCode) && /^[a-f0-9]{32}$/.test(oTok)) {
+      if (!loadLocalOrders().some(x => x.code === oCode)) saveOrder({ code: oCode, token: oTok, at: Date.now() });
+      currentOrderCode = oCode;
+    }
+
+    if (counterMode && !currentOrderCode) {
+      requestAnimationFrame(() => {
+        const ws = $("#workspace");
+        if (ws) ws.scrollIntoView({ behavior: "auto", block: "start" });
+      });
+    }
+
+    /* Subtle Geometric Scroll Parallax */
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const onScroll = () => {
+        const denom = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        document.documentElement.style.setProperty("--scroll-p", (window.scrollY / denom).toFixed(4));
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    /* Initialise PDF Toolkit */
+    if (window.CPTools) {
+      window.CPTools.init({ $, el, icon, loadPdfLib, loadPdfJs, addGeneratedFile, toast, t });
+    }
+
+    applyLang();
+    refreshOrders();
+    checkServer();
+    loadGreen();
+    if (loadGroups().length) refreshGroups();
+
+    setInterval(updateStatusCards, 60000);
+    setInterval(() => { if (!document.hidden) { checkServer(); if (loadLocalOrders().length) refreshOrders(); } }, 30000);
+  }
+
+  /* Expose controlled test hook for offline automated E2E pricing & verification tests */
+  window.CPTestHooks = {
+    tprintCost,
+    parseRange,
+    validPhone,
+    getRates: () => RATES,
+    getUpiConfig: () => SHOP.upi,
+    getState: () => ({ files, lang, defaults, counterMode })
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

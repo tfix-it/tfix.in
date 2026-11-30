@@ -1,1723 +1,619 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLUTCHPRINT AI — T FIX® CUSAT | print.tfix.in</title>
-  <meta name="description" content="CLUTCHPRINT AI by T FIX® CUSAT: upload your files any time, pay by UPI, pick up your prints at the counter on Pipeline Road, Kalamassery." />
-  <meta name="theme-color" content="#07080a" />
-  <meta property="og:title" content="CLUTCHPRINT AI — T FIX® CUSAT" />
-  <meta property="og:description" content="Last-minute print? You're covered. Upload any time, pick up at T FIX® CUSAT." />
-  <meta property="og:url" content="https://print.tfix.in/" />
-  <meta property="og:image" content="https://print.tfix.in/og-image.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta property="og:site_name" content="ClutchPrint AI" />
-  <link rel="canonical" href="https://print.tfix.in/" />
-  <!-- Site name Google shows above the search result (instead of "print.tfix.in") -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>CLUTCHPRINT AI — Powered by T FIX® | Intelligent Document Printing</title>
+  <meta name="description" content="CLUTCHPRINT AI powered by T FIX®. Upload multiple documents, customise per-file print settings, process PDFs locally in browser, and track your print order seamlessly.">
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="canonical" href="https://print.tfix.in/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CLUTCHPRINT AI — Powered by T FIX®">
+  <meta property="og:description" content="Precision printing. Effortlessly. Upload multiple documents, configure individual print settings, and prepare PDFs locally.">
+  <meta property="og:url" content="https://print.tfix.in/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="CLUTCHPRINT AI — Powered by T FIX®">
+  <meta name="twitter:description" content="Upload multiple documents, customise individual print settings and manage printing in one secure workspace.">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/clutchprint.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "ClutchPrint AI",
-    "alternateName": ["ClutchPrintAI", "CLUTCHPRINT AI", "ClutchPrint AI by T FIX® CUSAT"],
-    "url": "https://print.tfix.in/"
+    "@type": "LocalBusiness",
+    "name": "T FIX® — CLUTCHPRINT AI",
+    "url": "https://print.tfix.in",
+    "telephone": "+919656369773",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "South Pipeline Road, CUSAT PO",
+      "addressLocality": "Kalamassery",
+      "addressRegion": "Kerala",
+      "postalCode": "682022",
+      "addressCountry": "IN"
+    },
+    "openingHours": ["Mo-Sa 08:30-21:30", "Su 09:30-21:30"]
   }
   </script>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
-  <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,800;1,900&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600;800&display=swap" rel="stylesheet" />
-  <!-- Tailwind is compiled ahead of time into assets/app.css (no runtime CDN). -->
-  <link rel="stylesheet" href="assets/app.css" />
-  <style>
-    :root {
-      --bg-deep: #07080a;
-      --bg-radial: #181a20;
-      --surface: rgba(20, 22, 27, 0.86);
-      --gold-light: #f3d97d;
-      --gold-mid: #d4af37;
-      --gold-dark: #9c7518;
-      --border-subtle: rgba(255, 255, 255, 0.09);
-      --border-gold: rgba(212, 175, 55, 0.36);
-    }
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    /* The page colour sits on <html> so the ▽ background layers (z-index -1/-2) show above it. */
-    html { scroll-behavior: smooth; color: #f8f9fa; font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(ellipse 80% 55% at 50% -10%, rgba(212, 175, 55, 0.13) 0%, rgba(212, 175, 55, 0.03) 38%, transparent 70%),
-        radial-gradient(circle at 50% 20%, var(--bg-radial) 0%, #0d0e12 52%, var(--bg-deep) 100%) fixed, var(--bg-deep); }
-    body { margin: 0; min-height: 100vh; overflow-x: hidden; background: transparent; }
-    section[id] { scroll-margin-top: 84px; }
-    .font-mono-tech { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, 'Noto Sans Malayalam', monospace; }
-    /* Malayalam: proper font; letter-spacing breaks conjunct letters, so turn it off */
-    html[lang="ml"] { font-family: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif; }
-    html[lang="ml"] [class*="tracking-"] { letter-spacing: normal !important; }
-    html[lang="ml"] h1, html[lang="ml"] h2 { line-height: 1.3; }
-    /* Background: a lattice of inverted triangles (the T FIX® ▽ emblem), concentric ▽ rings that
-       softly glow, and a gold glow. They follow the scroll slowly, over a FIXED range: --p is the
-       eased scroll progress 0..1, so top-to-bottom always moves the same small amount, however long the page. */
-    .tri-bg { position: fixed; inset: -12vh 0; z-index: -2; pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48.5' viewBox='0 0 56 48.5'%3E%3Cpath d='M0 .5H56M0 .5L28 49M56 .5L28 49' fill='none' stroke='%23d4af37' stroke-opacity='.1' stroke-width='1'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='194' viewBox='0 0 224 194'%3E%3Cpath d='M56 0.5H112L84 49Z' fill='%23d4af37' fill-opacity='.07'/%3E%3Cpath d='M140 97.5H196L168 146Z' fill='%23d4af37' fill-opacity='.05'/%3E%3C/svg%3E");
-      background-size: 56px 48.5px, 224px 194px;
-      background-position: 0 calc(var(--p, 0) * -96px), 0 calc(var(--p, 0) * -194px);
-      -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 100%);
-              mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 100%); }
-    .tri-glow { position: fixed; z-index: -1; pointer-events: none; left: 50%; top: 0; width: 120vmax; height: 120vmax;
-      transform: translate(-50%, calc(-55% + var(--p, 0) * 14vh)); opacity: calc(1 - var(--p, 0) * .4);
-      background: radial-gradient(circle, rgba(212,175,55,.10) 0%, rgba(212,175,55,.035) 28%, transparent 55%); }
-    .tri-rings { position: fixed; z-index: -1; pointer-events: none; left: 50%; top: 38vh; width: min(150vw, 1300px); height: auto;
-      transform: translate(-50%, -50%) rotate(calc(var(--p, 0) * 30deg)) scale(calc(1 + var(--p, 0) * .16)); opacity: .8; }
-    .tri-rings path { fill: none; stroke: url(#ring-g); stroke-width: 1; vector-effect: non-scaling-stroke; animation: ringBreath 9s ease-in-out infinite; transform-origin: 50% 40%; transform-box: view-box; }
-    .tri-rings path:nth-child(2) { animation-delay: -1.5s } .tri-rings path:nth-child(3) { animation-delay: -3s }
-    .tri-rings path:nth-child(4) { animation-delay: -4.5s } .tri-rings path:nth-child(5) { animation-delay: -6s } .tri-rings path:nth-child(6) { animation-delay: -7.5s }
-    @keyframes ringBreath { 0%, 100% { opacity: .25; transform: scale(.985); } 50% { opacity: .9; transform: scale(1.015); } }
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
-    .reveal.in { opacity: 1; transform: none; }
-    .glass-card, .glass-card-gold { transition: box-shadow .4s ease, border-color .4s ease; }
-    .glass-card:hover { border-color: rgba(212,175,55,.22); box-shadow: 0 0 0 1px rgba(212,175,55,.06), 0 18px 50px rgba(0,0,0,.45); }
-    .gold-gradient-text {
-      background: linear-gradient(135deg, #fff0b3 0%, #e5c158 38%, #c99b26 72%, #f5dc82 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-    .gold-btn {
-      background: linear-gradient(135deg, #f3d97d 0%, #d4af37 52%, #b5891d 100%); color: #0b0c0e;
-      box-shadow: 0 8px 28px rgba(212, 175, 55, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
-    }
-    .gold-btn:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 12px 34px rgba(212, 175, 55, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
-    .gold-btn:active { transform: translateY(0); }
-    .gold-btn[disabled] { opacity: .7; cursor: progress; transform: none; }
-    .glass-card { background: var(--surface); border: 1px solid var(--border-subtle); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-    .glass-card-gold {
-      background: linear-gradient(160deg, rgba(31, 28, 20, 0.92) 0%, rgba(16, 17, 21, 0.95) 60%);
-      border: 1px solid var(--border-gold); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(212, 175, 55, 0.08);
-    }
-    /* CLUTCHPRINT wordmark: slanted bold gold CLUTCH + thin white PRINT + gold-bordered AI capsule */
-    .clutch-wordmark { display: inline-flex; align-items: flex-start; line-height: 1; user-select: none; white-space: nowrap; }
-    .clutch-part { font-weight: 900; font-style: italic; letter-spacing: -0.04em; transform: skewX(-6deg); display: inline-block; padding-right: .06em; }
-    .print-part { font-weight: 300; font-style: italic; letter-spacing: 0.04em; color: #fff; transform: skewX(-6deg); display: inline-block; margin-left: 0.04em; }
-    .ai-capsule {
-      display: inline-flex; align-items: center; justify-content: center; transform: skewX(-12deg) translateY(-0.18em);
-      margin-left: 0.3em; padding: 0.14rem 0.42rem; border-radius: 9999px; border: 1.5px solid #d4af37;
-      background: rgba(212, 175, 55, 0.14); color: #f3d97d; font-family: 'JetBrains Mono', monospace; font-weight: 700;
-      font-size: 0.62rem; letter-spacing: 0.08em; line-height: 1; box-shadow: 0 0 12px rgba(212, 175, 55, 0.22);
-    }
-    .dropzone-active { border-color: #f3d97d !important; background: rgba(212, 175, 55, 0.09) !important; box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.14); }
-    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.86); } }
-    .live-dot { animation: pulseDot 1.8s ease-in-out infinite; }
-    @keyframes shimmerBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(220%); } }
-    .progress-shimmer::after { content: ''; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); animation: shimmerBar 1.3s linear infinite; }
-    .field { width: 100%; min-height: 44px; border-radius: .6rem; border: 1px solid rgba(255,255,255,.1); background: rgba(13,14,18,.8); color: #fff; padding: .55rem .8rem; font: inherit; font-size: 16px; }
-    .field:focus { outline: none; border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212,175,55,.18); }
-    .field::placeholder { color: #71717a; }
-    .opt-on { border-color: #d4af37 !important; background: rgba(212,175,55,.15) !important; color: #f3d97d !important; font-weight: 600; }
-    .logo-sym { width: 26px; height: auto; display: block; overflow: visible; }
-    .logo-shine { transform-box: view-box; animation: logo-shine-sym 6s ease-in-out 1.2s infinite; }
-    @keyframes logo-shine-sym { 0% { transform: skewX(-20deg) translateX(-90px); } 55%, 100% { transform: skewX(-20deg) translateX(400px); } }
-    .upi-qr { display: block; width: min(240px, 100%); height: auto; margin: .75rem auto .25rem; border-radius: .75rem; background: #fff; }
-    #qr-box img, #qr-box canvas { width: 100% !important; height: 100% !important; image-rendering: pixelated; }
-    .fo { border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: #d4d4d8; border-radius: .45rem; padding: .3rem .55rem; font-size: 11px; line-height: 1.2; }
-    .fo:hover { border-color: rgba(212,175,55,.5); }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; } .live-dot, .logo-shine, .progress-shimmer::after, .tri-rings path { animation: none; }
-      .reveal { opacity: 1; transform: none; transition: none; }
-    }
-  </style>
 </head>
-<body class="antialiased selection:bg-[#d4af37]/30 selection:text-[#f3d97d]">
-  <!-- Brand background: ▽ lattice, gold glow, concentric ▽ rings (decorative) -->
-  <div class="tri-bg" aria-hidden="true"></div>
-  <div class="tri-glow" aria-hidden="true"></div>
-  <svg class="tri-rings" viewBox="-50 -50 1100 980" aria-hidden="true" focusable="false">
-    <defs><linearGradient id="ring-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b3" stop-opacity=".6"/><stop offset=".5" stop-color="#d4af37" stop-opacity=".3"/><stop offset="1" stop-color="#9c7518" stop-opacity=".08"/></linearGradient></defs>
-    <path d="M0 0H1000L500 866Z"/><path d="M90 52H910L500 762Z"/><path d="M180 104H820L500 658Z"/><path d="M270 156H730L500 554Z"/><path d="M360 208H640L500 450Z"/><path d="M430 248H570L500 369Z"/>
-  </svg>
+<body>
+  <a class="skip-link" href="#workspace">Skip to Upload Workspace</a>
 
-  <!-- Top Navigation -->
-  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#08090c]/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-      <a href="https://tfix.in" target="_blank" rel="noopener noreferrer" title="T FIX® main website (tfix.in)" class="flex min-w-0 items-center gap-3 focus:outline-none" aria-label="CLUTCHPRINT AI by T FIX CUSAT — tfix.in">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/40 bg-[#0b0b0d] shadow-[0_0_20px_rgba(212,175,55,0.14)]">
-          <svg viewBox="-6 -6 301 260" class="logo-sym" aria-hidden="true"><defs><linearGradient id="g-hd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="247"><stop offset="0" stop-color="#FCE379"/><stop offset=".5" stop-color="#F5D466"/><stop offset="1" stop-color="#DEB23A"/></linearGradient><clipPath id="clip-hd"><path d="M0 0.3H288.7L144.3 246.6Z M31.1 18.5L144.5 212L257.9 18.5Z M92 37H198V59H158V171H131V59H92Z" clip-rule="nonzero"/></clipPath><linearGradient id="sh-hd" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M0 0.3H288.7L144.3 246.6Z M31.1 18.5L144.5 212L257.9 18.5Z M92 37H198V59H158V171H131V59H92Z" fill="url(#g-hd)" fill-rule="nonzero"/><g clip-path="url(#clip-hd)"><rect class="logo-shine" x="0" y="-40" width="56" height="340" fill="url(#sh-hd)" transform="skewX(-20)"/></g></svg>
-        </div>
-        <div class="flex min-w-0 flex-col">
-          <div class="flex items-center gap-1.5">
-            <span class="whitespace-nowrap text-[11px] font-bold tracking-[0.18em] text-[#f3d97d] sm:text-xs">T FIX® CUSAT</span>
-            <span class="hidden rounded bg-white/5 px-1.5 py-0.5 font-mono-tech text-[10px] text-zinc-400 sm:inline">print.tfix.in</span>
-          </div>
-          <div class="clutch-wordmark text-lg sm:text-xl">
-            <span class="clutch-part gold-gradient-text">CLUTCH</span><span class="print-part">PRINT</span><span class="ai-capsule">AI</span>
-          </div>
-        </div>
+  <!-- Restrained Obsidian Geometric Background Using Authentic T FIX® Geometry -->
+  <div class="geo-backdrop" aria-hidden="true">
+    <div class="geo-grid"></div>
+    <svg class="geo-motif-primary" viewBox="-6 -6 301 260" fill="none">
+      <path d="M0 0.3H288.7L144.3 246.6Z M31.1 18.5L144.5 212L257.9 18.5Z M92 37H198V59H158V171H131V59H92Z" fill="#D9BC7A" fill-rule="nonzero"/>
+    </svg>
+    <svg class="geo-motif-secondary" viewBox="-6 -6 301 260" fill="none">
+      <path d="M0 0.3H288.7L144.3 246.6Z M31.1 18.5L144.5 212L257.9 18.5Z" fill="#D9BC7A" fill-rule="nonzero"/>
+    </svg>
+  </div>
+
+  <!-- Parent Brand Ecosystem Bar (Replaces Obstructive Floating Pill) -->
+  <div class="ecosystem-bar">
+    <div class="container ecosystem-inner">
+      <span class="font-mono" data-i18n="ecoTag">T FIX® Ecosystem</span>
+      <nav class="ecosystem-links" aria-label="T FIX Ecosystem">
+        <a class="ecosystem-link" href="https://tfix.in" target="_blank" rel="noopener noreferrer">T FIX® Technology</a>
+        <a class="ecosystem-link" href="#top" aria-current="page">CLUTCHPRINT AI</a>
+        <a class="ecosystem-link" href="https://repair.tfix.in" target="_blank" rel="noopener noreferrer" data-i18n="navRepair">Repair Services</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Clean Non-Overlapping Sticky Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand-lockup" href="#top" aria-label="CLUTCHPRINT AI Powered by T FIX">
+        <span class="brand-mark">
+          <svg viewBox="-6 -6 301 260" width="22" height="20" aria-hidden="true">
+            <path d="M0 0.3H288.7L144.3 246.6Z M31.1 18.5L144.5 212L257.9 18.5Z M92 37H198V59H158V171H131V59H92Z" fill="#D9BC7A" fill-rule="nonzero"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-product">CLUTCHPRINT <span class="brand-ai">AI</span></span>
+          <span class="brand-parent">POWERED BY T FIX®</span>
+        </span>
       </a>
 
-      <nav class="hidden items-center gap-6 text-sm text-zinc-300 md:flex" aria-label="Main">
-        <a href="https://tfix.in" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 transition hover:text-[#f3d97d]">
-          <span data-i18n="navHome">Home</span><span class="font-mono-tech text-[10px] text-[#d4af37]">↗</span>
-        </a>
-        <a href="#upload-studio" class="transition hover:text-[#f3d97d]" data-i18n="navAuto">Auto-Print</a>
-        <a href="#how-it-works" class="transition hover:text-[#f3d97d]" data-i18n="navFlow">3-Step Flow</a>
-        <a href="#location" class="transition hover:text-[#f3d97d]" data-i18n="navVisit">Pipeline Rd · 9:30 PM</a>
-        <a href="https://repair.tfix.in" class="inline-flex items-center gap-1.5 transition hover:text-[#f3d97d]"><span data-i18n="navRepair">Repair</span><span class="font-mono-tech text-[10px] text-[#d4af37]">↗</span></a>
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a class="nav-link" href="#workspace" data-i18n="navWorkspace">Upload Print</a>
+        <a class="nav-link" href="#pdf-tools" data-i18n="navTools">PDF Tools</a>
+        <a class="nav-link" href="#rates" data-i18n="navRates">Rates</a>
+        <a class="nav-link" href="#groups" data-i18n="navGroups">Group Orders</a>
+        <a class="nav-link" href="#location" data-i18n="navLocation">Location & Hours</a>
       </nav>
 
-      <div class="flex shrink-0 items-center gap-2">
-        <button id="lang-btn" type="button" class="rounded-lg border border-white/15 bg-white/5 px-2.5 py-2 text-xs font-bold text-zinc-200 transition hover:border-[#d4af37]/60 hover:text-[#f3d97d]" aria-label="മലയാളം">മല</button>
-        <a href="#upload-studio" class="gold-btn rounded-lg px-3 py-2 text-xs font-bold tracking-wide sm:px-4 sm:text-sm" data-i18n="dropBtn">Drop File</a>
+      <div class="header-actions">
+        <button id="lang-btn" type="button" class="lang-btn" aria-label="Switch language to Malayalam">മലയാളം</button>
+        <a class="btn btn-primary header-cta-desktop" href="#workspace" data-i18n="ctaHeader">Upload documents</a>
+        <button id="menu-toggle" type="button" class="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open Navigation Menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-nav-drawer" hidden>
+      <div class="container mobile-nav-grid">
+        <a class="btn btn-ghost mobile-nav-link" href="#workspace" data-i18n="navWorkspace">Upload Print</a>
+        <a class="btn btn-ghost mobile-nav-link" href="#pdf-tools" data-i18n="navTools">PDF Tools</a>
+        <a class="btn btn-ghost mobile-nav-link" href="#rates" data-i18n="navRates">Rates</a>
+        <a class="btn btn-ghost mobile-nav-link" href="#groups" data-i18n="navGroups">Group Orders</a>
+        <a class="btn btn-ghost mobile-nav-link" href="#location" data-i18n="navLocation">Location & Hours</a>
+        <a class="btn btn-ghost mobile-nav-link" href="https://repair.tfix.in" target="_blank" rel="noopener noreferrer" data-i18n="navRepair">Repair Services</a>
       </div>
     </div>
   </header>
 
-  <main id="top" class="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
-
-    <!-- Hero -->
-    <section class="mx-auto max-w-3xl text-center">
-      <!-- One live status pill: shop hours (India time) + print server (Shop PC 1) -->
-      <div class="flex justify-center">
-        <span id="status-pill" class="inline-flex max-w-full items-center gap-2 rounded-full border border-[#d4af37]/35 bg-[#14130f]/90 px-3.5 py-1.5 shadow-[0_0_24px_rgba(212,175,55,0.12)]">
-          <span id="shop-dot" class="live-dot h-2 w-2 shrink-0 rounded-full bg-zinc-500"></span>
-          <span class="font-mono-tech text-[11px] font-semibold tracking-[0.1em] text-[#f3d97d] sm:text-xs"><span id="shop-pill">CHECKING HOURS…</span><span id="srv-pill" class="text-zinc-400"></span></span>
-        </span>
-      </div>
-
-      <div class="mt-6 flex justify-center">
-        <div class="clutch-wordmark text-[2.6rem] leading-none sm:text-5xl md:text-6xl">
-          <span class="clutch-part gold-gradient-text">CLUTCH</span><span class="print-part">PRINT</span><span class="ai-capsule !px-2.5 !py-1 !text-xs sm:!text-sm">AI</span>
-        </div>
-      </div>
-
-      <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-        <span data-i18n="h1a">Last-minute print?</span> <span class="gold-gradient-text" data-i18n="h1b">You're covered.</span>
-      </h1>
-      <p class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg" data-i18n-html="heroSub">
-        Upload from your hostel, class, or bus. Our AI handles the queue—just walk into <strong class="whitespace-nowrap font-semibold text-white">T FIX® CUSAT</strong> and grab your pages.
-      </p>
-      <p class="mt-3 font-mono-tech text-xs tracking-wide text-[#d4af37]/90 sm:text-sm" data-i18n="tagline">No queue. No panic. Upload anytime — grab your prints in seconds.</p>
-    </section>
-
-    <!-- Upload studio -->
-    <section id="upload-studio" class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-
-      <!-- Left: details, dropzone, options, estimate -->
-      <form id="order-form" class="glass-card rounded-2xl p-5 sm:p-6 lg:col-span-7" novalidate onsubmit="return false">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+  <main>
+    <!-- Hero + Clear Status Telemetry + 4-Step Ordering Strip -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-grid">
           <div>
-            <h2 class="text-base font-bold text-white sm:text-lg" data-i18n="studioTitle">Instant AI Print Queue</h2>
-            <p class="text-xs text-zinc-400" data-i18n="studioSub">PDF, DOCX, PPTX, JPG or PNG · up to 10 files, 25 MB each</p>
-          </div>
-          <span class="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 font-mono-tech text-xs text-zinc-300">
-            <span data-i18n="srvLabel">SERVER:</span> <span id="srv-badge" class="text-zinc-400">…</span>
-          </span>
-        </div>
-
-        <!-- Joining a class/group order (from the rep's link) -->
-        <div id="group-banner" hidden class="mt-4 rounded-xl border border-sky-400/30 bg-sky-400/10 px-3.5 py-2.5 text-xs leading-relaxed text-sky-100">
-          <div class="flex items-start justify-between gap-2">
-            <p><span class="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-sky-300" data-i18n="grpJoining">Group order</span><br><b id="group-title" class="text-sm text-white"></b> <span id="group-meta" class="text-sky-200/80"></span></p>
-            <button type="button" id="group-leave" class="shrink-0 rounded px-2 py-0.5 text-sky-200 hover:bg-white/10" data-i18n="grpLeave">Order alone</button>
-          </div>
-          <p id="group-note" class="mt-1 text-sky-100/90"></p>
-        </div>
-
-        <!-- Customer details -->
-        <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label class="block">
-            <span class="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="fName">Your name</span>
-            <input id="name" class="field mt-1.5" type="text" autocomplete="name" maxlength="60" placeholder="e.g. Anu" data-i18n-ph="namePh" required />
-          </label>
-          <label class="block">
-            <span class="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="fPhone">Mobile number</span>
-            <input id="phone" class="field mt-1.5" type="tel" inputmode="numeric" autocomplete="username tel" maxlength="16" placeholder="10-digit mobile" data-i18n-ph="phonePh" required />
-          </label>
-        </div>
-
-        <!-- Dropzone -->
-        <div id="dropzone" tabindex="0" role="button" aria-label="Drop Your File (PDF / DOCX / JPG)"
-             class="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#d4af37]/40 bg-[#0d0e12]/80 px-4 py-7 text-center transition hover:border-[#f3d97d] hover:bg-[#15140f]/80 focus:outline-none focus:ring-2 focus:ring-[#d4af37]">
-          <input id="file-input" type="file" multiple accept=".pdf,.docx,.pptx,.ppt,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="hidden" />
-          <div class="flex h-12 w-12 items-center justify-center rounded-full border border-[#d4af37]/40 bg-[#d4af37]/10 text-[#f3d97d]">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-            </svg>
-          </div>
-          <p class="mt-3 text-base font-bold text-white sm:text-lg" data-i18n="dropTitle">Drop Your File (PDF / DOCX / JPG)</p>
-          <p class="mt-1 text-xs text-zinc-400" data-i18n="dropSub">Click to browse from phone or laptop, or drag &amp; drop right here</p>
-        </div>
-
-        <!-- Selected files -->
-        <ul id="file-list" class="mt-3 space-y-2"></ul>
-
-        <!-- Print options: set all files at once; each file can be changed in its own row above -->
-        <p class="mt-5 font-mono-tech text-[11px] uppercase tracking-wider text-zinc-500" data-i18n="optAll">Set all files</p>
-        <div class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="rounded-xl border border-white/10 bg-[#0d0e12]/70 p-3">
-            <span class="block font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="optInk">Ink Mode</span>
-            <div class="mt-2 grid grid-cols-2 gap-1.5" role="group" aria-label="Ink mode">
-              <button type="button" data-opt="color" data-val="0" class="opt rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs text-zinc-300" data-i18n="bw">B&amp;W</button>
-              <button type="button" data-opt="color" data-val="1" class="opt rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs text-zinc-300" data-i18n="color">Color</button>
+            <span class="eyebrow-badge" data-i18n="heroBadge">CLUTCHPRINT AI · POWERED BY T FIX®</span>
+            <h1 class="hero-title" data-i18n="heroH1">Precision printing. Effortlessly.</h1>
+            <p class="hero-subheadline" data-i18n="heroSupport">One intelligent platform for every document.</p>
+            <p class="hero-desc" data-i18n="heroDesc">Upload multiple documents, customise individual print settings and manage your printing requirements in one secure workspace.</p>
+            <div class="hero-ctas">
+              <a class="btn btn-primary" href="#workspace" data-i18n="ctaUpload">Upload documents</a>
+              <a class="btn btn-secondary" href="#pdf-tools" data-i18n="ctaTools">Explore PDF tools</a>
             </div>
           </div>
-          <div class="rounded-xl border border-white/10 bg-[#0d0e12]/70 p-3">
-            <span class="block font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="optSides">Sides</span>
-            <div class="mt-2 grid grid-cols-2 gap-1.5" role="group" aria-label="Sides">
-              <button type="button" data-opt="doubleside" data-val="0" class="opt rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs text-zinc-300" data-i18n="single">1-Sided</button>
-              <button type="button" data-opt="doubleside" data-val="1" class="opt rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs text-zinc-300" data-i18n="duplex">Duplex</button>
-            </div>
-          </div>
-          <div class="rounded-xl border border-white/10 bg-[#0d0e12]/70 p-3">
-            <span class="block font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="optPaper">Paper</span>
-            <div class="mt-2 grid grid-cols-2 gap-1.5" role="group" aria-label="Paper size">
-              <button type="button" data-opt="paper_size" data-val="A4" class="opt rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs text-zinc-300">A4</button>
-              <button type="button" data-opt="paper_size" data-val="A3" class="opt rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs text-zinc-300">A3</button>
-            </div>
-          </div>
-          <div class="rounded-xl border border-white/10 bg-[#0d0e12]/70 p-3">
-            <span class="block font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="optCopies">Copies</span>
-            <div class="mt-2 flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-1.5 py-1">
-              <button type="button" id="copies-minus" class="flex h-7 w-7 items-center justify-center rounded text-zinc-300 hover:bg-white/10 hover:text-white" aria-label="Fewer copies">−</button>
-              <span id="copies-count" class="font-mono-tech text-sm font-bold text-white" aria-live="polite">1</span>
-              <button type="button" id="copies-plus" class="flex h-7 w-7 items-center justify-center rounded text-zinc-300 hover:bg-white/10 hover:text-white" aria-label="More copies">+</button>
-            </div>
-          </div>
-        </div>
 
-        <details class="mt-3 rounded-xl border border-white/10 bg-[#0d0e12]/50 px-3.5 py-2.5">
-          <summary class="cursor-pointer font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="moreOpts">More options · pages per sheet · note</summary>
-          <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label class="block">
-              <span class="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="fPps">Pages per sheet</span>
-              <select id="pps" class="field mt-1.5">
-                <option value="1" data-i18n="pps1">1 (normal)</option><option value="2">2</option><option value="4">4</option>
-              </select>
-            </label>
-            <label class="block">
-              <span class="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="fNote">Note for the shop</span>
-              <input id="notes" class="field mt-1.5" type="text" maxlength="400" placeholder="e.g. spiral binding, colour cover" data-i18n-ph="notePh" />
-            </label>
-          </div>
-        </details>
-
-        <!-- Estimate + send -->
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/10 bg-[#0b0c10] px-4 py-3.5">
-          <div class="flex flex-wrap items-center gap-5 font-mono-tech text-xs">
-            <div><span class="block text-[10px] uppercase text-zinc-500" data-i18n="stPages">Pages</span><span id="stat-pages" class="text-sm font-bold text-white">—</span></div>
-            <div class="h-6 w-px bg-white/10"></div>
-            <div><span class="block text-[10px] uppercase text-zinc-500" data-i18n="stSheets">Sheets</span><span id="stat-sheets" class="text-sm font-bold text-white">—</span></div>
-            <div class="h-6 w-px bg-white/10"></div>
-            <div><span class="block text-[10px] uppercase text-zinc-500" data-i18n="stTotal">Est. Total</span><span id="stat-price" class="text-sm font-bold text-[#f3d97d]">₹0</span></div>
-          </div>
-          <button id="send-btn" type="button" class="gold-btn w-full rounded-xl px-5 py-3 text-sm font-extrabold tracking-wide sm:w-auto" data-i18n="send">Send to CLUTCHPRINT AI</button>
-        </div>
-        <div id="progress" hidden class="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10"><div class="h-full w-0 rounded-full bg-gradient-to-r from-[#b5891d] via-[#d4af37] to-[#f3d97d] transition-all duration-200"></div></div>
-        <p id="closed-note" hidden class="mt-2 font-mono-tech text-[11px] text-[#d4af37]/90"></p>
-        <p id="form-error" role="alert" hidden class="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300"></p>
-        <p id="rate-breakdown" class="mt-2 text-left sm:text-right font-mono-tech text-[10px] leading-relaxed text-zinc-400"></p>
-        <p class="mt-2 text-[10px] leading-relaxed text-zinc-500" data-i18n="privacy">We keep your name, mobile number and order history only to run your orders and CLUTCH Rewards.</p>
-      </form>
-
-      <!-- Right: live AI status + pickup pass -->
-      <div class="flex flex-col gap-5 lg:col-span-5">
-
-        <div class="glass-card rounded-2xl p-5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#f3d97d]" data-i18n="engineTitle">CLUTCHPRINT AI Engine</span>
-            <span id="engine-state" class="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono-tech text-[11px] text-zinc-300">READY</span>
-          </div>
-          <div class="relative mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-            <div id="engine-bar" class="relative h-full w-0 rounded-full bg-gradient-to-r from-[#b5891d] via-[#d4af37] to-[#f3d97d] transition-all duration-500"></div>
-          </div>
-          <ol class="mt-5 space-y-3.5">
-            <li id="step-1" class="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3 transition">
-              <span id="step-1-icon" class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/20 font-mono-tech text-xs text-zinc-400">1</span>
-              <div class="min-w-0 flex-1"><p id="step-1-title" class="text-sm font-semibold text-zinc-300">Reading pages…</p><p id="step-1-sub" class="font-mono-tech text-[11px] text-zinc-500">Waiting for document upload</p></div>
-            </li>
-            <li id="step-2" class="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3 transition">
-              <span id="step-2-icon" class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/20 font-mono-tech text-xs text-zinc-400">2</span>
-              <div class="min-w-0 flex-1"><p id="step-2-title" class="text-sm font-semibold text-zinc-300">Setting layout…</p><p id="step-2-sub" class="font-mono-tech text-[11px] text-zinc-500">A4 margin fit, orientation &amp; duplex check</p></div>
-            </li>
-            <li id="step-3" class="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3 transition">
-              <span id="step-3-icon" class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/20 font-mono-tech text-xs text-zinc-400">3</span>
-              <div class="min-w-0 flex-1"><p id="step-3-title" class="text-sm font-semibold text-zinc-300">Locked in. Ready at T FIX.</p><p id="step-3-sub" class="font-mono-tech text-[11px] text-zinc-500">Token minted for zero-wait pickup</p></div>
-            </li>
-          </ol>
-        </div>
-
-        <!-- Pickup pass -->
-        <div id="token-card" class="glass-card-gold rounded-2xl p-5">
-          <div class="flex items-start justify-between gap-3 border-b border-[#d4af37]/25 pb-3.5">
-            <div class="min-w-0">
-              <span class="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#d4af37]" data-i18n="passLabel">T FIX® CUSAT PICKUP PASS</span>
-              <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span id="token-number" class="whitespace-nowrap font-mono-tech text-[1.7rem] font-bold leading-tight tracking-tight text-white sm:text-3xl">#CP-···</span>
-                <span id="token-badge" class="whitespace-nowrap rounded bg-[#d4af37]/20 px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-[#f3d97d]">PREVIEW</span>
+          <div class="surface-card panel" aria-label="Brand Summary">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <svg viewBox="-6 -6 301 260" width="54" height="48" aria-hidden="true">
+                <path d="M0 0.3H288.7L144.3 246.6Z M31.1 18.5L144.5 212L257.9 18.5Z M92 37H198V59H158V171H131V59H92Z" fill="#D9BC7A" fill-rule="nonzero"/>
+              </svg>
+              <div>
+                <p class="section-kicker" style="margin:0;">MULTI-FILE PLATFORM</p>
+                <p style="margin:2px 0 0;font-weight:700;font-size:17px;">CLUTCHPRINT <span class="brand-ai">AI</span></p>
+                <p class="file-meta">South Pipeline Road · Kochi 682022</p>
               </div>
             </div>
-            <div id="qr-box" class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/40 bg-[#0b0c0e] p-1.5" aria-label="Order link QR code">
-              <svg viewBox="0 0 36 36" class="h-full w-full opacity-40" fill="none" aria-hidden="true">
-                <rect x="2" y="2" width="10" height="10" rx="1.5" stroke="#F3D97D" stroke-width="2" /><rect x="5" y="5" width="4" height="4" fill="#F3D97D" />
-                <rect x="24" y="2" width="10" height="10" rx="1.5" stroke="#F3D97D" stroke-width="2" /><rect x="27" y="5" width="4" height="4" fill="#F3D97D" />
-                <rect x="2" y="24" width="10" height="10" rx="1.5" stroke="#F3D97D" stroke-width="2" /><rect x="5" y="27" width="4" height="4" fill="#F3D97D" />
-                <rect x="16" y="12" width="4" height="8" fill="#F8F9FA" /><rect x="24" y="16" width="10" height="4" fill="#D4AF37" /><rect x="16" y="24" width="6" height="4" fill="#F3D97D" />
-              </svg>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-default);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+              <div>
+                <span class="status-label">Formats Accepted</span>
+                <p class="file-meta" style="color:var(--text-primary);margin-top:2px;">PDF, JPG, PNG, DOCX, PPTX</p>
+              </div>
+              <div>
+                <span class="status-label">Max Batch Capacity</span>
+                <p class="file-meta" style="color:var(--text-primary);margin-top:2px;">10 files · 60 MB total</p>
+              </div>
             </div>
           </div>
+        </div>
 
-          <p id="pass-line" class="mt-3.5 text-sm font-medium text-zinc-100">Send your file and your pickup token appears here.</p>
-          <p id="pass-status" class="mt-1 text-xs leading-relaxed text-zinc-400"></p>
-
-          <div class="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-black/35 p-3 font-mono-tech text-[11px]">
-            <div class="min-w-0"><span class="block text-zinc-500" data-i18n="passFiles">FILES</span><span id="pass-files" class="block truncate text-zinc-200">—</span></div>
-            <div class="min-w-0"><span class="block text-zinc-500" data-i18n="passTotal">TOTAL</span><span id="pass-total" class="block truncate text-[#f3d97d]">—</span></div>
+        <!-- Accurate 4-Tile Status Distinction (Shop vs Ordering vs Server vs Collection) -->
+        <div class="status-grid" aria-label="Operational Status">
+          <div class="status-tile">
+            <span class="status-label" data-i18n="stShopLbl">Shop Counter (IST)</span>
+            <div class="status-value"><span id="st-shop-dot" class="dot"></span><span id="st-shop-val">—</span></div>
+            <span id="st-shop-sub" class="status-sub">—</span>
           </div>
-
-          <ul id="pass-file-list" class="mt-3 space-y-1 font-mono-tech text-[11px]"></ul>
-          <div id="pay-box"></div>
-          <!-- Ready alert: a phone notification when the order is ready (web push, no app) -->
-          <div id="alert-box" hidden class="mt-3">
-            <button type="button" id="alert-btn" class="w-full rounded-lg border border-sky-400/50 bg-sky-400/10 px-3 py-2 text-xs font-bold text-sky-100 transition hover:bg-sky-400/20 disabled:cursor-not-allowed disabled:opacity-50"></button>
-            <p id="alert-note" hidden class="mt-1.5 text-[11px] leading-relaxed text-zinc-400"></p>
+          <div class="status-tile">
+            <span class="status-label" data-i18n="stOrderLbl">Online Ordering</span>
+            <div class="status-value"><span id="st-order-dot" class="dot dot-ok"></span><span id="st-order-val">—</span></div>
+            <span id="st-order-sub" class="status-sub">—</span>
           </div>
-
-          <div class="mt-4 flex gap-2">
-            <button id="copy-token-btn" type="button" disabled class="flex-1 rounded-lg border border-[#d4af37]/50 bg-[#d4af37]/15 px-3 py-2 font-mono-tech text-xs font-semibold text-[#f3d97d] transition hover:bg-[#d4af37]/25 disabled:opacity-40" data-i18n="copyToken">Copy Token</button>
-            <button id="copy-link-btn" type="button" disabled class="rounded-lg border border-white/15 bg-white/5 px-3 py-2 font-mono-tech text-xs text-zinc-300 transition hover:bg-white/10 hover:text-white disabled:opacity-40" data-i18n="copyLink">Copy Link</button>
+          <div class="status-tile">
+            <span class="status-label" data-i18n="stServerLbl">Print Server</span>
+            <div class="status-value"><span id="st-srv-dot" class="dot"></span><span id="st-srv-val">—</span></div>
+            <span class="status-sub">Windows TPrint host</span>
           </div>
-          <div id="my-orders" hidden class="mt-4 border-t border-[#d4af37]/20 pt-3">
-            <span class="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-zinc-500" data-i18n="recent">Your tokens</span>
-            <div id="my-orders-list" class="mt-2 flex flex-wrap gap-2"></div>
+          <div class="status-tile">
+            <span class="status-label" data-i18n="stPickupLbl">Counter Collection</span>
+            <div class="status-value"><span id="st-pickup-dot" class="dot"></span><span id="st-pickup-val">—</span></div>
+            <span id="st-pickup-sub" class="status-sub">—</span>
           </div>
+        </div>
 
-          <!-- CLUTCH Rewards: every ₹100 of collected prints earns ₹5, linked to the mobile number -->
-          <div id="rewards" class="mt-4 rounded-xl border border-[#d4af37]/35 bg-gradient-to-br from-[#d4af37]/15 to-transparent p-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#d4af37]" data-i18n="rwTitle">CLUTCH Rewards</span>
-              <span id="rw-phone" class="font-mono-tech text-[10px] text-zinc-500"></span>
-            </div>
-            <div class="mt-1 flex items-baseline gap-2">
-              <span id="rw-balance" class="font-mono-tech text-2xl font-bold text-[#f3d97d]">₹0</span>
-              <span class="text-[11px] text-zinc-400" data-i18n="rwAvail">available</span>
-            </div>
-            <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div id="rw-bar" class="h-full rounded-full bg-gradient-to-r from-[#9c7518] via-[#d4af37] to-[#fff0b3]" style="width:0%"></div></div>
-            <p id="rw-next" class="mt-1.5 font-mono-tech text-[11px] text-zinc-300"></p>
-            <p class="mt-1 text-[11px] leading-relaxed text-zinc-400" data-i18n="rwHow">Every ₹100 of prints earns ₹5. Rewards are added when you collect, and you can use them at the T FIX® counter.</p>
-            <details id="rw-hist-wrap" hidden class="mt-2">
-              <summary class="cursor-pointer font-mono-tech text-[11px] text-[#f3d97d]" data-i18n="rwHist">History · verified receipts</summary>
-              <ul id="rw-hist" class="mt-2 space-y-1 font-mono-tech text-[11px]"></ul>
-              <p class="mt-1.5 text-[10px] leading-relaxed text-zinc-500" data-i18n="rwChain">Every entry is sealed to the one before it, so past rewards can't be quietly changed.</p>
-            </details>
+        <!-- 4 Clear Steps -->
+        <div class="stepper-rail" aria-label="Ordering Workflow Steps">
+          <div id="step-01" class="stepper-item" data-state="active">
+            <span class="stepper-num" data-i18n="step1Num">01</span>
+            <div><p class="stepper-title" data-i18n="step1T">Upload documents</p><p class="stepper-desc" data-i18n="step1D"></p></div>
+          </div>
+          <div id="step-02" class="stepper-item" data-state="idle">
+            <span class="stepper-num" data-i18n="step2Num">02</span>
+            <div><p class="stepper-title" data-i18n="step2T">Customise print settings</p><p class="stepper-desc" data-i18n="step2D"></p></div>
+          </div>
+          <div id="step-03" class="stepper-item" data-state="idle">
+            <span class="stepper-num" data-i18n="step3Num">03</span>
+            <div><p class="stepper-title" data-i18n="step3T">Review order and payment</p><p class="stepper-desc" data-i18n="step3D"></p></div>
+          </div>
+          <div id="step-04" class="stepper-item" data-state="idle">
+            <span class="stepper-num" data-i18n="step4Num">04</span>
+            <div><p class="stepper-title" data-i18n="step4T">Track and collect</p><p class="stepper-desc" data-i18n="step4D"></p></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3-step flow -->
-    <!-- Class / group orders: the rep shares one link, everyone orders and pays on their own -->
-    <!-- Print tools: make a print-ready file on the phone; the result joins the order above -->
-    <section id="tools" class="reveal mt-10">
-      <div class="glass-card rounded-2xl p-5 sm:p-6">
-        <span class="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#d4af37]" data-i18n="tlEyebrow">PRINT TOOLS</span>
-        <h2 class="mt-1 text-xl font-extrabold text-white" data-i18n="tlTitle">Make it print-ready, right here.</h2>
-        <p class="mt-1 max-w-2xl text-sm text-zinc-400" data-i18n="tlSub">Works on your phone. Nothing is uploaded until you send the order — the finished PDF goes straight into your order above.</p>
-        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3" role="group">
-          <button type="button" data-tool="img" class="tool-btn rounded-xl border border-white/10 bg-[#0d0e12]/70 p-4 text-left transition hover:border-[#d4af37]/50">
-            <span class="block text-2xl" aria-hidden="true">📷</span><span class="mt-1 block text-sm font-bold text-white" data-i18n="tlImg">Photos → PDF</span>
-            <span class="mt-0.5 block text-[11px] leading-relaxed text-zinc-400" data-i18n="tlImgD">Notes, certificates, hall tickets — clean "scan" look, A4 pages.</span></button>
-          <button type="button" data-tool="passport" class="tool-btn rounded-xl border border-white/10 bg-[#0d0e12]/70 p-4 text-left transition hover:border-[#d4af37]/50">
-            <span class="block text-2xl" aria-hidden="true">🪪</span><span class="mt-1 block text-sm font-bold text-white" data-i18n="tlPass">Passport photo sheet</span>
-            <span class="mt-0.5 block text-[11px] leading-relaxed text-zinc-400" data-i18n="tlPassD">35×45 mm and more, cut lines, many copies on one sheet.</span></button>
-          <button type="button" data-tool="merge" class="tool-btn rounded-xl border border-white/10 bg-[#0d0e12]/70 p-4 text-left transition hover:border-[#d4af37]/50">
-            <span class="block text-2xl" aria-hidden="true">📎</span><span class="mt-1 block text-sm font-bold text-white" data-i18n="tlMerge">Merge PDFs</span>
-            <span class="mt-0.5 block text-[11px] leading-relaxed text-zinc-400" data-i18n="tlMergeD">Join record pages or chapters into one file, in your order.</span></button>
-        </div>
-        <div id="tool-panel" hidden class="mt-4 rounded-xl border border-[#d4af37]/30 bg-black/30 p-4"></div>
-        <p id="tool-err" role="alert" hidden class="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300"></p>
-      </div>
-    </section>
-
-    <section id="groups" class="reveal mt-10">
-      <div class="glass-card rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-wrap items-end justify-between gap-2">
+    <!-- Main Multi-File Workspace + Live Pass / Payment Column -->
+    <section class="section" id="workspace">
+      <div class="container">
+        <div class="section-head">
           <div>
-            <span class="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#d4af37]" data-i18n="grpEyebrow">CLASS / GROUP ORDERS</span>
-            <h2 class="mt-1 text-xl font-extrabold text-white" data-i18n="grpTitle">Class rep? One link for the whole class.</h2>
-            <p class="mt-1 max-w-2xl text-sm text-zinc-400" data-i18n="grpSub">Share the link on your class WhatsApp group. Everyone uploads and pays for their own prints; T FIX® keeps them together and you see who has ordered and paid.</p>
+            <span class="section-kicker" data-i18n="wsKicker">MULTI-FILE WORKSPACE</span>
+            <h2 class="section-title" data-i18n="wsTitle">Upload multiple documents</h2>
+            <p class="section-sub" data-i18n="wsSub"></p>
+          </div>
+          <a class="btn btn-ghost" href="#groups" data-i18n="wsGroupJump">Organising a class batch? Create Group Link →</a>
+        </div>
+
+        <div id="counter-banner" class="alert-banner alert-info counter-banner" hidden>
+          <div class="counter-banner-copy">
+            <span class="badge badge-gold" data-i18n="ctrBadge">IN-SHOP EXPRESS</span>
+            <strong style="display:block;margin-top:6px;" data-i18n="ctrBannerTitle">At the T FIX® Counter? Express Upload Active</strong>
+            <p class="file-meta" style="margin:4px 0 0;" data-i18n="ctrBannerBody"></p>
+          </div>
+          <div class="counter-banner-actions">
+            <a class="btn btn-secondary" href="#pdf-tools" data-i18n="ctrToolsBtn">Open PDF Tools</a>
+            <button id="counter-banner-close" type="button" class="btn btn-ghost" data-i18n="ctrBannerClose">Dismiss</button>
           </div>
         </div>
-        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <label class="block sm:col-span-1"><span class="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="grpName">Group name</span>
-            <input id="grp-title" class="field mt-1.5" maxlength="80" data-i18n-ph="grpNamePh" placeholder="e.g. S6 ECE · DSP lab record" /></label>
-          <label class="block sm:col-span-1"><span class="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="grpNote">Instructions (optional)</span>
-            <input id="grp-note" class="field mt-1.5" maxlength="200" data-i18n-ph="grpNotePh" placeholder="e.g. B&W, double-sided, spiral binding" /></label>
-          <label class="block sm:col-span-1"><span class="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="grpDeadline">Deadline (optional)</span>
-            <input id="grp-deadline" type="date" class="field mt-1.5" /></label>
-        </div>
-        <p class="mt-2 text-[11px] text-zinc-500" data-i18n="grpUsesYou">Uses your name and mobile number from the order form above.</p>
-        <button type="button" id="grp-create" class="gold-btn mt-3 rounded-xl px-5 py-2.5 text-sm font-extrabold" data-i18n="grpCreate">Create group link</button>
-        <p id="grp-err" role="alert" hidden class="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300"></p>
-        <div id="my-groups" class="mt-5 space-y-4"></div>
-      </div>
-    </section>
 
-    <section id="how-it-works" class="reveal mt-16">
-      <div class="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-end">
-        <div>
-          <span class="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#d4af37]" data-i18n="howEyebrow">HOW CLUTCHPRINT WORKS</span>
-          <h2 class="mt-1 text-2xl font-extrabold text-white" data-i18n="howTitle">1. UPLOAD · 2. AUTO-PRINT · 3. GRAB &amp; GO</h2>
+        <div id="group-banner" class="alert-banner alert-info" hidden>
+          <span id="group-join-title"></span>
+          <button id="group-leave" type="button" class="btn btn-ghost" data-i18n="grpLeave">Leave group</button>
         </div>
-        <span class="font-mono-tech text-xs text-zinc-400" data-i18n="built">Built for CUSAT deadlines</span>
-      </div>
-      <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div class="glass-card rounded-2xl p-5">
-          <span class="font-mono-tech text-xs font-bold text-[#f3d97d]" data-i18n="c1l">01 / UPLOAD</span>
-          <h3 class="mt-2 text-lg font-bold text-white" data-i18n="c1h">Drop from anywhere</h3>
-          <p class="mt-1.5 text-sm leading-relaxed text-zinc-400" data-i18n-html="c1p"></p>
-        </div>
-        <div class="glass-card rounded-2xl p-5">
-          <span class="font-mono-tech text-xs font-bold text-[#f3d97d]" data-i18n="c2l">02 / AUTO-PRINT</span>
-          <h3 class="mt-2 text-lg font-bold text-white" data-i18n="c2h">AI locks your layout</h3>
-          <p class="mt-1.5 text-sm leading-relaxed text-zinc-400" data-i18n-html="c2p"></p>
-        </div>
-        <div class="glass-card rounded-2xl p-5">
-          <span class="font-mono-tech text-xs font-bold text-[#f3d97d]" data-i18n="c3l">03 / GRAB &amp; GO</span>
-          <h3 class="mt-2 text-lg font-bold text-white" data-i18n="c3h">Flash token, zero queue</h3>
-          <p class="mt-1.5 text-sm leading-relaxed text-zinc-400" data-i18n-html="c3p"></p>
-        </div>
-      </div>
 
-      <!-- Rates -->
-      <!-- Green counter: paper saved by double-sided, pages-per-sheet and skipped blank pages (collected orders) -->
-      <div id="green" class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.07] px-4 py-3">
-        <span class="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-emerald-300" data-i18n="greenTitle">♻ Green counter</span>
-        <span id="green-text" class="text-sm font-semibold text-emerald-100"></span>
-        <span class="text-[11px] text-emerald-200/60" data-i18n="greenHow">Double-sided, 2-per-sheet and skipped blank pages all count.</span>
-      </div>
-      <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" id="rate-cards"></div>
-      <p id="rate-note" class="mt-2 font-mono-tech text-[11px] text-zinc-500"></p>
-    </section>
-
-    <!-- Location -->
-    <section id="location" class="reveal mt-14">
-      <div class="glass-card rounded-2xl p-6">
-        <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-extrabold tracking-[0.16em] text-[#f3d97d]">T FIX® CUSAT</span>
-              <span class="rounded bg-white/5 px-2 py-0.5 font-mono-tech text-[10px] text-zinc-400">T = Trouble &amp; Tech</span>
+        <div class="workspace-grid">
+          <!-- Left: Multi-file Builder -->
+          <div class="surface-card panel">
+            <input id="file-input" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx,.pptx,.ppt" hidden>
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-labelledby="drop-heading">
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              </div>
+              <h3 id="drop-heading" class="dropzone-title" data-i18n="dropTitle">Upload multiple documents</h3>
+              <p class="dropzone-sub" data-i18n="dropSub"></p>
+              <p class="dropzone-meta" data-i18n="dropMeta"></p>
             </div>
-            <h3 class="mt-2 text-xl font-bold text-white" data-i18n="locH">Pipeline Road, Kalamassery</h3>
-            <p class="mt-1 text-sm text-zinc-400" data-i18n-html="locP"></p>
-            <dl class="mt-3 grid max-w-sm grid-cols-2 gap-x-6 gap-y-1 font-mono-tech text-xs">
-              <dt class="text-zinc-500" data-day="1,2,3,4,5,6" data-i18n="monSat">Mon – Sat</dt><dd class="text-right text-zinc-200" data-day="1,2,3,4,5,6">08:30 – 21:30</dd>
-              <dt class="text-zinc-500" data-day="0" data-i18n="sun">Sunday</dt><dd class="text-right text-zinc-200" data-day="0">09:30 – 21:30</dd>
-            </dl>
+
+            <div class="file-toolbar">
+              <button id="add-more-btn" type="button" class="btn btn-ghost" data-i18n="addMoreBtn">Add more files</button>
+              <button id="clear-all-btn" type="button" class="btn btn-danger-ghost" disabled data-i18n="clearAllBtn">Clear all</button>
+            </div>
+
+            <ul id="file-list" class="file-list" aria-live="polite"></ul>
+
+            <!-- Explicit Global Defaults vs Per-File Settings -->
+            <div class="bulk-box">
+              <div class="bulk-head">
+                <div>
+                  <strong data-i18n="bulkTitle">Default settings for new files & bulk actions</strong>
+                  <p class="file-meta" style="margin-top:2px;" data-i18n="bulkHint"></p>
+                </div>
+                <button id="apply-all-btn" type="button" class="btn btn-ghost" data-i18n="applyAllBtn">Apply defaults to all files</button>
+              </div>
+
+              <div class="bulk-grid">
+                <div>
+                  <span class="field-label" data-i18n="optInk">Colour Mode</span>
+                  <div class="seg-group" style="width:100%;">
+                    <button type="button" class="seg-btn" style="flex:1;" data-bulk="color" data-val="0" aria-pressed="true" data-i18n="bw">Black & White</button>
+                    <button type="button" class="seg-btn" style="flex:1;" data-bulk="color" data-val="1" aria-pressed="false" data-i18n="color">Colour</button>
+                  </div>
+                </div>
+                <div>
+                  <span class="field-label" data-i18n="optSides">Print Sides</span>
+                  <div class="seg-group" style="width:100%;">
+                    <button type="button" class="seg-btn" style="flex:1;" data-bulk="doubleside" data-val="0" aria-pressed="true" data-i18n="single">Single-Sided</button>
+                    <button type="button" class="seg-btn" style="flex:1;" data-bulk="doubleside" data-val="1" aria-pressed="false" data-i18n="duplex">Double-Sided</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label" for="bulk-paper" data-i18n="optPaper">Paper Size</label>
+                  <select id="bulk-paper" class="select-field"><option value="A4">A4 (210 × 297 mm)</option><option value="A3">A3 (297 × 420 mm)</option></select>
+                </div>
+                <div>
+                  <label class="field-label" for="bulk-orient" data-i18n="optOrient">Orientation</label>
+                  <select id="bulk-orient" class="select-field"><option value="portrait" data-i18n="portrait">Portrait</option><option value="landscape" data-i18n="landscape">Landscape</option></select>
+                </div>
+                <div>
+                  <label class="field-label" for="bulk-pps" data-i18n="optPps">Pages per Sheet</label>
+                  <select id="bulk-pps" class="select-field">
+                    <option value="1">1 page / sheet</option>
+                    <option value="2">2 pages / sheet</option>
+                    <option value="4">4 pages / sheet</option>
+                    <option value="6">6 pages / sheet</option>
+                  </select>
+                </div>
+                <div>
+                  <span class="field-label" data-i18n="optCopies">Default Copies</span>
+                  <div class="stepper-ctrl">
+                    <button id="bulk-copies-minus" type="button" aria-label="Decrease default copies">−</button>
+                    <span id="bulk-copies-val">1</span>
+                    <button id="bulk-copies-plus" type="button" aria-label="Increase default copies">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transparent Live Summary -->
+            <div class="summary-box" aria-live="polite">
+              <div class="summary-metrics">
+                <div class="metric-item"><span data-i18n="sumFiles">Documents</span><strong id="sum-docs">0</strong></div>
+                <div class="metric-item"><span data-i18n="sumPages">Total Pages</span><strong id="sum-pages">0</strong></div>
+                <div class="metric-item"><span data-i18n="sumSheets">Est. Sheets</span><strong id="sum-sheets">0</strong></div>
+                <div class="metric-item metric-price"><span data-i18n="sumTotal">Est. Payable</span><strong id="sum-total">₹0</strong></div>
+              </div>
+              <ul id="summary-breakdown" class="summary-breakdown"></ul>
+              <p id="summary-note" class="file-meta" style="margin-top:10px;"></p>
+            </div>
+
+            <!-- Customer Identification & Submission -->
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-default);">
+              <h3 style="margin:0 0 12px;font-size:16px;" data-i18n="custTitle">Customer details & order submission</h3>
+              <div class="form-grid-2">
+                <div>
+                  <label class="field-label" for="cust-name" data-i18n="custNameLbl">Full Name</label>
+                  <input id="cust-name" type="text" class="input-field" autocomplete="name" data-i18n-ph="custNamePh" placeholder="Enter your name">
+                </div>
+                <div>
+                  <label class="field-label" for="cust-phone" data-i18n="custPhoneLbl">Indian Mobile Number (10 digits)</label>
+                  <input id="cust-phone" type="tel" class="input-field" inputmode="numeric" autocomplete="tel" data-i18n-ph="custPhonePh" placeholder="10-digit mobile number">
+                </div>
+              </div>
+              <div style="margin-top:12px;">
+                <label class="field-label" for="cust-notes" data-i18n="custNotesLbl">Print & Binding Notes (Optional)</label>
+                <input id="cust-notes" type="text" class="input-field" data-i18n-ph="custNotesPh" placeholder="e.g. Spiral binding, corner staple, cardstock cover">
+              </div>
+
+              <div id="form-error" class="alert-banner alert-error" role="alert" hidden></div>
+              <div id="upload-progress" class="progress-track" hidden><div id="upload-progress-fill" class="progress-fill"></div></div>
+
+              <div style="margin-top:14px;">
+                <button id="send-btn" type="button" class="btn btn-primary" style="width:100%;" data-i18n="sendBtn">Submit Print Order</button>
+              </div>
+              <p class="file-meta" style="margin-top:10px;" data-i18n="privacyNote"></p>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <span id="counter-pill" class="whitespace-nowrap rounded-xl border border-[#d4af37]/30 bg-[#14130f] px-4 py-2.5 font-mono-tech text-xs text-[#f3d97d]">● …</span>
-            <a id="map-link" href="#" target="_blank" rel="noopener" class="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-zinc-100 transition hover:border-[#d4af37]/50" data-i18n="directions">Directions</a>
-            <a id="call-link" href="#" class="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-zinc-100 transition hover:border-[#d4af37]/50" data-i18n="call">Call</a>
-            <a data-wa href="#" target="_blank" rel="noopener" class="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-zinc-100 transition hover:border-emerald-400/50"><span class="text-emerald-400">●</span> WhatsApp</a>
-            <a href="#upload-studio" class="gold-btn rounded-xl px-4 py-2.5 text-xs font-extrabold tracking-wide" data-i18n="startNew">Start New Print</a>
+
+          <!-- Right: Live Private Order Pass & CLUTCH Rewards -->
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div id="order-pass" class="surface-card panel">
+              <div class="token-header">
+                <div>
+                  <span class="section-kicker" data-i18n="passKicker">ORDER PASS & TRACKING</span>
+                  <h3 style="margin:0;font-size:17px;" data-i18n="passTitle">Private Order Status</h3>
+                </div>
+                <span id="token-badge" class="badge badge-neutral">READY</span>
+              </div>
+
+              <div id="my-orders" style="margin-top:12px;" hidden>
+                <div id="my-orders-list" class="category-tabs"></div>
+              </div>
+
+              <div class="qr-wrap">
+                <div id="qr-box" class="qr-box" aria-label="Order QR Code"></div>
+                <div style="min-width:0;flex:1;">
+                  <div id="token-number" class="token-code">#CP-···</div>
+                  <p id="pass-total" class="file-meta" style="margin-top:4px;font-weight:700;color:var(--text-primary);">—</p>
+                  <p id="pass-status" class="tool-desc"></p>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+                <button id="copy-token-btn" type="button" class="btn btn-ghost" disabled data-i18n="copyToken">Copy Token</button>
+                <button id="copy-link-btn" type="button" class="btn btn-ghost" disabled data-i18n="copyLink">Copy Private Link</button>
+              </div>
+
+              <ul id="pass-file-list" style="list-style:none;margin:12px 0 0;padding:0;font-size:13px;"></ul>
+              <div id="pay-box"></div>
+
+              <div id="alert-box" style="margin-top:12px;" hidden>
+                <button id="alert-btn" type="button" class="btn btn-secondary" style="width:100%;" data-i18n="alertBtn">Enable Ready Notification</button>
+                <p id="alert-note" class="file-meta" style="margin-top:6px;" hidden></p>
+              </div>
+            </div>
+
+            <!-- CLUTCH Rewards Card -->
+            <div class="surface-card panel">
+              <span class="section-kicker">T FIX® LOYALTY</span>
+              <h3 style="margin:0;font-size:17px;" data-i18n="rwTitle">CLUTCH Rewards</h3>
+              <p class="tool-desc" data-i18n="rwSub"></p>
+              <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:12px;">
+                <span class="field-label" style="margin:0;" data-i18n="rwBal">Reward Balance</span>
+                <strong id="rw-balance" style="font-family:var(--font-mono);font-size:1.35rem;color:var(--gold-primary);">₹0</strong>
+              </div>
+              <div class="progress-track"><div id="rw-bar" class="progress-fill"></div></div>
+              <p id="rw-meta" class="file-meta" style="margin-top:8px;"></p>
+              <div id="rw-hist-wrap" style="margin-top:10px;" hidden>
+                <ul id="rw-hist" style="list-style:none;padding:0;margin:0;font-size:12.5px;"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prominent Batch / Class Group Orders (Reconstructed Noticeable Section) -->
+    <section class="section" id="groups">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="grpKicker">BATCH & ORGANISATIONAL ORDERS</span>
+            <h2 class="section-title" data-i18n="grpTitle">Shared Group Submissions</h2>
+            <p class="section-sub" data-i18n="grpSub"></p>
+          </div>
+          <span class="badge badge-gold" data-i18n="grpBadge">CLASS & TEAM BATCHES</span>
+        </div>
+
+        <div class="groups-grid">
+          <div class="surface-card panel group-card-featured">
+            <h3 style="margin:0 0 14px;font-size:17px;" data-i18n="grpCreateTitle">Create a group submission link</h3>
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="grp-name" data-i18n="grpOrgNameLbl">Coordinator Name</label>
+                <input id="grp-name" type="text" class="input-field" autocomplete="name" data-i18n-ph="custNamePh" placeholder="Enter your name">
+              </div>
+              <div>
+                <label class="field-label" for="grp-phone" data-i18n="grpOrgPhoneLbl">Coordinator Mobile (10 digits)</label>
+                <input id="grp-phone" type="tel" class="input-field" inputmode="numeric" autocomplete="tel" data-i18n-ph="custPhonePh" placeholder="10-digit mobile number">
+              </div>
+              <div>
+                <label class="field-label" for="grp-title" data-i18n="grpTitleLbl">Group Title</label>
+                <input id="grp-title" type="text" class="input-field" data-i18n-ph="grpTitlePh" placeholder="e.g. Semester 5 Lab Records">
+              </div>
+              <div>
+                <label class="field-label" for="grp-note" data-i18n="grpNoteLbl">Standard Instructions (Optional)</label>
+                <input id="grp-note" type="text" class="input-field" data-i18n-ph="grpNotePh" placeholder="e.g. B&W duplex, spiral bind">
+              </div>
+              <div>
+                <label class="field-label" for="grp-deadline" data-i18n="grpDateLbl">Submission Deadline</label>
+                <input id="grp-deadline" type="date" class="input-field">
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <button id="grp-create" type="button" class="btn btn-primary" style="width:100%;" data-i18n="grpCreateBtn">Create Group Link</button>
+              </div>
+            </div>
+            <div id="grp-err" class="alert-banner alert-error" role="alert" hidden></div>
+          </div>
+
+          <div class="surface-card panel" style="display:flex;flex-direction:column;gap:12px;">
+            <span class="section-kicker">GROUP WORKFLOW</span>
+            <h3 style="margin:0;font-size:17px;" data-i18n="grpHowTitle">How batch submissions work</h3>
+            <ol class="group-steps">
+              <li data-i18n="grpStep1"></li>
+              <li data-i18n="grpStep2"></li>
+              <li data-i18n="grpStep3"></li>
+            </ol>
+            <div id="my-groups" style="display:grid;gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comprehensive Client-Side PDF Toolkit -->
+    <section class="section" id="pdf-tools">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="tlKicker">LOCAL DOCUMENT WORKSPACE</span>
+            <h2 class="section-title" data-i18n="tlTitle">Integrated PDF & Print Tools</h2>
+            <p class="section-sub" data-i18n="tlSub"></p>
+          </div>
+        </div>
+
+        <div class="tools-controls">
+          <div id="tools-cats" class="category-tabs" role="tablist" aria-label="PDF Tool Categories"></div>
+          <div style="min-width:min(320px, 100%);flex:0 1 320px;">
+            <label class="sr-only" for="tools-search">Search PDF Tools</label>
+            <input id="tools-search" type="search" class="input-field" data-i18n-ph="tlSearchPh" placeholder="Search tools…">
+          </div>
+        </div>
+
+        <div id="tools-grid" class="tools-grid"></div>
+        <div id="tool-workspace" class="tool-panel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Local Smart Print Features Overview -->
+    <section class="section" id="smart-features">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="sfKicker">CLIENT-SIDE INTELLIGENCE</span>
+            <h2 class="section-title" data-i18n="sfTitle">Smart preflight before every print</h2>
+            <p class="section-sub" data-i18n="sfSub"></p>
+          </div>
+        </div>
+        <div class="cards-4">
+          <div class="surface-card panel">
+            <span class="badge badge-gold">Local PDF Inspection</span>
+            <h3 style="margin:10px 0 6px;font-size:16px;" data-i18n="sf1T">Blank-page detection</h3>
+            <p class="tool-desc" data-i18n="sf1D"></p>
+          </div>
+          <div class="surface-card panel">
+            <span class="badge badge-gold">Cost Transparency</span>
+            <h3 style="margin:10px 0 6px;font-size:16px;" data-i18n="sf2T">Colour page analysis</h3>
+            <p class="tool-desc" data-i18n="sf2D"></p>
+          </div>
+          <div class="surface-card panel">
+            <span class="badge badge-ok">Server Parity</span>
+            <h3 style="margin:10px 0 6px;font-size:16px;" data-i18n="sf3T">Duplex & N-up savings</h3>
+            <p class="tool-desc" data-i18n="sf3D"></p>
+          </div>
+          <div class="surface-card panel">
+            <span class="badge badge-neutral">Strict Verification</span>
+            <h3 style="margin:10px 0 6px;font-size:16px;" data-i18n="sf4T">Payment-verified release</h3>
+            <p class="tool-desc" data-i18n="sf4D"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Standard Rates & Green Counter -->
+    <section class="section" id="rates">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="rateKicker">TRANSPARENT PRICING</span>
+            <h2 class="section-title" data-i18n="rateTitle">Standard Printing Rates</h2>
+          </div>
+          <span class="badge badge-ok" id="green-text">Double-sided paper conservation stats loading…</span>
+        </div>
+        <div id="rate-cards" class="cards-4"></div>
+        <p id="rate-note" class="file-meta" style="margin-top:12px;"></p>
+      </div>
+    </section>
+
+    <!-- Location, Authentic Operating Hours & Google Review -->
+    <section class="section" id="location">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="locKicker">T FIX® HEADQUARTERS · KOCHI</span>
+            <h2 class="section-title" data-i18n="locTitle">Visit the T FIX® Counter</h2>
+          </div>
+        </div>
+        <div class="cards-2">
+          <div class="surface-card panel">
+            <h3 style="margin:0 0 6px;">T FIX® CUSAT</h3>
+            <p class="file-meta" style="color:var(--gold-primary);margin:0 0 8px;">Kalamassery, Kochi · Kerala – 682022</p>
+            <p class="tool-desc" data-i18n="locAddr">South Pipeline Road, CUSAT PO, Kalamassery, Kochi, Kerala 682022</p>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-default);">
+              <strong style="font-size:13px;" data-i18n="locHoursTitle">Operating Hours (Asia/Kolkata)</strong>
+              <div style="display:grid;gap:6px;margin-top:8px;font-family:var(--font-mono);font-size:13px;">
+                <div style="display:flex;justify-content:space-between;"><span data-i18n="locMonSat">Monday – Saturday</span><strong>08:30 – 21:30</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span data-i18n="locSun">Sunday</span><strong>09:30 – 21:30</strong></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+              <a id="map-link" class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&query=T+FIX+Kalamassery" target="_blank" rel="noopener noreferrer" data-i18n="locDir">Directions</a>
+              <a id="call-link" class="btn btn-secondary" href="tel:+919656369773" data-i18n="locCall">Call Counter</a>
+              <a id="wa-link" class="btn btn-ghost" href="https://wa.me/919656369773" target="_blank" rel="noopener noreferrer" data-i18n="locWa">WhatsApp</a>
+            </div>
+          </div>
+
+          <div class="surface-card panel" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="section-kicker">CUSTOMER FEEDBACK</span>
+              <h3 style="margin:0 0 8px;" data-i18n="locReviewTitle">Verified Feedback</h3>
+              <p class="tool-desc" data-i18n="locReviewText"></p>
+            </div>
+            <div style="margin-top:16px;">
+              <a id="review-link" class="btn btn-secondary" href="https://g.page/r/Cb1isOl2ImLuECk/review" target="_blank" rel="noopener noreferrer" data-i18n="locReviewBtn">Review on Google</a>
+            </div>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-white/10 bg-[#060709] py-6">
-    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-center text-xs text-zinc-500 sm:flex-row sm:px-6 sm:text-left">
-      <p data-i18n-html="footer">© 2026 <strong class="text-zinc-300">T FIX® CUSAT</strong> · CLUTCHPRINT AI. T FIX® is a registered trademark.</p>
-      <p class="font-mono-tech text-[11px] text-zinc-500"><a href="https://tfix.in" target="_blank" rel="noopener" class="hover:text-[#f3d97d]">tfix.in ↗</a> · print.tfix.in · <a href="https://repair.tfix.in" class="hover:text-[#f3d97d]">repair.tfix.in ↗</a> · <span data-i18n="footer2">Pipeline Road, Kalamassery</span></p>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <p style="margin:0;" data-i18n="footerCopy">© T FIX®. CLUTCHPRINT AI is a product of T FIX®, Kalamassery, Kochi.</p>
+        <p class="file-meta" style="margin-top:4px;" data-i18n="footerEco"></p>
+      </div>
+      <div class="footer-links">
+        <a href="https://tfix.in" target="_blank" rel="noopener noreferrer">tfix.in</a>
+        <a href="#top">CLUTCHPRINT AI</a>
+        <a href="https://repair.tfix.in" target="_blank" rel="noopener noreferrer">repair.tfix.in</a>
+        <a href="#workspace" data-i18n="navWorkspace">Upload Print</a>
+        <a href="counter-standee.html" data-i18n="navStandee">Counter Standee</a>
+      </div>
     </div>
   </footer>
 
-  <!-- T FIX home pill (compact on phones) -->
-  <a href="https://tfix.in" target="_blank" rel="noopener noreferrer" aria-label="Go to T FIX Home (tfix.in)"
-     class="group fixed bottom-4 left-4 z-30 inline-flex items-center gap-2.5 rounded-full border border-[#d4af37]/45 bg-[#101116]/90 p-1.5 text-xs font-semibold text-zinc-100 shadow-[0_10px_30px_rgba(0,0,0,0.6),0_0_20px_rgba(212,175,55,0.16)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f3d97d] sm:bottom-6 sm:left-6 sm:py-2 sm:pl-2.5 sm:pr-3.5">
-    <span class="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#f3d97d] via-[#d4af37] to-[#9c7518] text-[#0b0c0e]">
-      <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5M5.25 9.75V20a1 1 0 0 0 1 1h4.25v-5.5h3V21h4.25a1 1 0 0 0 1-1V9.75" /></svg>
-    </span>
-    <span class="hidden flex-col leading-tight sm:flex">
-      <span class="font-mono-tech text-[9px] uppercase tracking-[0.14em] text-[#f3d97d]">T FIX® HOME</span>
-      <span class="font-mono-tech text-[11px] text-zinc-200">tfix.in ↗</span>
-    </span>
-  </a>
+  <!-- Modals -->
+  <div id="preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="preview-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <strong id="preview-title">Document Preview</strong>
+        <button id="preview-close" type="button" class="icon-btn" aria-label="Close preview">✕</button>
+      </div>
+      <div id="preview-body"></div>
+    </div>
+  </div>
 
-  <!-- Toast: bottom-centre on phones, bottom-right on larger screens -->
-  <div id="toast" role="status" class="pointer-events-none fixed inset-x-4 bottom-5 z-50 mx-auto max-w-sm translate-y-4 rounded-xl border border-[#d4af37]/45 bg-[#121318]/95 px-4 py-2.5 text-center font-mono-tech text-xs text-[#f3d97d] opacity-0 shadow-2xl transition-all duration-200 sm:inset-x-auto sm:right-5 sm:mx-0 sm:text-left"></div>
+  <div id="clear-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title" hidden>
+    <div class="modal-dialog" style="max-width:460px;">
+      <div class="modal-head">
+        <strong id="clear-modal-title" data-i18n="clearConfirmTitle">Remove all selected documents?</strong>
+      </div>
+      <p id="clear-modal-body" class="tool-desc"></p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+        <button id="clear-cancel" type="button" class="btn btn-ghost" data-i18n="cancelBtn">Cancel</button>
+        <button id="clear-confirm" type="button" class="btn btn-danger-ghost" data-i18n="confirmClear">Clear workspace</button>
+      </div>
+    </div>
+  </div>
 
-  <script>
-  (function () {
-    /* ============ EDIT HERE — shop details and prices (₹) ============ */
-    const SHOP = {
-      whatsapp: "919656369773", phone: "+919656369773",
-      mapQuery: "T FIX CUSAT, South Pipeline Road, CUSAT PO, Kalamassery 682022",
-      // India time. 0 = Sunday … 6 = Saturday. [open, close]
-      hours: { 0: ["09:30", "21:30"], 1: ["08:30", "21:30"], 2: ["08:30", "21:30"], 3: ["08:30", "21:30"], 4: ["08:30", "21:30"], 5: ["08:30", "21:30"], 6: ["08:30", "21:30"] },
-      upi: { id: "8907724736@okbizaxis", name: "T FIX", mc: "5251" }
-    };
-    // Same as the T Print shop system (app/config.py). single = one side, double = both sides, per sheet.
-    const RATES = {
-      A4: { bw: { single: 2, double: 3, min: 10 }, colour: { single: 10, double: 15 } },
-      A3: { bw: { single: 5, double: 7, min: 15 }, colour: { single: 15, double: 20 } }
-    };
-    const API = "api/", MAX_FILES = 10, MAX_FILE_MB = 25, MAX_ORDER_MB = 60;
-    const ALLOWED_EXT = ["pdf", "jpg", "jpeg", "png", "docx", "pptx", "ppt"];
-    const STORE = "tprint-orders";
-    const CODE_RE = /^(CP-\d{3,9}|TP[A-Z0-9]{6})$/;
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    /* ============ Text — English & Malayalam (brand words stay in English) ============ */
-    const T = {
-      en: {
-        navHome: "Home", navAuto: "Auto-Print", navFlow: "3-Step Flow", navVisit: "Pipeline Rd · {close}", dropBtn: "Drop File", langBtn: "മല",
-        h1a: "Last-minute print?", h1b: "You're covered.",
-        heroSub: "Upload from your hostel, class, or bus. Our AI handles the queue—just walk into <strong class=\"whitespace-nowrap font-semibold text-white\">T FIX® CUSAT</strong> and grab your pages.",
-        tagline: "No queue. No panic. Upload anytime — grab your prints in seconds.",
-        pillOpen: "CLUTCHPRINT LIVE · OPEN DAILY TILL {close}", pillClosed: "CLUTCHPRINT · CLOSED NOW · OPENS {when}",
-        today: "today", tomorrow: "tomorrow",
-        srvOn: "AI AUTO PRINT ONLINE", srvOff: "PRINT SERVER OFFLINE", srvOffStaff: "PRINT SERVER OFFLINE — STAFF, PLEASE CHECK SHOP PC 1",
-        badgeOn: "ONLINE", badgeOff: "OFFLINE", srvLabel: "SERVER:",
-        studioTitle: "Instant AI Print Queue", studioSub: "PDF, DOCX, PPTX, JPG or PNG · up to 10 files, 25 MB each",
-        closedNote: "Closed now — your order will wait for us (opens {when}).",
-        fName: "Your name", namePh: "e.g. Anu", fPhone: "Mobile number", phonePh: "10-digit mobile",
-        dropTitle: "Drop Your File (PDF / DOCX / JPG)", dropSub: "Click to browse from phone or laptop, or drag & drop right here",
-        optInk: "Ink Mode", bw: "B&W", color: "Color", optSides: "Sides", single: "1-Sided", duplex: "Duplex", optPaper: "Paper", optCopies: "Copies",
-        moreOpts: "More options · pages per sheet · note", fPps: "Pages per sheet", pps1: "1 (normal)", fNote: "Note for the shop", notePh: "e.g. spiral binding, colour cover",
-        rangeHelp: "To print only some pages of a file, tap “All pages” next to the file.",
-        stPages: "Pages", stSheets: "Sheets", stTotal: "Est. Total", pgs: "pgs", send: "Send to CLUTCHPRINT AI", uploading: "Uploading… {p}%",
-        errName: "Please enter your name.", errPhone: "Please enter a valid 10-digit mobile number.", errFiles: "Please add at least one file.",
-        errRange: "Please fix the page selection.", errTotal: "Files are too large together (max 60 MB).", errType: "“{f}” is not supported. Use PDF, DOCX, PPTX, JPG or PNG.",
-        errBig: "“{f}” is larger than 25 MB.", errMany: "You can send up to 10 files in one order.", errNet: "Could not send your order. Check your connection and try again.",
-        counting: "counting pages…", atShopPages: "pages counted at the shop", pagesN: "{n} pages", page1: "1 page",
-        allPages: "All pages", choosePages: "Choose pages", rangePh: "Pages to print, e.g. 1-5, 8", rangeErr: "Use pages within 1–{n}, e.g. 1-5, 8", rangeErrU: "Use page numbers like 1-5, 8", remove: "Remove",
-        rateLine: "{size} · B&W ₹{a}/sheet 1-sided or ₹{b} duplex (₹{m} min on your first order of the day) · Color ₹{c} 1-sided or ₹{d} duplex", rateDoc: " · Word/PowerPoint priced at the shop",
-        engineTitle: "CLUTCHPRINT AI Engine",
-        eReady: "READY", eUploading: "UPLOADING", eSrvOff: "SERVER OFFLINE", eQueued: "QUEUED", eWaiting: "WAITING", eCancelled: "CANCELLED", ePay: "PAY TO PRINT", ePaid: "PAID", ePrinting: "PRINTING", eLocked: "LOCKED IN", eCollected: "COLLECTED",
-        s1: "Reading pages…", s2: "Setting layout…", s3: "Locked in. Ready at T FIX.",
-        s1Idle: "Waiting for document upload", s2Idle: "A4 margin fit, orientation & duplex check", s3Idle: "Token minted for zero-wait pickup",
-        s1Up: "Uploading {n} file(s)…", s1Done: "{n} file(s) received · token {tok}", s2Wait: "Waiting for the shop server to check & price it", s2Off: "Shop server offline — your order waits safely",
-        s2Done: "Layout checked · priced by T Print: {amt}", s2Cancel: "Cancelled by the shop", s3Pay: "Pay {amt} by UPI or at the counter", s3Paid: "Paid — printing next",
-        s3Printing: "On the printer now", s3Ready: "Token {tok} active at the Pipeline Road counter", s3Collected: "Collected — thank you!",
-        passLabel: "T FIX® CUSAT PICKUP PASS", bPreview: "PREVIEW", bPending: "WAITING FOR SHOP", bReceived: "PRICE CONFIRMED", bPaid: "PAID · IN QUEUE", bPrinting: "PRINTING", bReady: "READY AT T FIX", bCollected: "COLLECTED", bCancelled: "CANCELLED",
-        passBrand: "Show token {tok} at the T FIX counter—zero waiting.", passEmpty: "Send your file and your pickup token appears here.",
-        pPendingOn: "The shop server is online — it will check & price your order within a minute.", pPendingOff: "Your order is saved — the shop server picks it up as soon as it's online.",
-        pReceived: "Price confirmed: {amt}. Pay by UPI below or at the counter — we print once payment is confirmed.", pPaid: "Paid — your order is in the print queue.",
-        pPrinting: "Printing now at T FIX® CUSAT.", pReady: "Ready! Collect your pages at the counter.", pCollected: "Collected. Thank you!", pCancelled: "This order was cancelled — please contact the shop.",
-        passFiles: "FILES", passTotal: "TOTAL", est: "(est.)", atShop: "priced at the shop", problem: "Problem:",
-        copyToken: "Copy Token", copyLink: "Copy Link", recent: "Your tokens",
-        optAll: "Set all files", mixed: "mixed", navRepair: "Repair",
-        tlEyebrow: "PRINT TOOLS", tlTitle: "Make it print-ready, right here.",
-        tlSub: "Works on your phone. Nothing is uploaded until you send the order — the finished PDF goes straight into your order above.",
-        tlImg: "Photos → PDF", tlImgD: "Notes, certificates, hall tickets — clean \"scan\" look, A4 pages.",
-        tlPass: "Passport photo sheet", tlPassD: "35×45 mm and more, cut lines, many copies on one sheet.",
-        tlMerge: "Merge PDFs", tlMergeD: "Join record pages or chapters into one file, in your order.",
-        tlAddPhotos: "Add photos", tlCamera: "Take photo", tlAddPdfs: "Add PDFs", tlScan: "Scan look (black & white, sharper text — cheaper to print)",
-        tlMargin: "White margin", tlFileName: "File name", tlMake: "Make PDF & add to order", tlMakeMerge: "Merge & add to order", tlMakePass: "Make sheet & add to order",
-        tlWorking: "Working…", tlAdded: "{f} added to your order", tlUp: "Move up", tlDown: "Move down", tlRemove: "Remove", tlClose: "Close",
-        tlNeedImg: "Add at least one photo.", tlNeedPdf: "Add at least two PDFs.", tlNeedPhoto: "Choose a photo first.", tlBadPdf: "“{f}” could not be opened (password-protected or damaged).",
-        tlLibFail: "Could not load the PDF tool. Check your internet and try again.", tlTooBig: "The result is too large (over {n} MB). Use fewer or smaller photos.",
-        tlPhoto: "Photo", tlSize: "Size", tlSheet: "Paper", tlCopies: "Copies", tlCut: "Cut lines", tlFill: "Fill the sheet",
-        tlDrag: "Drag to move · slider to zoom. Face centred, plain light background.", tlZoom: "Zoom",
-        tlPassNote: "Passport photos {s} ×{n} — print on photo paper", tlPassPrice: "Photo-paper price is confirmed at the counter.",
-        tlFits: "{n} fit on one {p} sheet", tlPages: "{n} pages",
-        tlP1: "35×45 mm — passport, visa, most forms", tlP2: "51×51 mm (2×2 in) — US visa, OCI", tlP3: "25×35 mm — PAN card, stamp size",
-        tlPaper46: "4×6 in photo paper", tlPaperA4: "A4 sheet", tlFace: "Face", tlNotLoaded: "This photo could not be opened. Try a JPG or PNG.",
-        grpJoining: "Group order", grpLeave: "Order alone", grpBy: "by {rep}", grpBefore: "before {d}", grpClosed: "This group order is closed. You can still order on your own.",
-        grpEyebrow: "CLASS / GROUP ORDERS", grpTitle: "Class rep? One link for the whole class.",
-        grpSub: "Share the link on your class WhatsApp group. Everyone uploads and pays for their own prints; T FIX® keeps them together and you see who has ordered and paid.",
-        grpName: "Group name", grpNamePh: "e.g. S6 ECE · DSP lab record", grpNote: "Instructions (optional)", grpNotePh: "e.g. B&W, double-sided, spiral binding", grpDeadline: "Deadline (optional)",
-        grpUsesYou: "Uses your name and mobile number from the order form above.", grpCreate: "Create group link", grpNeedYou: "Enter your name and mobile number in the order form first.",
-        grpCreated: "Group created — share the link with your class", grpYours: "Your group", grpIsClosed: "closed", grpShareWa: "Share on WhatsApp", grpCopy: "Copy link",
-        tLinkGroup: "Group link copied", grpCloseBtn: "Close group", grpOpenBtn: "Reopen", grpStats: "{n} classmate(s) ordered · {p} paid · {amt} in total",
-        grpFiles: "{f} file(s) · {p} pages", grpPaid: "paid", grpUnpaid: "not paid yet", grpOnPass: "👥 Group: {title}.",
-        grpShareMsg: "Print order for {title} — upload your file and pay here, collect at T FIX® CUSAT: {link}",
-        alertBtn: "🔔 Alert me when it's ready", alertOn: "🔔 Alert on — we'll notify this phone when it's ready", alertDone: "Alert on — you'll get a notification when it's ready",
-        alertFail: "Couldn't turn on the alert on this browser", alertNo: "This browser can't show alerts — check this page or WhatsApp us.",
-        alertIos: "On iPhone: tap Share → Add to Home Screen, open CLUTCHPRINT from there, then turn on the alert.", alertBlocked: "Notifications are blocked for this site in your browser settings.",
-        greenTitle: "♻ Green counter", greenHow: "Double-sided, 2-per-sheet and skipped blank pages all count.",
-        greenText: "{n} sheets of paper saved by CLUTCHPRINT students (≈ {kg} kg)", greenZero: "Starts with your first double-sided print — every sheet counts.",
-        greenOrder: "♻ This order saves {n} sheet(s) of paper.",
-        tipTitle: "Smart print check", tipScanning: "Smart print check · reading page {i}/{n}…", tipApply: "Apply", tipSaved: "Saved {rs} on this order",
-        tipBlank: "{n} blank page(s) ({p}) — skip them and save {rs}", tipBw: "No colour found in this file — B&W saves {rs}",
-        tipColourInfo: "Colour on page(s) {p} — in B&W it prints in grey. Choose Color if you need it.",
-        tipDuplex: "Print double-sided — save {rs} and {n} sheet(s) of paper", tipAllGood: "Smart print check: no savings found — good to go",
-        tipPartial: "Checked the first {n} pages.", fileInk: "Ink", privacy: "We keep your name, mobile number and order history only to run your orders and CLUTCH Rewards.",
-        srvSufOff: " · SERVER OFFLINE", rwHist: "History · verified receipts", rwChain: "Every entry is sealed to the one before it, so past rewards can't be quietly changed.",
-        rwCredit: "{code} · ₹{amt} prints", rwUsed: "Used at counter",
-        rwTitle: "CLUTCH Rewards", rwAvail: "available", rwNext: "₹{n} more in prints → next ₹5",
-        rwHow: "Every ₹100 of prints earns ₹5. Rewards are added when you collect, and you can use them at the T FIX® counter.",
-        rwOrder: "+₹{r} from this order", rwSoon: "Collect this order to add its rewards.",
-        tLinkSite: "Link copied",
-        tTok: "Copied token {tok}", tLink: "Link copied — open it on any phone to track this order", tLocked: "Locked in! Token {tok} sent to T FIX® CUSAT.", tUpi: "UPI ID copied",
-        payUpi: "Pay {amt} by UPI", showQr: "Show UPI QR code", upiId: "UPI ID:", copy: "Copy", upiNote: "Write {tok} in the payment note. The shop marks your order paid after checking the payment.",
-        howEyebrow: "HOW CLUTCHPRINT WORKS", howTitle: "1. UPLOAD · 2. AUTO-PRINT · 3. GRAB & GO", built: "Built for CUSAT deadlines",
-        c1l: "01 / UPLOAD", c1h: "Drop from anywhere", c1p: "Send PDFs, DOCX assignments, or JPG hall tickets from your hostel, classroom, or bus straight to <span class=\"font-mono-tech text-zinc-200\">print.tfix.in</span>.",
-        c2l: "02 / AUTO-PRINT", c2h: "AI locks your layout", c2p: "CLUTCHPRINT AI reads page count, aligns A4 margins, and queues your print automatically without pen drives or WhatsApp forwarding.",
-        c3l: "03 / GRAB & GO", c3h: "Flash token, zero queue", c3p: "Walk into <strong class=\"text-white\">T FIX® CUSAT</strong> on Pipeline Road, show your <span class=\"font-mono-tech text-[#f3d97d]\">#CP</span> token, and collect your pages in seconds.",
-        rBw: "B&W", rColor: "Color", r1: " 1-sided", r2: "{p} duplex",
-        rateNote: "Per sheet. B&W minimum ₹{a4} (A4) / ₹{a3} (A3) on your first order of the day. Binding, lamination & passport photos: ask at the counter.",
-        locH: "Pipeline Road, Kalamassery", locP: "South Pipeline Road, CUSAT PO, Kalamassery 682022 · Open daily till 9:30 PM · Direct counter pickup for <span class=\"font-mono-tech text-[#f3d97d]\">print.tfix.in</span> orders.",
-        monSat: "Mon – Sat", sun: "Sunday", counterOpen: "● COUNTER OPEN · TILL {c}", counterClosed: "● CLOSED · OPENS {when}",
-        directions: "Directions", call: "Call", startNew: "Start New Print",
-        footer: "© {y} <strong class=\"text-zinc-300\">T FIX® CUSAT</strong> · CLUTCHPRINT AI. T FIX® is a registered trademark.",
-        footer2: "Pipeline Road, Kalamassery",
-        waMsg: "Hi T FIX® CUSAT, I have a question about CLUTCHPRINT."
-      },
-      ml: {
-        navHome: "ഹോം", navAuto: "ഓട്ടോ-പ്രിന്റ്", navFlow: "3 ഘട്ടങ്ങൾ", navVisit: "പൈപ്പ്‌ലൈൻ റോഡ് · {close}", dropBtn: "ഫയൽ ഇടൂ", langBtn: "EN",
-        h1a: "അവസാന നിമിഷം പ്രിന്റ് വേണോ?", h1b: "ഞങ്ങളുണ്ട്.",
-        heroSub: "ഹോസ്റ്റലിൽ നിന്നോ ക്ലാസിൽ നിന്നോ ബസിൽ നിന്നോ അപ്‌ലോഡ് ചെയ്യൂ. ക്യൂ ഞങ്ങളുടെ AI നോക്കിക്കോളും—<strong class=\"whitespace-nowrap font-semibold text-white\">T FIX® CUSAT</strong>-ൽ വന്ന് പേജുകൾ വാങ്ങിക്കോളൂ.",
-        tagline: "ക്യൂ ഇല്ല. ടെൻഷൻ ഇല്ല. എപ്പോൾ വേണമെങ്കിലും അപ്‌ലോഡ് ചെയ്യൂ — സെക്കൻഡുകൾക്കുള്ളിൽ പ്രിന്റുകൾ വാങ്ങൂ.",
-        pillOpen: "CLUTCHPRINT ലൈവ് · ദിവസവും {close} വരെ", pillClosed: "CLUTCHPRINT · ഇപ്പോൾ അടച്ചിരിക്കുന്നു · {when} തുറക്കും",
-        today: "ഇന്ന്", tomorrow: "നാളെ",
-        srvOn: "AI ഓട്ടോ പ്രിന്റ് ഓൺലൈൻ", srvOff: "പ്രിന്റ് സെർവർ ഓഫ്‌ലൈൻ", srvOffStaff: "പ്രിന്റ് സെർവർ ഓഫ്‌ലൈൻ — സ്റ്റാഫ്, Shop PC 1 പരിശോധിക്കൂ",
-        badgeOn: "ഓൺലൈൻ", badgeOff: "ഓഫ്‌ലൈൻ", srvLabel: "സെർവർ:",
-        studioTitle: "ഇൻസ്റ്റന്റ് AI പ്രിന്റ് ക്യൂ", studioSub: "PDF, DOCX, PPTX, JPG, PNG · 10 ഫയലുകൾ വരെ, ഓരോന്നും 25 MB വരെ",
-        closedNote: "ഇപ്പോൾ അടച്ചിരിക്കുന്നു — ഓർഡർ കാത്തിരിക്കും ({when} തുറക്കും).",
-        fName: "നിങ്ങളുടെ പേര്", namePh: "ഉദാ: അനു", fPhone: "മൊബൈൽ നമ്പർ", phonePh: "10 അക്ക മൊബൈൽ നമ്പർ",
-        dropTitle: "ഫയൽ ഇവിടെ ഇടൂ (PDF / DOCX / JPG)", dropSub: "ഫോണിൽ നിന്നോ ലാപ്‌ടോപ്പിൽ നിന്നോ തിരഞ്ഞെടുക്കാൻ ടാപ്പ് ചെയ്യൂ, അല്ലെങ്കിൽ ഇവിടേക്ക് വലിച്ചിടൂ",
-        optInk: "മഷി", bw: "B&W", color: "കളർ", optSides: "വശങ്ങൾ", single: "ഒരു വശം", duplex: "ഇരുവശം", optPaper: "പേപ്പർ", optCopies: "കോപ്പികൾ",
-        moreOpts: "കൂടുതൽ ഓപ്ഷനുകൾ · ഒരു ഷീറ്റിൽ പേജുകൾ · കുറിപ്പ്", fPps: "ഒരു ഷീറ്റിൽ പേജുകൾ", pps1: "1 (സാധാരണ)", fNote: "കടയ്ക്കുള്ള കുറിപ്പ്", notePh: "ഉദാ: സ്പൈറൽ ബൈൻഡിംഗ്, കളർ കവർ",
-        rangeHelp: "ഫയലിലെ ചില പേജുകൾ മാത്രം വേണമെങ്കിൽ, ഫയലിനടുത്തുള്ള “എല്ലാ പേജും” ടാപ്പ് ചെയ്യൂ.",
-        stPages: "പേജുകൾ", stSheets: "ഷീറ്റുകൾ", stTotal: "ഏകദേശ തുക", pgs: "പേജ്", send: "CLUTCHPRINT AI-ലേക്ക് അയയ്ക്കൂ", uploading: "അപ്‌ലോഡ് ചെയ്യുന്നു… {p}%",
-        errName: "പേര് നൽകൂ.", errPhone: "ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകൂ.", errFiles: "കുറഞ്ഞത് ഒരു ഫയൽ ചേർക്കൂ.",
-        errRange: "പേജ് തിരഞ്ഞെടുപ്പ് ശരിയാക്കൂ.", errTotal: "ഫയലുകൾ മൊത്തം വളരെ വലുതാണ് (പരമാവധി 60 MB).", errType: "“{f}” പിന്തുണയ്ക്കുന്നില്ല. PDF, DOCX, PPTX, JPG, PNG ഉപയോഗിക്കൂ.",
-        errBig: "“{f}” 25 MB-യിൽ കൂടുതലാണ്.", errMany: "ഒരു ഓർഡറിൽ 10 ഫയലുകൾ വരെ മാത്രം.", errNet: "ഓർഡർ അയയ്ക്കാനായില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കൂ.",
-        counting: "പേജുകൾ എണ്ണുന്നു…", atShopPages: "പേജുകൾ കടയിൽ എണ്ണും", pagesN: "{n} പേജ്", page1: "1 പേജ്",
-        allPages: "എല്ലാ പേജും", choosePages: "പേജുകൾ തിരഞ്ഞെടുക്കൂ", rangePh: "പ്രിന്റ് ചെയ്യേണ്ട പേജുകൾ, ഉദാ: 1-5, 8", rangeErr: "1–{n} നുള്ളിലെ പേജുകൾ നൽകൂ, ഉദാ: 1-5, 8", rangeErrU: "ഉദാ: 1-5, 8 എന്ന രീതിയിൽ നൽകൂ", remove: "നീക്കം ചെയ്യൂ",
-        rateLine: "{size} · B&W ഷീറ്റിന് ₹{a} ഒരു വശം, ₹{b} ഇരുവശം (ദിവസത്തെ ആദ്യ ഓർഡറിന് മിനിമം ₹{m}) · കളർ ₹{c} ഒരു വശം, ₹{d} ഇരുവശം", rateDoc: " · Word/PowerPoint തുക കടയിൽ",
-        engineTitle: "CLUTCHPRINT AI എഞ്ചിൻ",
-        eReady: "റെഡി", eUploading: "അപ്‌ലോഡ്", eSrvOff: "സെർവർ ഓഫ്‌ലൈൻ", eQueued: "ക്യൂവിൽ", eWaiting: "കാത്തിരിക്കുന്നു", eCancelled: "റദ്ദാക്കി", ePay: "പണമടയ്ക്കൂ", ePaid: "പണം ലഭിച്ചു", ePrinting: "പ്രിന്റിംഗ്", eLocked: "ലോക്ക്ഡ് ഇൻ", eCollected: "കൈപ്പറ്റി",
-        s1: "പേജുകൾ വായിക്കുന്നു…", s2: "ലേഔട്ട് സെറ്റ് ചെയ്യുന്നു…", s3: "ലോക്ക്ഡ് ഇൻ. T FIX-ൽ റെഡി.",
-        s1Idle: "ഡോക്യുമെന്റ് അപ്‌ലോഡിനായി കാത്തിരിക്കുന്നു", s2Idle: "A4 മാർജിൻ, ഓറിയന്റേഷൻ, ഡ്യൂപ്ലെക്സ് പരിശോധന", s3Idle: "കാത്തുനിൽക്കാതെ വാങ്ങാൻ ടോക്കൺ",
-        s1Up: "{n} ഫയൽ അപ്‌ലോഡ് ചെയ്യുന്നു…", s1Done: "{n} ഫയൽ ലഭിച്ചു · ടോക്കൺ {tok}", s2Wait: "കടയിലെ സെർവർ പരിശോധിച്ച് തുക കണക്കാക്കാൻ കാത്തിരിക്കുന്നു", s2Off: "കടയിലെ സെർവർ ഓഫ്‌ലൈൻ — ഓർഡർ സുരക്ഷിതമായി കാത്തിരിക്കുന്നു",
-        s2Done: "ലേഔട്ട് പരിശോധിച്ചു · T Print തുക: {amt}", s2Cancel: "കട റദ്ദാക്കി", s3Pay: "{amt} UPI വഴിയോ കൗണ്ടറിലോ അടയ്ക്കൂ", s3Paid: "പണം ലഭിച്ചു — ഉടൻ പ്രിന്റ്",
-        s3Printing: "ഇപ്പോൾ പ്രിന്ററിൽ", s3Ready: "ടോക്കൺ {tok} പൈപ്പ്‌ലൈൻ റോഡ് കൗണ്ടറിൽ റെഡി", s3Collected: "കൈപ്പറ്റി — നന്ദി!",
-        passLabel: "T FIX® CUSAT പിക്കപ്പ് പാസ്", bPreview: "പ്രിവ്യൂ", bPending: "കടയ്ക്കായി കാത്തിരിക്കുന്നു", bReceived: "തുക ഉറപ്പിച്ചു", bPaid: "പണം ലഭിച്ചു · ക്യൂവിൽ", bPrinting: "പ്രിന്റിംഗ്", bReady: "T FIX-ൽ റെഡി", bCollected: "കൈപ്പറ്റി", bCancelled: "റദ്ദാക്കി",
-        passBrand: "T FIX കൗണ്ടറിൽ ടോക്കൺ {tok} കാണിക്കൂ—കാത്തിരിപ്പില്ല.", passEmpty: "ഫയൽ അയച്ചാൽ പിക്കപ്പ് ടോക്കൺ ഇവിടെ കാണാം.",
-        pPendingOn: "കടയിലെ സെർവർ ഓൺലൈനാണ് — ഒരു മിനിറ്റിനുള്ളിൽ ഓർഡർ പരിശോധിച്ച് തുക കണക്കാക്കും.", pPendingOff: "ഓർഡർ സേവ് ചെയ്തു — സെർവർ ഓൺലൈനാകുമ്പോൾ എടുക്കും.",
-        pReceived: "തുക ഉറപ്പിച്ചു: {amt}. താഴെ UPI വഴിയോ കൗണ്ടറിലോ അടയ്ക്കൂ — പണം ലഭിച്ച ശേഷം പ്രിന്റ് ചെയ്യും.", pPaid: "പണം ലഭിച്ചു — ഓർഡർ പ്രിന്റ് ക്യൂവിലാണ്.",
-        pPrinting: "T FIX® CUSAT-ൽ ഇപ്പോൾ പ്രിന്റ് ചെയ്യുന്നു.", pReady: "റെഡി! കൗണ്ടറിൽ നിന്ന് പേജുകൾ വാങ്ങൂ.", pCollected: "കൈപ്പറ്റി. നന്ദി!", pCancelled: "ഈ ഓർഡർ റദ്ദാക്കി — കടയുമായി ബന്ധപ്പെടൂ.",
-        passFiles: "ഫയലുകൾ", passTotal: "ആകെ", est: "(ഏകദേശം)", atShop: "തുക കടയിൽ", problem: "പ്രശ്നം:",
-        copyToken: "ടോക്കൺ കോപ്പി", copyLink: "ലിങ്ക് കോപ്പി", recent: "നിങ്ങളുടെ ടോക്കണുകൾ",
-        optAll: "എല്ലാ ഫയലുകൾക്കും", mixed: "പലത്", navRepair: "റിപ്പയർ",
-        tlEyebrow: "പ്രിന്റ് ടൂളുകൾ", tlTitle: "ഇവിടെ തന്നെ പ്രിന്റിന് റെഡിയാക്കൂ.",
-        tlSub: "ഫോണിൽ തന്നെ പ്രവർത്തിക്കും. ഓർഡർ അയയ്ക്കും വരെ ഒന്നും അപ്‌ലോഡ് ചെയ്യില്ല — തയ്യാറായ PDF നേരെ മുകളിലെ ഓർഡറിലേക്ക്.",
-        tlImg: "ഫോട്ടോ → PDF", tlImgD: "നോട്ടുകൾ, സർട്ടിഫിക്കറ്റുകൾ, ഹാൾ ടിക്കറ്റ് — വൃത്തിയുള്ള \"സ്കാൻ\" ലുക്ക്, A4 പേജുകൾ.",
-        tlPass: "പാസ്‌പോർട്ട് ഫോട്ടോ ഷീറ്റ്", tlPassD: "35×45 mm തുടങ്ങിയവ, കട്ട് ലൈനുകൾ, ഒരു ഷീറ്റിൽ പല കോപ്പികൾ.",
-        tlMerge: "PDF-കൾ ചേർക്കൂ", tlMergeD: "റെക്കോർഡ് പേജുകളോ അധ്യായങ്ങളോ ക്രമത്തിൽ ഒറ്റ ഫയലാക്കൂ.",
-        tlAddPhotos: "ഫോട്ടോ ചേർക്കൂ", tlCamera: "ഫോട്ടോ എടുക്കൂ", tlAddPdfs: "PDF ചേർക്കൂ", tlScan: "സ്കാൻ ലുക്ക് (കറുപ്പും വെളുപ്പും, വ്യക്തമായ അക്ഷരം — പ്രിന്റ് ചെലവ് കുറവ്)",
-        tlMargin: "വെള്ള മാർജിൻ", tlFileName: "ഫയലിന്റെ പേര്", tlMake: "PDF ഉണ്ടാക്കി ഓർഡറിൽ ചേർക്കൂ", tlMakeMerge: "ചേർത്ത് ഓർഡറിലാക്കൂ", tlMakePass: "ഷീറ്റ് ഉണ്ടാക്കി ഓർഡറിൽ ചേർക്കൂ",
-        tlWorking: "തയ്യാറാക്കുന്നു…", tlAdded: "{f} ഓർഡറിൽ ചേർത്തു", tlUp: "മുകളിലേക്ക്", tlDown: "താഴേക്ക്", tlRemove: "നീക്കം ചെയ്യൂ", tlClose: "അടയ്ക്കൂ",
-        tlNeedImg: "ഒരു ഫോട്ടോയെങ്കിലും ചേർക്കൂ.", tlNeedPdf: "രണ്ട് PDF-എങ്കിലും ചേർക്കൂ.", tlNeedPhoto: "ആദ്യം ഒരു ഫോട്ടോ തിരഞ്ഞെടുക്കൂ.", tlBadPdf: "“{f}” തുറക്കാനായില്ല (പാസ്‌വേഡ് ഉള്ളതോ കേടായതോ).",
-        tlLibFail: "PDF ടൂൾ ലോഡ് ചെയ്യാനായില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കൂ.", tlTooBig: "ഫലം വളരെ വലുതാണ് ({n} MB-ൽ കൂടുതൽ). ഫോട്ടോകൾ കുറയ്ക്കൂ.",
-        tlPhoto: "ഫോട്ടോ", tlSize: "വലിപ്പം", tlSheet: "പേപ്പർ", tlCopies: "കോപ്പികൾ", tlCut: "കട്ട് ലൈനുകൾ", tlFill: "ഷീറ്റ് മുഴുവൻ",
-        tlDrag: "നീക്കാൻ വലിക്കൂ · സൂം ചെയ്യാൻ സ്ലൈഡർ. മുഖം നടുവിൽ, ഇളം നിറമുള്ള പശ്ചാത്തലം.", tlZoom: "സൂം",
-        tlPassNote: "പാസ്‌പോർട്ട് ഫോട്ടോ {s} ×{n} — ഫോട്ടോ പേപ്പറിൽ പ്രിന്റ് ചെയ്യണം", tlPassPrice: "ഫോട്ടോ പേപ്പറിന്റെ വില കൗണ്ടറിൽ ഉറപ്പാക്കും.",
-        tlFits: "ഒരു {p} ഷീറ്റിൽ {n} എണ്ണം", tlPages: "{n} പേജ്",
-        tlP1: "35×45 mm — പാസ്‌പോർട്ട്, വിസ, മിക്ക ഫോമുകൾ", tlP2: "51×51 mm (2×2 ഇഞ്ച്) — US വിസ, OCI", tlP3: "25×35 mm — PAN കാർഡ്, സ്റ്റാമ്പ് സൈസ്",
-        tlPaper46: "4×6 ഇഞ്ച് ഫോട്ടോ പേപ്പർ", tlPaperA4: "A4 ഷീറ്റ്", tlFace: "മുഖം", tlNotLoaded: "ഈ ഫോട്ടോ തുറക്കാനായില്ല. JPG അല്ലെങ്കിൽ PNG ശ്രമിക്കൂ.",
-        grpJoining: "ഗ്രൂപ്പ് ഓർഡർ", grpLeave: "ഒറ്റയ്ക്ക് ഓർഡർ", grpBy: "{rep} നടത്തുന്നത്", grpBefore: "{d}-ന് മുമ്പ്", grpClosed: "ഈ ഗ്രൂപ്പ് ഓർഡർ അടച്ചു. നിങ്ങൾക്ക് സ്വന്തമായി ഓർഡർ ചെയ്യാം.",
-        grpEyebrow: "ക്ലാസ് / ഗ്രൂപ്പ് ഓർഡർ", grpTitle: "ക്ലാസ് റെപ്പാണോ? മുഴുവൻ ക്ലാസിനും ഒരു ലിങ്ക്.",
-        grpSub: "ക്ലാസ് WhatsApp ഗ്രൂപ്പിൽ ലിങ്ക് ഷെയർ ചെയ്യൂ. ഓരോരുത്തരും സ്വന്തം ഫയൽ അപ്‌ലോഡ് ചെയ്ത് പണമടയ്ക്കും; T FIX® എല്ലാം ഒന്നിച്ചാക്കും, ആരൊക്കെ ഓർഡർ ചെയ്തു, പണമടച്ചു എന്ന് നിങ്ങൾക്ക് കാണാം.",
-        grpName: "ഗ്രൂപ്പിന്റെ പേര്", grpNamePh: "ഉദാ: S6 ECE · DSP ലാബ് റെക്കോർഡ്", grpNote: "നിർദേശങ്ങൾ (ഐച്ഛികം)", grpNotePh: "ഉദാ: B&W, ഇരുവശം, സ്പൈറൽ ബൈൻഡിംഗ്", grpDeadline: "അവസാന തീയതി (ഐച്ഛികം)",
-        grpUsesYou: "മുകളിലെ ഓർഡർ ഫോമിലെ നിങ്ങളുടെ പേരും മൊബൈൽ നമ്പറും ഉപയോഗിക്കും.", grpCreate: "ഗ്രൂപ്പ് ലിങ്ക് ഉണ്ടാക്കൂ", grpNeedYou: "ആദ്യം ഓർഡർ ഫോമിൽ പേരും മൊബൈൽ നമ്പറും നൽകൂ.",
-        grpCreated: "ഗ്രൂപ്പ് ഉണ്ടാക്കി — ക്ലാസുമായി ലിങ്ക് ഷെയർ ചെയ്യൂ", grpYours: "നിങ്ങളുടെ ഗ്രൂപ്പ്", grpIsClosed: "അടച്ചു", grpShareWa: "WhatsApp-ൽ ഷെയർ", grpCopy: "ലിങ്ക് കോപ്പി",
-        tLinkGroup: "ഗ്രൂപ്പ് ലിങ്ക് കോപ്പി ചെയ്തു", grpCloseBtn: "ഗ്രൂപ്പ് അടയ്ക്കൂ", grpOpenBtn: "വീണ്ടും തുറക്കൂ", grpStats: "{n} പേർ ഓർഡർ ചെയ്തു · {p} പേർ പണമടച്ചു · ആകെ {amt}",
-        grpFiles: "{f} ഫയൽ · {p} പേജ്", grpPaid: "പണമടച്ചു", grpUnpaid: "പണമടച്ചിട്ടില്ല", grpOnPass: "👥 ഗ്രൂപ്പ്: {title}.",
-        grpShareMsg: "{title} പ്രിന്റ് ഓർഡർ — ഫയൽ അപ്‌ലോഡ് ചെയ്ത് ഇവിടെ പണമടയ്ക്കൂ, T FIX® CUSAT-ൽ നിന്ന് വാങ്ങൂ: {link}",
-        alertBtn: "🔔 റെഡിയാകുമ്പോൾ അറിയിക്കൂ", alertOn: "🔔 അലേർട്ട് ഓൺ — റെഡിയാകുമ്പോൾ ഈ ഫോണിൽ അറിയിക്കും", alertDone: "അലേർട്ട് ഓൺ — റെഡിയാകുമ്പോൾ നോട്ടിഫിക്കേഷൻ വരും",
-        alertFail: "ഈ ബ്രൗസറിൽ അലേർട്ട് ഓണാക്കാനായില്ല", alertNo: "ഈ ബ്രൗസറിന് അലേർട്ട് കാണിക്കാനാവില്ല — ഈ പേജ് നോക്കൂ അല്ലെങ്കിൽ WhatsApp ചെയ്യൂ.",
-        alertIos: "iPhone-ൽ: Share → Add to Home Screen ടാപ്പ് ചെയ്ത്, അവിടെ നിന്ന് CLUTCHPRINT തുറന്ന് അലേർട്ട് ഓണാക്കൂ.", alertBlocked: "ബ്രൗസർ സെറ്റിംഗ്സിൽ ഈ സൈറ്റിന് നോട്ടിഫിക്കേഷൻ തടഞ്ഞിരിക്കുന്നു.",
-        greenTitle: "♻ ഗ്രീൻ കൗണ്ടർ", greenHow: "ഇരുവശം, ഒരു ഷീറ്റിൽ 2 പേജ്, ഒഴിവാക്കിയ ശൂന്യ പേജുകൾ — എല്ലാം കണക്കാക്കും.",
-        greenText: "CLUTCHPRINT വിദ്യാർത്ഥികൾ {n} ഷീറ്റ് പേപ്പർ ലാഭിച്ചു (≈ {kg} കി.ഗ്രാം)", greenZero: "നിങ്ങളുടെ ആദ്യ ഇരുവശ പ്രിന്റിൽ തുടങ്ങും — ഓരോ ഷീറ്റും പ്രധാനം.",
-        greenOrder: "♻ ഈ ഓർഡർ {n} ഷീറ്റ് പേപ്പർ ലാഭിക്കുന്നു.",
-        tipTitle: "സ്മാർട്ട് പ്രിന്റ് ചെക്ക്", tipScanning: "സ്മാർട്ട് പ്രിന്റ് ചെക്ക് · പേജ് {i}/{n} വായിക്കുന്നു…", tipApply: "ചേർക്കൂ", tipSaved: "ഈ ഓർഡറിൽ {rs} ലാഭിച്ചു",
-        tipBlank: "{n} ശൂന്യ പേജ് ({p}) — ഒഴിവാക്കി {rs} ലാഭിക്കൂ", tipBw: "ഈ ഫയലിൽ കളർ ഇല്ല — B&W ആക്കിയാൽ {rs} ലാഭം",
-        tipColourInfo: "{p} പേജുകളിൽ കളർ ഉണ്ട്; B&W-ൽ ചാരനിറത്തിൽ വരും. കളർ വേണമെങ്കിൽ Color തിരഞ്ഞെടുക്കൂ.",
-        tipDuplex: "ഇരുവശം പ്രിന്റ് ചെയ്യൂ — {rs}-ഉം {n} ഷീറ്റ് പേപ്പറും ലാഭം", tipAllGood: "സ്മാർട്ട് പ്രിന്റ് ചെക്ക്: ലാഭിക്കാൻ ഒന്നുമില്ല — റെഡി",
-        tipPartial: "ആദ്യ {n} പേജുകൾ പരിശോധിച്ചു.", fileInk: "മഷി", privacy: "നിങ്ങളുടെ പേര്, മൊബൈൽ നമ്പർ, ഓർഡർ വിവരങ്ങൾ ഓർഡറുകൾക്കും CLUTCH Rewards-നും മാത്രം സൂക്ഷിക്കുന്നു.",
-        srvSufOff: " · സെർവർ ഓഫ്‌ലൈൻ", rwHist: "ചരിത്രം · സ്ഥിരീകരിച്ച രസീതുകൾ", rwChain: "ഓരോ എൻട്രിയും മുമ്പത്തേതുമായി സീൽ ചെയ്തിരിക്കുന്നു — പഴയ റിവാർഡുകൾ രഹസ്യമായി മാറ്റാനാവില്ല.",
-        rwCredit: "{code} · ₹{amt} പ്രിന്റ്", rwUsed: "കൗണ്ടറിൽ ഉപയോഗിച്ചു",
-        rwTitle: "CLUTCH Rewards", rwAvail: "ലഭ്യം", rwNext: "അടുത്ത ₹5-ന് ₹{n} കൂടി പ്രിന്റ് ചെയ്യൂ",
-        rwHow: "ഓരോ ₹100 പ്രിന്റിനും ₹5 റിവാർഡ്. പ്രിന്റ് വാങ്ങുമ്പോൾ റിവാർഡ് ചേർക്കും; T FIX® കൗണ്ടറിൽ ഉപയോഗിക്കാം.",
-        rwOrder: "ഈ ഓർഡറിൽ നിന്ന് +₹{r}", rwSoon: "ഈ ഓർഡർ വാങ്ങുമ്പോൾ റിവാർഡ് ചേർക്കും.",
-        tLinkSite: "ലിങ്ക് കോപ്പി ചെയ്തു",
-        tTok: "ടോക്കൺ {tok} കോപ്പി ചെയ്തു", tLink: "ലിങ്ക് കോപ്പി ചെയ്തു — ഏത് ഫോണിലും തുറന്ന് ഓർഡർ നോക്കാം", tLocked: "ലോക്ക്ഡ് ഇൻ! ടോക്കൺ {tok} T FIX® CUSAT-ലേക്ക് അയച്ചു.", tUpi: "UPI ID കോപ്പി ചെയ്തു",
-        payUpi: "{amt} UPI വഴി അടയ്ക്കൂ", showQr: "UPI QR കോഡ് കാണിക്കൂ", upiId: "UPI ID:", copy: "കോപ്പി", upiNote: "പേയ്‌മെന്റ് കുറിപ്പിൽ {tok} എഴുതൂ. പേയ്‌മെന്റ് പരിശോധിച്ച ശേഷം കട ഓർഡർ 'പണം ലഭിച്ചു' ആക്കും.",
-        howEyebrow: "CLUTCHPRINT എങ്ങനെ", howTitle: "1. അപ്‌ലോഡ് · 2. ഓട്ടോ-പ്രിന്റ് · 3. വാങ്ങി പോകൂ", built: "CUSAT ഡെഡ്‌ലൈനുകൾക്കായി",
-        c1l: "01 / അപ്‌ലോഡ്", c1h: "എവിടെ നിന്നും അയയ്ക്കാം", c1p: "ഹോസ്റ്റലിൽ നിന്നോ ക്ലാസ്‌മുറിയിൽ നിന്നോ ബസിൽ നിന്നോ PDF, DOCX അസൈൻമെന്റുകൾ, JPG ഹാൾ ടിക്കറ്റുകൾ നേരിട്ട് <span class=\"font-mono-tech text-zinc-200\">print.tfix.in</span>-ലേക്ക് അയയ്ക്കൂ.",
-        c2l: "02 / ഓട്ടോ-പ്രിന്റ്", c2h: "AI നിങ്ങളുടെ ലേഔട്ട് ലോക്ക് ചെയ്യും", c2p: "CLUTCHPRINT AI പേജുകൾ എണ്ണി, A4 മാർജിനുകൾ ശരിയാക്കി, പെൻഡ്രൈവോ WhatsApp ഫോർവേഡോ ഇല്ലാതെ പ്രിന്റ് സ്വയം ക്യൂവിലാക്കും.",
-        c3l: "03 / വാങ്ങി പോകൂ", c3h: "ടോക്കൺ കാണിക്കൂ, ക്യൂ ഇല്ല", c3p: "പൈപ്പ്‌ലൈൻ റോഡിലെ <strong class=\"text-white\">T FIX® CUSAT</strong>-ൽ വന്ന് <span class=\"font-mono-tech text-[#f3d97d]\">#CP</span> ടോക്കൺ കാണിച്ച് സെക്കൻഡുകൾക്കുള്ളിൽ പേജുകൾ വാങ്ങൂ.",
-        rBw: "B&W", rColor: "കളർ", r1: " ഒരു വശം", r2: "{p} ഇരുവശം",
-        rateNote: "ഓരോ ഷീറ്റിനും. ദിവസത്തെ ആദ്യ ഓർഡറിന് B&W മിനിമം ₹{a4} (A4) / ₹{a3} (A3). ബൈൻഡിംഗ്, ലാമിനേഷൻ, പാസ്പോർട്ട് ഫോട്ടോ: കൗണ്ടറിൽ ചോദിക്കൂ.",
-        locH: "പൈപ്പ്‌ലൈൻ റോഡ്, കളമശ്ശേരി", locP: "സൗത്ത് പൈപ്പ്‌ലൈൻ റോഡ്, CUSAT PO, കളമശ്ശേരി 682022 · ദിവസവും രാത്രി 9:30 വരെ · <span class=\"font-mono-tech text-[#f3d97d]\">print.tfix.in</span> ഓർഡറുകൾ കൗണ്ടറിൽ നിന്ന് നേരിട്ട് വാങ്ങാം.",
-        monSat: "തിങ്കൾ – ശനി", sun: "ഞായർ", counterOpen: "● കൗണ്ടർ തുറന്നിരിക്കുന്നു · {c} വരെ", counterClosed: "● അടച്ചിരിക്കുന്നു · {when} തുറക്കും",
-        directions: "വഴി കാണാം", call: "വിളിക്കൂ", startNew: "പുതിയ പ്രിന്റ്",
-        footer: "© {y} <strong class=\"text-zinc-300\">T FIX® CUSAT</strong> · CLUTCHPRINT AI. T FIX® ഒരു രജിസ്റ്റർ ചെയ്ത ട്രേഡ്‌മാർക്കാണ്.",
-        footer2: "പൈപ്പ്‌ലൈൻ റോഡ്, കളമശ്ശേരി",
-        waMsg: "ഹായ് T FIX® CUSAT, CLUTCHPRINT-നെക്കുറിച്ച് ഒരു സംശയം."
-      }
-    };
-    let lang = "en";
-    try { const s = localStorage.getItem("tfix-print-lang"); if (s === "ml" || s === "en") lang = s; } catch (e) {}
-    const t = (k, vars) => {
-      let s = (T[lang] && T[lang][k]) || T.en[k] || k;
-      if (vars) for (const [a, b] of Object.entries(vars)) s = s.split("{" + a + "}").join(b);
-      return s;
-    };
-
-    /* ============ helpers ============ */
-    const $ = (s, r = document) => r.querySelector(s);
-    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-    const rupee = n => "₹" + (Math.round(n * 100) / 100).toLocaleString("en-IN");
-    const tok = code => "#" + code;
-    const el = (tag, props = {}, ...kids) => {
-      const n = document.createElement(tag);
-      for (const [k, v] of Object.entries(props)) {
-        if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
-        else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
-      }
-      kids.flat().forEach(c => c != null && n.append(c));
-      return n;
-    };
-    let toastTimer = null;
-    function toast(msg) {
-      const x = $("#toast"); x.textContent = msg;
-      x.classList.remove("opacity-0", "translate-y-4"); x.classList.add("opacity-100", "translate-y-0");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { x.classList.add("opacity-0", "translate-y-4"); x.classList.remove("opacity-100", "translate-y-0"); }, 2400);
-    }
-    async function copy(text, okMsg) {
-      try { await navigator.clipboard.writeText(text); toast(okMsg); }
-      catch (e) { prompt("Copy:", text); }
-    }
-
-    // T Print price calculation (app/pricing.py print_cost)
-    function tprintCost(pages, colour, double, copies, size, pps, applyMin) {
-      const r = RATES[size][colour ? "colour" : "bw"];
-      const printPages = Math.ceil(pages / pps);
-      let sheets, odd = 0, cost;
-      if (double) { odd = printPages % 2; sheets = Math.floor(printPages / 2); cost = sheets * r.double + odd * r.single; }
-      else { sheets = printPages; cost = sheets * r.single; }
-      cost *= copies;
-      let total = cost;
-      if (!colour && applyMin) total = (printPages > 1 && double) ? cost - r.double + RATES[size].bw.min : cost - r.single + RATES[size].bw.min;
-      return { total, sheets: (sheets + odd) * copies };
-    }
-
-    /* ============ static text ============ */
-    function applyLang() {
-      document.documentElement.lang = lang;
-      const closeToday = fmt12(SHOP.hours[nowIST().day][1]);
-      $$("[data-i18n]").forEach(n => { n.textContent = t(n.dataset.i18n, { close: closeToday }); });
-      $$("[data-i18n-html]").forEach(n => { n.innerHTML = t(n.dataset.i18nHtml, { y: String(new Date().getFullYear()) }); });   // trusted strings from T only
-      $$("[data-i18n-ph]").forEach(n => { n.placeholder = t(n.dataset.i18nPh); });
-      $("#lang-btn").textContent = t("langBtn");
-      $("#lang-btn").setAttribute("aria-label", lang === "en" ? "മലയാളം" : "English");
-      $$("[data-wa]").forEach(a => a.href = "https://wa.me/" + SHOP.whatsapp + "?text=" + encodeURIComponent(t("waMsg")));
-      renderRates(); updateHours(); renderFiles(); renderPass(); renderGreen(); renderJoin(); renderGroups();
-    }
-
-    /* ============ shop hours + print server status ============ */
-    function nowIST() {
-      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
-      const get = x => parts.find(p => p.type === x).value;
-      return { day: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday")), mins: (+get("hour") % 24) * 60 + +get("minute") };
-    }
-    const toMins = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
-    function fmt12(s) { let [h, m] = s.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + String(m).padStart(2, "0") + " " + ap; }
-    let shopOpen = false, srvOnline = null;
-
-    function updateHours() {
-      const { day, mins } = nowIST(), [o, c] = SHOP.hours[day];
-      shopOpen = mins >= toMins(o) && mins < toMins(c);
-      let when = "";
-      if (!shopOpen) {
-        const before = mins < toMins(o), nd = before ? day : (day + 1) % 7;
-        when = (before ? t("today") : t("tomorrow")) + " " + fmt12(SHOP.hours[nd][0]);
-      }
-      const up = s => lang === "en" ? s.toUpperCase() : s;
-      $("#shop-pill").textContent = shopOpen ? t("pillOpen", { close: fmt12(c) }) : up(t("pillClosed", { when }));
-      $("#shop-dot").className = "h-2 w-2 shrink-0 rounded-full " + (shopOpen ? "live-dot bg-[#34d399] shadow-[0_0_8px_#34d399]" : "bg-zinc-500");
-      $("#counter-pill").textContent = shopOpen ? t("counterOpen", { c }) : up(t("counterClosed", { when }));
-      $$("[data-day]").forEach(n => n.classList.toggle("!text-[#f3d97d]", n.dataset.day.split(",").includes(String(day))));
-      const note = $("#closed-note");
-      note.hidden = shopOpen;
-      if (!shopOpen) note.textContent = t("closedNote", { when });
-      renderServer();
-    }
-
-    async function checkServer() {
-      try { const r = await fetch(API + "server.php", { cache: "no-store" }); srvOnline = r.ok ? !!(await r.json()).online : null; }
-      catch (e) { srvOnline = null; }
-      renderServer(); renderPass();
-    }
-    function renderServer() {
-      const badge = $("#srv-badge"), suf = $("#srv-pill"), dot = $("#shop-dot");
-      const offWhileOpen = srvOnline === false && shopOpen;
-      suf.textContent = offWhileOpen ? (lang === "en" ? t("srvSufOff").toUpperCase() : t("srvSufOff")) : "";
-      suf.className = offWhileOpen ? "text-red-300" : "text-zinc-400";
-      $("#status-pill").classList.toggle("!border-red-500/40", offWhileOpen);
-      if (offWhileOpen) dot.className = "live-dot h-2 w-2 shrink-0 rounded-full bg-red-400 shadow-[0_0_8px_#f87171]";
-      if (srvOnline) { badge.textContent = t("badgeOn"); badge.className = "text-emerald-300"; }
-      else if (srvOnline === false) { badge.textContent = t("badgeOff"); badge.className = shopOpen ? "text-red-300" : "text-zinc-400"; }
-      else { badge.textContent = "…"; badge.className = "text-zinc-400"; }
-    }
-
-    /* ============ order builder ============ */
-    const opts = { color: false, doubleside: false, paper_size: "A4", copies: 1, pps: 1 };
-    let files = [], nextId = 1;
-    const extOf = n => (n.split(".").pop() || "").toLowerCase();
-
-    function parseRange(str, total) {
-      const s = (str || "").replace(/\s+/g, "");
-      if (!/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(s)) return null;
-      const set = new Set();
-      for (const part of s.split(",")) {
-        const [a, b = a] = part.split("-").map(Number);
-        if (a < 1 || a > b || (total != null && b > total) || b - a > 5000) return null;
-        for (let p = a; p <= b; p++) set.add(p);
-      }
-      return [...set].sort((x, y) => x - y);
-    }
-    const selectedPages = f => f.range ? ((parseRange(f.range, f.pages) || []).length || null) : f.pages;
-
-    let pdfjsReady = null;
-    function loadPdfJs() {
-      if (!pdfjsReady) pdfjsReady = new Promise((res, rej) => {
-        const s = document.createElement("script");
-        s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-        s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; res(window.pdfjsLib); };
-        s.onerror = rej; document.head.append(s);
-      });
-      return pdfjsReady;
-    }
-    /* ---- Smart print check: blank pages and colour content, measured on this phone ---- */
-    const SCAN_MAX_PAGES = 80;
-    // ink = share of pixels that aren't near-white; colour = share of clearly coloured pixels
-    function measure(ctx, w, h) {
-      const d = ctx.getImageData(0, 0, w, h).data; let ink = 0, col = 0, n = w * h;
-      for (let i = 0; i < d.length; i += 4) {
-        const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-        if (mn < 235) ink++;
-        if (mx - mn > 48 && mx > 60) col++;
-      }
-      return { ink: ink / n, colour: col / n };
-    }
-    const isBlank = m => m.ink < 0.0015, hasColour = m => m.colour > 0.002;
-    async function scanImage(f) {
-      try {
-        const url = URL.createObjectURL(f.file), img = new Image(); img.src = url; await img.decode();
-        const w = 64, h = Math.max(1, Math.round(64 * img.naturalHeight / img.naturalWidth)), c = document.createElement("canvas"); c.width = w; c.height = h;
-        const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
-        const m = measure(ctx, w, h); f.scan = { blank: [], colour: hasColour(m) ? [1] : [], checked: 1, total: 1, done: true };
-      } catch (e) { f.scan = null; }
-    }
-    async function scanPdf(f, doc) {
-      const total = doc.numPages, upto = Math.min(total, SCAN_MAX_PAGES), blank = [], colour = [];
-      const c = document.createElement("canvas"), ctx = c.getContext("2d", { willReadFrequently: true });
-      f.scan = { blank, colour, checked: 0, total, done: false };
-      for (let i = 1; i <= upto; i++) {
-        if (!files.includes(f)) return;                 // removed while scanning
-        const page = await doc.getPage(i), v0 = page.getViewport({ scale: 1 }), v = page.getViewport({ scale: 72 / v0.width });
-        c.width = Math.ceil(v.width); c.height = Math.ceil(v.height);
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
-        await page.render({ canvasContext: ctx, viewport: v }).promise; page.cleanup();
-        const m = measure(ctx, c.width, c.height);
-        if (isBlank(m)) blank.push(i); else if (hasColour(m)) colour.push(i);
-        f.scan.checked = i;
-        if (i % 8 === 0 || i === upto) renderFiles();
-      }
-      f.scan.done = true;
-    }
-    async function countPages(f) {
-      const ext = f.ext;
-      if (ext === "jpg" || ext === "jpeg" || ext === "png") { f.pages = 1; await scanImage(f); renderFiles(); return; }
-      if (ext !== "pdf") { f.pages = null; return; }
-      f.counting = true; renderFiles();
-      let doc = null;
-      try { const lib = await loadPdfJs(); doc = await lib.getDocument({ data: await f.file.arrayBuffer() }).promise; f.pages = doc.numPages; }
-      catch (e) { f.pages = null; }
-      f.counting = false; renderFiles();
-      if (doc) { try { await scanPdf(f, doc); } catch (e) { f.scan = null; } doc.destroy(); renderFiles(); }
-    }
-    // [1,2,3,5,7,8] -> "1-3,5,7-8"
-    function toRange(list) {
-      const out = []; let a = null, b = null;
-      for (const p of list) { if (a === null) { a = b = p; } else if (p === b + 1) b = p; else { out.push(a === b ? "" + a : a + "-" + b); a = b = p; } }
-      if (a !== null) out.push(a === b ? "" + a : a + "-" + b);
-      return out.join(",");
-    }
-    const fileCostOf = (f, o) => { const n = selectedPages({ ...f, ...o }); return n == null ? null : tprintCost(n, o.color ?? f.color, o.doubleside ?? f.doubleside, f.copies, opts.paper_size, opts.pps, files[0] === f); };
-    // Suggestions with real savings, from the scan of this file
-    function smartTips(f) {
-      const s = f.scan, tips = [];
-      if (!s || f.pages == null) return tips;
-      const now = fileCostOf(f, {}); if (!now) return tips;
-      const save = o => { const x = fileCostOf(f, o); return x ? { rs: Math.round((now.total - x.total) * 100) / 100, sheets: now.sheets - x.sheets } : null; };
-      if (s.blank.length && !f.range && s.done && s.blank.length < s.total) {
-        const keep = []; for (let i = 1; i <= s.total; i++) if (!s.blank.includes(i)) keep.push(i);
-        const r = toRange(keep), v = save({ range: r });
-        if (v && v.rs > 0) tips.push({ key: "blank", text: t("tipBlank", { n: s.blank.length, p: toRange(s.blank), rs: rupee(v.rs) }), sheets: v.sheets, rs: v.rs,
-          apply: () => { f.range = r; f.rangeOpen = true; f.blankSkipped = s.blank.length; } });
-      }
-      if (f.color && s.done && s.checked === s.total && !s.colour.length) {
-        const v = save({ color: false });
-        if (v && v.rs > 0) tips.push({ key: "bw", text: t("tipBw", { rs: rupee(v.rs) }), sheets: 0, rs: v.rs, apply: () => { f.color = false; } });
-      }
-      if (!f.color && s.colour.length) tips.push({ key: "info", text: t("tipColourInfo", { p: toRange(s.colour.slice(0, 12)) + (s.colour.length > 12 ? "…" : "") }) });
-      if (!f.doubleside && (selectedPages(f) || 0) >= 2) {
-        const v = save({ doubleside: true });
-        if (v && v.rs > 0) tips.push({ key: "duplex", text: t("tipDuplex", { rs: rupee(v.rs), n: v.sheets }), sheets: v.sheets, rs: v.rs, apply: () => { f.doubleside = true; } });
-      }
-      return tips;
-    }
-    function smartBox(f) {
-      const s = f.scan;
-      if (!s) return null;
-      const scanning = !s.done, tips = smartTips(f);
-      if (!scanning && !tips.length) return el("p", { class: "mt-2 font-mono-tech text-[11px] text-emerald-300/90", text: "✓ " + t("tipAllGood") });
-      return el("div", { class: "mt-2 rounded-lg border border-[#d4af37]/30 bg-[#d4af37]/[0.06] px-2.5 py-2" },
-        el("p", { class: "font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#d4af37]", text: scanning ? t("tipScanning", { i: s.checked, n: Math.min(s.total, SCAN_MAX_PAGES) }) : t("tipTitle") }),
-        ...tips.map(tip => el("div", { class: "mt-1.5 flex items-start justify-between gap-2" },
-          el("span", { class: "min-w-0 text-[11px] leading-snug " + (tip.key === "info" ? "text-zinc-400" : "text-zinc-200"), text: tip.text }),
-          tip.apply ? el("button", { type: "button", class: "shrink-0 rounded border border-[#d4af37]/60 bg-[#d4af37]/15 px-2 py-0.5 text-[11px] font-bold text-[#f3d97d] hover:bg-[#d4af37]/25", text: t("tipApply"),
-            onclick: () => { tip.apply(); smartSaved.rs += tip.rs; smartSaved.sheets += Math.max(0, tip.sheets || 0); toast(t("tipSaved", { rs: rupee(tip.rs) })); renderFiles(); } }) : null)),
-        s.total > SCAN_MAX_PAGES && s.done ? el("p", { class: "mt-1 text-[10px] text-zinc-500", text: t("tipPartial", { n: SCAN_MAX_PAGES }) }) : null);
-    }
-    const smartSaved = { rs: 0, sheets: 0 };
-    function addFiles(list) {
-      hideError();
-      for (const file of list) {
-        const ext = extOf(file.name);
-        if (!ALLOWED_EXT.includes(ext)) { showError(t("errType", { f: file.name })); continue; }
-        if (file.size > MAX_FILE_MB * 1048576) { showError(t("errBig", { f: file.name })); continue; }
-        if (files.length >= MAX_FILES) { showError(t("errMany")); break; }
-        const f = { id: nextId++, file, name: file.name, ext, pages: null, counting: false, range: "", rangeOpen: false,
-                    color: opts.color, doubleside: opts.doubleside, copies: opts.copies };
-        files.push(f); countPages(f);
-      }
-      renderFiles();
-    }
-
-    function fileRow(f) {
-      const meta = f.counting ? t("counting") : f.pages == null ? t("atShopPages") : f.pages === 1 ? t("page1") : t("pagesN", { n: f.pages });
-      const size = f.file.size >= 1048576 ? (f.file.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.file.size / 1024)) + " KB";
-      const range = el("input", { class: "field mt-2 !min-h-[38px] !text-sm", type: "text", inputmode: "numeric", placeholder: t("rangePh"), value: f.range, "aria-label": t("choosePages") + " — " + f.name });
-      range.hidden = !f.rangeOpen;
-      const err = el("p", { class: "mt-1 text-[11px] text-red-300", hidden: "" });
-      const check = () => { const bad = f.range && !parseRange(f.range, f.pages); err.hidden = !bad; err.textContent = f.pages ? t("rangeErr", { n: f.pages }) : t("rangeErrU"); };
-      const fileCost = () => { const n = selectedPages(f); return n == null ? "" : rupee(tprintCost(n, f.color, f.doubleside, f.copies, opts.paper_size, opts.pps, files[0] === f).total); };
-      const price = el("span", { class: "font-mono-tech text-[11px] text-zinc-300" });
-      range.addEventListener("input", () => { f.range = range.value.trim(); f.blankSkipped = 0; check(); price.textContent = fileCost(); renderSummary(); });
-      check();
-      const pagesBtn = el("button", { type: "button", class: "rounded border px-2 py-1 text-[11px] " + (f.rangeOpen ? "border-[#d4af37] text-[#f3d97d]" : "border-white/10 text-zinc-300 hover:border-[#d4af37]/50"), text: f.rangeOpen ? t("choosePages") : t("allPages") });
-      pagesBtn.addEventListener("click", () => {
-        f.rangeOpen = !f.rangeOpen; if (!f.rangeOpen) { f.range = ""; f.blankSkipped = 0; }
-        renderFiles();
-        if (f.rangeOpen) { const i = $('#file-list [data-fid="' + f.id + '"] input'); if (i) i.focus(); }
-      });
-      // This file's own settings: ink, sides, copies (pages: button above)
-      const seg = (key, a, b) => el("div", { class: "inline-flex overflow-hidden rounded-md border border-white/10", role: "group" },
-        ...[[false, a], [true, b]].map(([v, label]) => el("button", { type: "button", class: "px-2 py-1 text-[11px] " + (f[key] === v ? "bg-[#d4af37]/20 font-semibold text-[#f3d97d]" : "bg-white/[0.03] text-zinc-400 hover:text-zinc-200"),
-          "aria-pressed": String(f[key] === v), text: label, onclick: () => { f[key] = v; renderFiles(); } })));
-      const step = d => () => { f.copies = Math.max(1, Math.min(500, f.copies + d)); renderFiles(); };
-      const copies = el("div", { class: "inline-flex items-center rounded-md border border-white/10 bg-white/[0.03]" },
-        el("button", { type: "button", class: "px-2 py-1 text-[11px] text-zinc-300 hover:text-white", "aria-label": t("optCopies") + " −", text: "−", onclick: step(-1) }),
-        el("span", { class: "min-w-[2.2rem] text-center font-mono-tech text-[11px] text-white", text: "×" + f.copies }),
-        el("button", { type: "button", class: "px-2 py-1 text-[11px] text-zinc-300 hover:text-white", "aria-label": t("optCopies") + " +", text: "+", onclick: step(1) }));
-      price.textContent = fileCost();
-      return el("li", { class: "rounded-lg border border-[#d4af37]/40 bg-[#181712] px-3.5 py-2.5", "data-fid": String(f.id) },
-        el("div", { class: "flex items-center justify-between gap-3" },
-          el("div", { class: "min-w-0" },
-            el("p", { class: "truncate font-mono-tech text-xs font-semibold text-[#f3d97d]", text: f.name }),
-            el("p", { class: "font-mono-tech text-[11px] text-zinc-400", text: f.ext.toUpperCase() + " · " + size + " · " + meta })),
-          el("div", { class: "flex shrink-0 items-center gap-1" },
-            price,
-            el("button", { type: "button", class: "rounded px-2 py-1 font-mono-tech text-[11px] text-zinc-400 hover:bg-white/10 hover:text-white", "aria-label": t("remove") + " " + f.name, text: "✕",
-              onclick: () => { files = files.filter(x => x.id !== f.id); renderFiles(); } }))),
-        el("div", { class: "mt-2 flex flex-wrap items-center gap-1.5" }, seg("color", t("bw"), t("color")), seg("doubleside", t("single"), t("duplex")), copies, pagesBtn),
-        range, err, smartBox(f));
-    }
-    function renderFiles() { $("#file-list").replaceChildren(...files.map(fileRow)); renderSummary(); }
-
-    function estimate() {
-      let total = 0, pages = 0, sheets = 0, unknown = 0;
-      files.forEach((f, i) => {
-        const p = selectedPages(f);
-        if (p == null) { unknown++; return; }
-        const q = tprintCost(p, f.color, f.doubleside, f.copies, opts.paper_size, opts.pps, i === 0);
-        total += q.total; pages += p * f.copies; sheets += q.sheets;
-      });
-      return { total, pages, sheets, unknown };
-    }
-    function renderSummary() {
-      $$(".opt").forEach(b => {
-        const key = b.dataset.opt, v = b.dataset.val;
-        const on = key === "paper_size" ? opts.paper_size === v
-          : files.length ? files.every(f => String(Number(f[key])) === v) : String(Number(opts[key])) === v;
-        b.classList.toggle("opt-on", on); b.setAttribute("aria-pressed", String(on));
-      });
-      $("#copies-count").textContent = files.length && files.some(f => f.copies !== files[0].copies) ? t("mixed") : String(files.length ? files[0].copies : opts.copies);
-      const e = estimate();
-      $("#stat-pages").textContent = files.length ? e.pages + (e.unknown ? "+" : "") + " " + t("pgs") : "—";
-      $("#stat-sheets").textContent = files.length ? e.sheets + (e.unknown ? "+" : "") + " " + opts.paper_size : "—";
-      $("#stat-price").textContent = rupee(e.total) + (e.unknown ? " +" : "");
-      const r = RATES[opts.paper_size];
-      $("#rate-breakdown").textContent = t("rateLine", { size: opts.paper_size, a: r.bw.single, b: r.bw.double, m: r.bw.min, c: r.colour.single, d: r.colour.double }) + (e.unknown ? t("rateDoc") : "");
-    }
-
-    function showError(m) { const e = $("#form-error"); e.textContent = m; e.hidden = false; }
-    function hideError() { $("#form-error").hidden = true; }
-    function validPhone(raw) {
-      let d = raw.replace(/\D+/g, "");
-      if (d.length === 12 && d.startsWith("91")) d = d.slice(2); else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
-      return /^[6-9]\d{9}$/.test(d) ? d : null;
-    }
-
-    let sending = false;
-    function send() {
-      hideError();
-      const name = $("#name").value.trim(), phone = validPhone($("#phone").value);
-      if (!name) { showError(t("errName")); $("#name").focus(); return; }
-      if (!phone) { showError(t("errPhone")); $("#phone").focus(); return; }
-      if (!files.length) { showError(t("errFiles")); return; }
-      if (files.some(f => f.range && !parseRange(f.range, f.pages))) { showError(t("errRange")); return; }
-      if (files.reduce((s, f) => s + f.file.size, 0) > MAX_ORDER_MB * 1048576) { showError(t("errTotal")); return; }
-      const e = estimate(), fd = new FormData();
-      fd.append("name", name); fd.append("phone", phone); fd.append("notes", $("#notes").value.trim());
-      if (joinGroup) fd.append("group", joinGroup.code);
-      if (!e.unknown) fd.append("est_total", String(e.total));
-      fd.append("options", JSON.stringify(files.map(f => ({ color: f.color, doubleside: f.doubleside, duplex_edge: "long", paper_size: opts.paper_size, orientation: "portrait", pages_per_sheet: opts.pps, copies: f.copies, pages_range: (f.range || "").replace(/\s+/g, ""), est_pages: f.pages, blank_skipped: f.range ? (f.blankSkipped || 0) : 0 }))));
-      files.forEach(f => fd.append("files[]", f.file, f.name));
-
-      const btn = $("#send-btn"), bar = $("#progress");
-      sending = true; btn.disabled = true; bar.hidden = false; bar.firstElementChild.style.width = "0";
-      setStep(1, "active", t("s1Up", { n: files.length })); setStep(2, "idle"); setStep(3, "idle");
-      engine(t("eUploading"), "gold", 15, true);
-      const xhr = new XMLHttpRequest();
-      xhr.open("POST", API + "order.php");
-      xhr.upload.onprogress = ev => { if (!ev.lengthComputable) return; const p = Math.round(ev.loaded / ev.total * 100); bar.firstElementChild.style.width = p + "%"; btn.textContent = t("uploading", { p }); };
-      const done = () => { sending = false; btn.disabled = false; bar.hidden = true; btn.textContent = t("send"); };
-      xhr.onerror = () => { done(); showError(t("errNet")); renderPass(); };
-      xhr.onload = () => {
-        done(); let data = {};
-        try { data = JSON.parse(xhr.responseText); } catch (err) {}
-        if (xhr.status !== 201 || !data.code) {
-          showError(data.error || t("errNet"));
-          renderPass(); return;
-        }
-        saveOrder({ code: data.code, token: data.token, at: Date.now() });
-        saveMe({ name, phone });
-        current = data.code; files = []; $("#notes").value = ""; renderFiles();
-        toast(t("tLocked", { tok: tok(data.code) }));
-        refreshOrders();
-        $("#token-card").scrollIntoView({ behavior: "smooth", block: "center" });
-      };
-      xhr.send(fd);
-    }
-
-    /* ============ orders on this phone + live status ============ */
-    let current = null; const cache = {};
-    const loadLocal = () => { try { const v = JSON.parse(localStorage.getItem(STORE) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
-    // Name + mobile remembered on this phone only, to fill the form next time.
-    const ME_KEY = "clutch-me";
-    const loadMe = () => { try { const v = JSON.parse(localStorage.getItem(ME_KEY) || "null"); return v && v.phone ? v : null; } catch (e) { return null; } };
-    const saveMe = v => { try { localStorage.setItem(ME_KEY, JSON.stringify(v)); } catch (e) {} };
-    // Tokens this phone knows about (each saved with its private tracking link).
-    const loadOrders = () => loadLocal().sort((a, b) => (b.at || 0) - (a.at || 0));
-    const saveOrders = l => { try { localStorage.setItem(STORE, JSON.stringify(l.slice(0, 20))); } catch (e) {} };
-    const saveOrder = o => saveOrders([o, ...loadLocal().filter(x => x.code !== o.code)]);
-    const siteLink = () => location.origin + location.pathname + "#upload-studio";
-    const orderLink = o => o.token ? location.origin + location.pathname + "?order=" + encodeURIComponent(o.code) + "&t=" + o.token : siteLink();
-
-    async function refreshOrders() {
-      const list = loadOrders();
-      if (!current && list.length) current = list[0].code;
-      await Promise.all(loadLocal().filter(o => o.token).map(async o => {
-        try { const r = await fetch(API + "status.php?code=" + encodeURIComponent(o.code) + "&t=" + encodeURIComponent(o.token), { cache: "no-store" }); if (r.ok) cache[o.code] = await r.json(); }
-        catch (e) {}
-      }));
-      renderPass();
-    }
-
-    const STEP_CLS = {
-      idle: ["flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3 transition", "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/20 font-mono-tech text-xs text-zinc-400", "text-sm font-semibold text-zinc-300", "font-mono-tech text-[11px] text-zinc-500"],
-      active: ["flex items-start gap-3 rounded-xl border border-[#d4af37]/50 bg-[#d4af37]/10 p-3 transition", "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f3d97d] bg-[#d4af37]/20 font-mono-tech text-xs font-bold text-[#f3d97d]", "text-sm font-bold text-[#f3d97d]", "font-mono-tech text-[11px] text-zinc-300"],
-      done: ["flex items-start gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3 transition", "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 font-mono-tech text-xs font-bold text-emerald-300", "text-sm font-semibold text-white", "font-mono-tech text-[11px] text-emerald-300/90"],
-      warn: ["flex items-start gap-3 rounded-xl border border-red-500/35 bg-red-500/10 p-3 transition", "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-500/20 font-mono-tech text-xs font-bold text-red-300", "text-sm font-semibold text-white", "font-mono-tech text-[11px] text-red-300"]
-    };
-    // Step titles are the brand's: Reading pages… → Setting layout… → Locked in. Ready at T FIX.
-    function setStep(n, mode, sub) {
-      const c = STEP_CLS[mode];
-      $("#step-" + n).className = c[0]; $("#step-" + n + "-icon").className = c[1]; $("#step-" + n + "-title").className = c[2]; $("#step-" + n + "-sub").className = c[3];
-      $("#step-" + n + "-icon").textContent = mode === "done" ? "✓" : mode === "active" ? "●" : mode === "warn" ? "!" : String(n);
-      $("#step-" + n + "-title").textContent = t("s" + n);
-      $("#step-" + n + "-sub").textContent = sub || t("s" + n + "Idle");
-    }
-    function engine(label, tone, pct, shimmer) {
-      const s = $("#engine-state");
-      s.textContent = label;
-      s.className = "rounded-full border px-2.5 py-0.5 font-mono-tech text-[11px] " + (tone === "green" ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300" : tone === "gold" ? "border-[#d4af37]/50 bg-[#d4af37]/15 text-[#f3d97d]" : tone === "red" ? "border-red-500/40 bg-red-500/15 text-red-300" : "border-white/10 bg-white/5 text-zinc-300");
-      const bar = $("#engine-bar"); bar.style.width = pct + "%"; bar.classList.toggle("progress-shimmer", !!shimmer);
-    }
-
-    const BADGE = {
-      pending: ["bPending", "bg-white/10 text-zinc-300"], received: ["bReceived", "bg-[#d4af37]/20 text-[#f3d97d]"],
-      paid: ["bPaid", "bg-[#d4af37]/20 text-[#f3d97d]"], printing: ["bPrinting", "bg-[#d4af37]/25 text-[#f3d97d]"],
-      ready: ["bReady", "bg-emerald-500/20 text-emerald-300"], collected: ["bCollected", "bg-emerald-500/20 text-emerald-300"],
-      cancelled: ["bCancelled", "bg-red-500/20 text-red-300"]
-    };
-    function badge(key, cls) { const b = $("#token-badge"); b.textContent = t(key); b.className = "whitespace-nowrap rounded px-2 py-0.5 font-mono-tech text-[10px] font-semibold " + cls; }
-
-    function renderPass() {
-      const list = loadOrders();
-      const o = list.find(x => x.code === current) || list[0];
-      $("#my-orders").hidden = list.length < 2;
-      $("#my-orders-list").replaceChildren(...list.slice(0, 6).map(x => {
-        const st = cache[x.code] ? t((BADGE[cache[x.code].status] || BADGE.pending)[0]) : "…";
-        return el("button", { type: "button", class: "rounded-lg border px-2.5 py-1 font-mono-tech text-[11px] " + (o && x.code === o.code ? "border-[#d4af37] bg-[#d4af37]/15 text-[#f3d97d]" : "border-white/10 bg-white/5 text-zinc-300 hover:border-white/25"),
-          text: tok(x.code) + " · " + st, onclick: () => { current = x.code; renderPass(); } });
-      }));
-      const btnTok = $("#copy-token-btn"), btnLink = $("#copy-link-btn");
-      renderRewards(o && cache[o.code]);
-      if (!o) {
-        $("#token-number").textContent = "#CP-···";
-        badge("bPreview", "bg-[#d4af37]/20 text-[#f3d97d]");
-        $("#pass-line").textContent = t("passEmpty"); $("#pass-status").textContent = "";
-        $("#pass-files").textContent = "—"; $("#pass-total").textContent = "—";
-        $("#pass-file-list").replaceChildren(); $("#pay-box").replaceChildren(); renderAlert(null);
-        btnTok.disabled = btnLink.disabled = true;
-        if (!sending) { setStep(1, "idle"); setStep(2, "idle"); setStep(3, "idle"); engine(srvOnline === false ? t("eSrvOff") : t("eReady"), srvOnline === false ? "red" : "", 0, false); }
-        return;
-      }
-      const s = cache[o.code], status = s ? s.status : "pending", T0 = tok(o.code);
-      $("#token-number").textContent = T0;
-      badge(...(BADGE[status] || BADGE.pending));
-      btnTok.disabled = btnLink.disabled = false;
-      btnTok.onclick = () => copy(T0, t("tTok", { tok: T0 }));
-      btnLink.onclick = () => copy(orderLink(o), o.token ? t("tLink") : t("tLinkSite"));
-      renderQR(orderLink(o));
-      const amount = s && s.confirmed_total != null ? s.confirmed_total : s && s.est_total;
-      const confirmed = !!(s && s.confirmed_total != null);
-      const amt = amount != null ? rupee(amount) : "";
-      $("#pass-files").textContent = s && s.files ? s.files[0].name + (s.files.length > 1 ? " +" + (s.files.length - 1) : "") : "…";
-      $("#pass-total").textContent = amount != null ? amt + (confirmed ? "" : " " + t("est")) : t("atShop");
-      $("#pass-file-list").replaceChildren(...(s && s.files ? s.files.map(f => f.error
-        ? el("li", { class: "min-w-0" },
-            el("span", { class: "block truncate text-zinc-300", text: f.name }),
-            el("span", { class: "block break-words text-red-300", text: t("problem") + " " + f.error }))
-        : el("li", { class: "flex justify-between gap-3" },
-            el("span", { class: "min-w-0 truncate text-zinc-300", text: f.name + (f.pages ? " · " + f.pages + "p × " + f.copies : "") }),
-            el("span", { class: "shrink-0 text-zinc-400", text: f.cost != null ? rupee(f.cost) : "" }))) : []));
-
-      const lines = { pending: srvOnline ? "pPendingOn" : "pPendingOff", received: "pReceived", paid: "pPaid", printing: "pPrinting", ready: "pReady", collected: "pCollected", cancelled: "pCancelled" };
-      $("#pass-line").textContent = t("passBrand", { tok: T0 });
-      $("#pass-status").textContent = t(lines[status] || lines.pending, { amt }) + (s && s.sheets_saved > 0 ? " " + t("greenOrder", { n: s.sheets_saved }) : "")
-        + (s && s.group ? " " + t("grpOnPass", { title: s.group.title }) : "");
-      $("#pay-box").replaceChildren(status === "received" && confirmed && amount > 0 ? upiBlock(o, amount) : "");
-      renderAlert(o, status);
-
-      // AI engine steps follow the real order status
-      const nFiles = s && s.files ? s.files.length : 0;
-      setStep(1, "done", t("s1Done", { n: nFiles || 1, tok: T0 }));
-      if (status === "pending") {
-        setStep(2, srvOnline === false ? "warn" : "active", srvOnline === false ? t("s2Off") : t("s2Wait"));
-        setStep(3, "idle"); engine(srvOnline === false ? t("eWaiting") : t("eQueued"), srvOnline === false ? "red" : "gold", 40, srvOnline !== false);
-      } else if (status === "cancelled") {
-        setStep(2, "warn", t("s2Cancel")); setStep(3, "idle"); engine(t("eCancelled"), "red", 100, false);
-      } else {
-        setStep(2, "done", t("s2Done", { amt }));
-        if (status === "received") { setStep(3, "active", t("s3Pay", { amt })); engine(t("ePay"), "gold", 66, false); }
-        else if (status === "paid") { setStep(3, "active", t("s3Paid")); engine(t("ePaid"), "gold", 80, true); }
-        else if (status === "printing") { setStep(3, "active", t("s3Printing")); engine(t("ePrinting"), "gold", 90, true); }
-        else { setStep(3, "done", status === "collected" ? t("s3Collected") : t("s3Ready", { tok: T0 })); engine(status === "collected" ? t("eCollected") : t("eLocked"), "green", 100, false); }
-      }
-    }
-
-    let qrLoaded = null, qrFor = "";
-    function renderQR(url) {
-      if (qrFor === url) return; qrFor = url;
-      if (!qrLoaded) qrLoaded = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; s.onload = res; s.onerror = rej; document.head.append(s); });
-      qrLoaded.then(() => {
-        const box = $("#qr-box"); box.replaceChildren(); box.classList.add("bg-white");
-        new window.QRCode(box, { text: url, width: 120, height: 120, colorDark: "#0b0c0e", colorLight: "#ffffff", correctLevel: window.QRCode.CorrectLevel.M });
-      }).catch(() => {});
-    }
-
-    function upiLink(o, amount) {
-      const u = SHOP.upi, q = new URLSearchParams({ pa: u.id, pn: u.name, mc: u.mc, am: Number(amount).toFixed(2), cu: "INR", tn: o.code + " print order" });
-      return "upi://pay?" + q.toString().replace(/\+/g, "%20").replace(/%40/g, "@");
-    }
-    const openQr = new Set();
-    function upiBlock(o, amount) {
-      const mobile = window.matchMedia("(pointer: coarse)").matches;
-      const details = el("details", { class: "mt-3" }, el("summary", { class: "cursor-pointer font-mono-tech text-[11px] text-zinc-300", text: t("showQr") }),
-        el("img", { class: "upi-qr", src: "upi-qr.png", alt: "UPI QR — " + SHOP.upi.id, width: "688", height: "1045", loading: "lazy" }));
-      details.open = !mobile || openQr.has(o.code);
-      details.addEventListener("toggle", () => { details.open ? openQr.add(o.code) : openQr.delete(o.code); });
-      return el("div", { class: "mt-3 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/10 p-3" },
-        mobile ? el("a", { class: "gold-btn block rounded-lg px-4 py-2.5 text-center text-sm font-extrabold", href: upiLink(o, amount), text: t("payUpi", { amt: rupee(amount) }) }) : null,
-        details,
-        el("div", { class: "mt-2 flex flex-wrap items-center gap-2 font-mono-tech text-[11px]" },
-          el("span", { class: "text-zinc-400", text: t("upiId") }), el("span", { class: "font-bold text-white", text: SHOP.upi.id }),
-          el("button", { type: "button", class: "rounded border border-white/15 px-2 py-0.5 text-zinc-300 hover:bg-white/10", text: t("copy"), onclick: () => copy(SHOP.upi.id, t("tUpi")) })),
-        el("p", { class: "mt-1.5 text-[11px] leading-relaxed text-zinc-400", text: t("upiNote", { tok: tok(o.code) }) }));
-    }
-
-    /* ============ CLUTCH Rewards: ₹5 for every ₹100 of collected prints ============ */
-    function renderRewards(s) {
-      const r = s && s.rewards;
-      $("#rw-phone").textContent = r ? r.phone : "";
-      $("#rw-balance").textContent = rupee(r ? r.balance : 0);
-      $("#rw-bar").style.width = (r ? Math.min(100, Math.max(0, (r.step - r.next_in) / r.step * 100)) : 0) + "%";
-      const bits = [];
-      if (r) {
-        bits.push(t("rwNext", { n: rupee(r.next_in).replace("₹", "") }));
-        if (r.order_reward > 0) bits.push(t("rwOrder", { r: r.order_reward }));
-        else if (s.status !== "collected" && s.status !== "cancelled") bits.push(t("rwSoon"));
-      }
-      $("#rw-next").textContent = bits.join(" · ");
-      $("#rw-next").hidden = !bits.length;
-      const hist = (r && r.history) || [];
-      $("#rw-hist-wrap").hidden = !hist.length;
-      const day = iso => new Date(iso).toLocaleDateString(lang === "ml" ? "ml-IN" : "en-IN", { day: "numeric", month: "short" });
-      $("#rw-hist").replaceChildren(...hist.map(h => el("li", { class: "flex items-baseline justify-between gap-2" },
-        el("span", { class: "min-w-0 truncate text-zinc-300", text: day(h.at) + " · " + (h.kind === "credit" ? t("rwCredit", { code: h.code || "", amt: h.amount }) : t("rwUsed")) }),
-        el("span", { class: "shrink-0 " + (h.points > 0 ? "text-emerald-300" : h.points < 0 ? "text-red-300" : "text-zinc-500"), text: (h.points > 0 ? "+" : h.points < 0 ? "−" : "") + rupee(Math.abs(h.points)) }),
-        el("span", { class: "shrink-0 text-[10px] text-zinc-600", title: "Receipt", text: "#" + h.receipt.slice(0, 6) }))));
-    }
-
-    /* ============ ready alerts (web push) ============ */
-    const ALERT_KEY = "clutch-alerts";
-    const pushOk = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-    const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-    const alertsOn = () => { try { return JSON.parse(localStorage.getItem(ALERT_KEY) || "[]"); } catch (e) { return []; } };
-    function renderAlert(o, status) {
-      const box = $("#alert-box"), btn = $("#alert-btn"), note = $("#alert-note");
-      const show = o && o.token && !["ready", "collected", "cancelled"].includes(status);
-      box.hidden = !show; if (!show) return;
-      const on = alertsOn().includes(o.code);
-      note.hidden = true;
-      if (!pushOk || (isIOS && !standalone)) {
-        btn.disabled = true; btn.textContent = t("alertBtn");
-        note.hidden = false; note.textContent = isIOS ? t("alertIos") : t("alertNo"); return;
-      }
-      if (Notification.permission === "denied") { btn.disabled = true; btn.textContent = t("alertBtn"); note.hidden = false; note.textContent = t("alertBlocked"); return; }
-      btn.disabled = on; btn.textContent = on ? t("alertOn") : t("alertBtn");
-      btn.onclick = () => enableAlert(o);
-    }
-    function b64ToBytes(b) { const p = "=".repeat((4 - b.length % 4) % 4), s = atob((b + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(s, c => c.charCodeAt(0)); }
-    async function enableAlert(o) {
-      const btn = $("#alert-btn"); btn.disabled = true;
-      try {
-        if (await Notification.requestPermission() !== "granted") { renderPass(); return; }
-        const reg = await navigator.serviceWorker.register("sw.js");
-        await navigator.serviceWorker.ready;
-        let sub = await reg.pushManager.getSubscription();
-        if (!sub) {
-          const k = await (await fetch(API + "push.php?action=key", { cache: "no-store" })).json();
-          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(k.key) });
-        }
-        const r = await fetch(API + "push.php?action=subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: o.code, token: o.token, endpoint: sub.endpoint }) });
-        if (!r.ok) { const d = await r.json().catch(() => ({})); toast(d.error || t("errNet")); return; }
-        try { localStorage.setItem(ALERT_KEY, JSON.stringify([o.code, ...alertsOn().filter(c => c !== o.code)].slice(0, 20))); } catch (e) {}
-        toast(t("alertDone"));
-      } catch (e) { toast(t("alertFail")); }
-      finally { renderPass(); }
-    }
-
-    /* ============ class / group orders ============ */
-    const GRP_KEY = "clutch-groups";
-    let joinGroup = null;                                  // {code, title, rep, note, deadline}
-    const groupLink = code => location.origin + location.pathname + "?group=" + code;
-    const fmtDate = d => d ? new Date(d + "T00:00:00").toLocaleDateString(lang === "ml" ? "ml-IN" : "en-IN", { day: "numeric", month: "short" }) : "";
-    function renderJoin() {
-      const b = $("#group-banner"); b.hidden = !joinGroup; if (!joinGroup) return;
-      $("#group-title").textContent = joinGroup.title;
-      $("#group-meta").textContent = "· " + t("grpBy", { rep: joinGroup.rep }) + (joinGroup.deadline ? " · " + t("grpBefore", { d: fmtDate(joinGroup.deadline) }) : "");
-      $("#group-note").textContent = joinGroup.note || ""; $("#group-note").hidden = !joinGroup.note;
-    }
-    async function loadJoin(code) {
-      try {
-        const r = await fetch(API + "group.php?action=info&code=" + encodeURIComponent(code), { cache: "no-store" });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok) { showError(d.error || t("errNet")); return; }
-        if (d.status !== "open") { showError(t("grpClosed")); return; }
-        joinGroup = d; renderJoin();
-      } catch (e) {}
-    }
-    function grpErr(m) { const e = $("#grp-err"); e.textContent = m || ""; e.hidden = !m; }
-    async function createGroup() {
-      grpErr("");
-      const name = $("#name").value.trim(), phone = validPhone($("#phone").value);
-      if (!name || !phone) { grpErr(t("grpNeedYou")); $(name ? "#phone" : "#name").focus(); return; }
-      const btn = $("#grp-create"); btn.disabled = true;
-      try {
-        const r = await fetch(API + "group.php?action=create", { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title: $("#grp-title").value.trim(), note: $("#grp-note").value.trim(), deadline: $("#grp-deadline").value, rep_name: name, rep_phone: phone }) });
-        const d = await r.json().catch(() => ({}));
-        if (r.status !== 201) { grpErr(d.error || t("errNet")); return; }
-        const list = loadGroups(); list.unshift({ code: d.code, admin: d.admin, title: d.title }); saveGroups(list);
-        $("#grp-title").value = $("#grp-note").value = $("#grp-deadline").value = "";
-        toast(t("grpCreated")); refreshGroups();
-      } finally { btn.disabled = false; }
-    }
-    const loadGroups = () => { try { const v = JSON.parse(localStorage.getItem(GRP_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
-    const saveGroups = l => { try { localStorage.setItem(GRP_KEY, JSON.stringify(l.slice(0, 10))); } catch (e) {} };
-    const grpCache = {};
-    async function refreshGroups() {
-      await Promise.all(loadGroups().map(async g => {
-        try { const r = await fetch(API + "group.php?action=manage&code=" + g.code + "&admin=" + g.admin, { cache: "no-store" }); if (r.ok) grpCache[g.code] = await r.json(); } catch (e) {}
-      }));
-      renderGroups();
-    }
-    async function setGroupOpen(g, open) {
-      await fetch(API + "group.php?action=" + (open ? "open" : "close"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: g.code, admin: g.admin }) }).catch(() => null);
-      refreshGroups();
-    }
-    function renderGroups() {
-      $("#my-groups").replaceChildren(...loadGroups().map(g => {
-        const d = grpCache[g.code], members = d ? d.members : [], live = members.filter(m => m.status !== "cancelled");
-        const paid = live.filter(m => m.paid).length, total = live.reduce((a, m) => a + (m.total || 0), 0);
-        const link = groupLink(g.code), wa = "https://wa.me/?text=" + encodeURIComponent(t("grpShareMsg", { title: d ? d.title : g.title, link }));
-        return el("div", { class: "rounded-xl border border-[#d4af37]/30 bg-black/30 p-4" },
-          el("div", { class: "flex flex-wrap items-center justify-between gap-2" },
-            el("div", { class: "min-w-0" },
-              el("p", { class: "font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#d4af37]", text: t("grpYours") + " · " + g.code + (d && d.status !== "open" ? " · " + t("grpIsClosed") : "") }),
-              el("p", { class: "truncate text-base font-bold text-white", text: d ? d.title : g.title })),
-            el("div", { class: "flex flex-wrap gap-2" },
-              el("a", { class: "rounded-lg border border-emerald-400/50 bg-emerald-400/10 px-3 py-1.5 text-xs font-bold text-emerald-200", href: wa, target: "_blank", rel: "noopener", text: t("grpShareWa") }),
-              el("button", { type: "button", class: "rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-zinc-200", text: t("grpCopy"), onclick: () => copy(link, t("tLinkGroup")) }),
-              d ? el("button", { type: "button", class: "rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-zinc-200", text: d.status === "open" ? t("grpCloseBtn") : t("grpOpenBtn"), onclick: () => setGroupOpen(g, d.status !== "open") }) : null)),
-          el("p", { class: "mt-2 font-mono-tech text-[11px] text-zinc-400", text: t("grpStats", { n: live.length, p: paid, amt: rupee(total) }) }),
-          live.length ? el("ul", { class: "mt-2 divide-y divide-white/5 font-mono-tech text-[11px]" }, ...members.map(m => el("li", { class: "flex flex-wrap items-center justify-between gap-2 py-1.5" },
-            el("span", { class: "min-w-0 truncate text-zinc-200", text: "#" + m.code + " · " + m.name }),
-            el("span", { class: "text-zinc-400", text: t("grpFiles", { f: m.files, p: m.pages }) + (m.total != null ? " · " + rupee(m.total) : "") }),
-            el("span", { class: m.status === "cancelled" ? "text-red-300" : m.paid ? "text-emerald-300" : "text-[#f3d97d]", text: m.status === "cancelled" ? t("bCancelled") : m.paid ? t("grpPaid") : t("grpUnpaid") })))) : null);
-      }));
-    }
-
-    /* ============ green counter ============ */
-    let green = null;
-    async function loadGreen() { try { const r = await fetch(API + "stats.php", { cache: "no-store" }); if (r.ok) green = await r.json(); } catch (e) {} renderGreen(); }
-    function renderGreen() {
-      $("#green-text").textContent = green && green.sheets_saved > 0
-        ? t("greenText", { n: Number(green.sheets_saved).toLocaleString("en-IN"), kg: green.paper_kg }) : t("greenZero");
-    }
-
-    /* ============ rates ============ */
-    function renderRates() {
-      const cards = [[t("rBw") + " · A4", RATES.A4.bw], [t("rColor") + " · A4", RATES.A4.colour], [t("rBw") + " · A3", RATES.A3.bw], [t("rColor") + " · A3", RATES.A3.colour]];
-      $("#rate-cards").replaceChildren(...cards.map(([title, r]) => el("div", { class: "glass-card rounded-xl p-3.5" },
-        el("span", { class: "font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400", text: title }),
-        el("p", { class: "mt-1 text-lg font-extrabold text-white" }, rupee(r.single), el("span", { class: "text-xs font-medium text-zinc-400", text: t("r1") })),
-        el("p", { class: "font-mono-tech text-xs text-[#f3d97d]", text: t("r2", { p: rupee(r.double) }) }))));
-      $("#rate-note").textContent = t("rateNote", { a4: RATES.A4.bw.min, a3: RATES.A3.bw.min });
-    }
-
-    /* ============ Print tools: Photos -> PDF, passport sheet, merge (all on this device) ============ */
-    let pdfLibReady = null;
-    function loadPdfLib() {
-      if (!pdfLibReady) pdfLibReady = new Promise((res, rej) => {
-        const s = document.createElement("script");
-        s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";
-        s.onload = () => window.PDFLib ? res(window.PDFLib) : rej(new Error("pdf-lib"));
-        s.onerror = () => { pdfLibReady = null; s.remove(); rej(new Error("pdf-lib")); };
-        document.head.append(s);
-      });
-      return pdfLibReady;
-    }
-    const MM = 72 / 25.4;                                       // PDF points per mm
-    const PASS_SIZES = { p1: [35, 45], p2: [51, 51], p3: [25, 35] };
-    const SHEETS = { "4x6": [101.6, 152.4], A4: [210, 297] };
-    const tool = { kind: null, busy: false, imgs: [], scan: true, margin: true, imgName: "photos",
-                   pdfs: [], mergeName: "merged",
-                   pass: { file: null, img: null, size: "p1", sheet: "4x6", copies: 0, cut: true, zoom: 1, ox: 0, oy: 0 } };
-    let toolNextId = 1;
-    const toolErr = m => { const e = $("#tool-err"); e.textContent = m || ""; e.hidden = !m; };
-    const safeName = (v, dflt) => (String(v || "").replace(/\.pdf$/i, "").replace(/[^\w\- .()]+/g, "").trim().slice(0, 60) || dflt) + ".pdf";
-    const canvasBytes = (c, q) => new Promise((res, rej) => c.toBlob(b => b ? b.arrayBuffer().then(x => res(new Uint8Array(x)), rej) : rej(new Error("canvas")), "image/jpeg", q));
-    async function decodeImage(file) {
-      // createImageBitmap honours the photo's rotation (EXIF) on current browsers
-      try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
-      catch (e) { const u = URL.createObjectURL(file), i = new Image(); i.src = u; try { await i.decode(); return i; } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); } }
-    }
-    const dims = im => [im.naturalWidth || im.width, im.naturalHeight || im.height];
-    // Clean "scan" look: grey, paper pushed to white, text darkened. Cheaper B&W print.
-    function scanLook(ctx, w, h) {
-      const d = ctx.getImageData(0, 0, w, h), p = d.data, hist = new Uint32Array(256), n = w * h;
-      for (let i = 0; i < p.length; i += 4) { const g = (p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000 | 0; p[i] = g; hist[g]++; }
-      const pct = q => { let a = 0; for (let v = 0; v < 256; v++) { a += hist[v]; if (a >= n * q) return v; } return 255; };
-      const lo = Math.min(pct(0.01), 90), wp = Math.max(pct(0.80) - 12, lo + 40);
-      const lut = new Uint8ClampedArray(256);
-      for (let v = 0; v < 256; v++) { const x = Math.min(1, Math.max(0, (v - lo) / (wp - lo))); lut[v] = 255 * Math.pow(x, 1.6); }
-      for (let i = 0; i < p.length; i += 4) { const g = lut[p[i]]; p[i] = p[i + 1] = p[i + 2] = g; }
-      ctx.putImageData(d, 0, 0);
-    }
-    async function finishTool(bytes, name, opts2 = {}) {
-      if (bytes.length > MAX_FILE_MB * 1048576) { toolErr(t("tlTooBig", { n: MAX_FILE_MB })); return false; }
-      if (files.length >= MAX_FILES) { toolErr(t("errMany")); return false; }
-      const file = new File([bytes], name, { type: "application/pdf" });
-      addFiles([file]);
-      const f = files.find(x => x.file === file);
-      if (f && opts2.color != null) { f.color = opts2.color; renderFiles(); }
-      toast(t("tlAdded", { f: name }));
-      $("#upload-studio").scrollIntoView({ behavior: "smooth", block: "start" });
-      return true;
-    }
-    async function runTool(fn) {
-      if (tool.busy) return;
-      toolErr(""); tool.busy = true; renderTool();
-      try { await fn(); }
-      catch (e) { toolErr(e && e.userMsg ? e.userMsg : t("tlLibFail")); }
-      finally { tool.busy = false; renderTool(); }
-    }
-    const userErr = m => Object.assign(new Error(m), { userMsg: m });
-    async function libOrFail() { try { return await loadPdfLib(); } catch (e) { throw userErr(t("tlLibFail")); } }
-
-    /* -- Photos -> PDF -- */
-    async function makeImagesPdf() {
-      if (!tool.imgs.length) throw userErr(t("tlNeedImg"));
-      const L = await libOrFail(), doc = await L.PDFDocument.create();
-      const c = document.createElement("canvas"), ctx = c.getContext("2d", { willReadFrequently: true });
-      for (const it of tool.imgs) {
-        let im; try { im = await decodeImage(it.file); } catch (e) { throw userErr(t("tlNotLoaded") + " (" + it.file.name + ")"); }
-        const [w0, h0] = dims(im), k = Math.min(1, 2000 / Math.max(w0, h0));
-        c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(im, 0, 0, c.width, c.height);
-        if (im.close) im.close();
-        if (tool.scan) scanLook(ctx, c.width, c.height);
-        const jpg = await doc.embedJpg(await canvasBytes(c, tool.scan ? 0.8 : 0.85));
-        const land = c.width > c.height, pw = (land ? 297 : 210) * MM, ph = (land ? 210 : 297) * MM, m = tool.margin ? 10 * MM : 0;
-        const s2 = Math.min((pw - 2 * m) / c.width, (ph - 2 * m) / c.height), dw = c.width * s2, dh = c.height * s2;
-        doc.addPage([pw, ph]).drawImage(jpg, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
-      }
-      if (await finishTool(await doc.save(), safeName(tool.imgName, "photos"), tool.scan ? { color: false } : {})) {
-        tool.imgs.forEach(x => URL.revokeObjectURL(x.url)); tool.imgs = [];
-      }
-    }
-
-    /* -- PDF merge -- */
-    async function addMergePdfs(list) {
-      const L = await libOrFail();
-      for (const file of list) {
-        if (extOf(file.name) !== "pdf") { toolErr(t("errType", { f: file.name })); continue; }
-        if (file.size > MAX_FILE_MB * 1048576) { toolErr(t("errBig", { f: file.name })); continue; }
-        try { const d = await L.PDFDocument.load(await file.arrayBuffer()); tool.pdfs.push({ id: toolNextId++, file, pages: d.getPageCount() }); }
-        catch (e) { toolErr(t("tlBadPdf", { f: file.name })); }
-      }
-    }
-    async function makeMerged() {
-      if (tool.pdfs.length < 2) throw userErr(t("tlNeedPdf"));
-      const L = await libOrFail(), out = await L.PDFDocument.create();
-      for (const it of tool.pdfs) {
-        let src; try { src = await L.PDFDocument.load(await it.file.arrayBuffer()); } catch (e) { throw userErr(t("tlBadPdf", { f: it.file.name })); }
-        (await out.copyPages(src, src.getPageIndices())).forEach(pg => out.addPage(pg));
-      }
-      if (await finishTool(await out.save(), safeName(tool.mergeName, "merged"))) tool.pdfs = [];
-    }
-
-    /* -- Passport photo sheet -- */
-    function passLayout() {
-      const [pw, ph] = PASS_SIZES[tool.pass.size], [sw, sh] = SHEETS[tool.pass.sheet], m = 3, g = 1.5;
-      const fit = (W, H) => { const c = Math.floor((W - 2 * m + g) / (pw + g)), r = Math.floor((H - 2 * m + g) / (ph + g)); return { c: Math.max(0, c), r: Math.max(0, r), W, H }; };
-      const a = fit(sw, sh), b = fit(sh, sw);                  // portrait or landscape sheet, whichever holds more
-      const L = a.c * a.r >= b.c * b.r ? a : b;
-      return { ...L, pw, ph, g, max: L.c * L.r };
-    }
-    function passCopies() { const max = passLayout().max; return tool.pass.copies > 0 ? Math.min(tool.pass.copies, max) : max; }
-    function passClamp() {
-      const P = tool.pass; if (!P.img) return;
-      const [pw, ph] = PASS_SIZES[P.size], [iw, ih] = dims(P.img);
-      const base = Math.max(pw / iw, ph / ih), sc = base * P.zoom;   // mm per image pixel
-      const mx = Math.max(0, (iw * sc - pw) / 2), my = Math.max(0, (ih * sc - ph) / 2);
-      P.ox = Math.max(-mx, Math.min(mx, P.ox)); P.oy = Math.max(-my, Math.min(my, P.oy));
-      return sc;
-    }
-    // Draw the cropped photo into a canvas of size w x h pixels
-    function passDraw(ctx, w, h) {
-      const P = tool.pass, [pw] = PASS_SIZES[P.size], sc = passClamp(), [iw, ih] = dims(P.img), k = w / pw;   // px per mm
-      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
-      const dw = iw * sc * k, dh = ih * sc * k;
-      ctx.drawImage(P.img, (w - dw) / 2 + P.ox * k, (h - dh) / 2 + P.oy * k, dw, dh);
-    }
-    function passPreview() {
-      const c = $("#pass-canvas"); if (!c || !tool.pass.img) return;
-      const ctx = c.getContext("2d"); passDraw(ctx, c.width, c.height);
-      // face guide: head about 70-80% of the photo height (passport rule of thumb)
-      ctx.save(); ctx.strokeStyle = "rgba(212,175,55,.9)"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.ellipse(c.width / 2, c.height * 0.46, c.width * 0.27, c.height * 0.36, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    }
-    async function makePassSheet() {
-      const P = tool.pass; if (!P.img) throw userErr(t("tlNeedPhoto"));
-      const L = await libOrFail(), lay = passLayout(), n = passCopies();
-      const c = document.createElement("canvas"); c.width = Math.round(lay.pw / 25.4 * 300); c.height = Math.round(lay.ph / 25.4 * 300);   // 300 dpi
-      passDraw(c.getContext("2d"), c.width, c.height);
-      const doc = await L.PDFDocument.create(), jpg = await doc.embedJpg(await canvasBytes(c, 0.93));
-      const page = doc.addPage([lay.W * MM, lay.H * MM]);
-      const gw = lay.c * lay.pw + (lay.c - 1) * lay.g, gh = lay.r * lay.ph + (lay.r - 1) * lay.g;
-      const x0 = (lay.W - gw) / 2, y0 = (lay.H - gh) / 2;
-      for (let i = 0; i < n; i++) {
-        const col = i % lay.c, row = Math.floor(i / lay.c);
-        const x = (x0 + col * (lay.pw + lay.g)) * MM, y = (lay.H - y0 - (row + 1) * lay.ph - row * lay.g) * MM;
-        page.drawImage(jpg, { x, y, width: lay.pw * MM, height: lay.ph * MM });
-        if (P.cut) page.drawRectangle({ x, y, width: lay.pw * MM, height: lay.ph * MM, borderColor: L.rgb(0.6, 0.6, 0.6), borderWidth: 0.35 });
-      }
-      const [a, b] = PASS_SIZES[P.size], sz = a + "x" + b + "mm";
-      if (await finishTool(await doc.save(), "passport-" + sz + "-x" + n + ".pdf", { color: true })) {
-        const note = t("tlPassNote", { s: sz, n }), ne = $("#notes");
-        if (!ne.value.includes(note) && (ne.value + " " + note).length <= 400) ne.value = (ne.value ? ne.value.trim() + " · " : "") + note;
-        toast(t("tlPassPrice"));
-      }
-    }
-
-    /* -- panel UI -- */
-    const tbtn = (text, onclick, extra = "") => el("button", { type: "button", class: "rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-zinc-200 hover:border-[#d4af37]/50 disabled:opacity-40 " + extra, text, onclick });
-    const goBtn = (text, fn) => el("button", { type: "button", class: "gold-btn mt-4 w-full rounded-xl px-5 py-3 text-sm font-extrabold sm:w-auto", text: tool.busy ? t("tlWorking") : text, ...(tool.busy ? { disabled: "" } : {}), onclick: () => runTool(fn) });
-    const picker = (label, accept, multiple, onfiles, capture) => {
-      const inp = el("input", { type: "file", accept, class: "hidden", ...(multiple ? { multiple: "" } : {}), ...(capture ? { capture } : {}) });
-      inp.addEventListener("change", () => { const l = [...inp.files]; inp.value = ""; if (l.length) onfiles(l); });
-      return el("label", { class: "inline-flex cursor-pointer items-center rounded-md border border-[#d4af37]/50 bg-[#d4af37]/10 px-3 py-1.5 text-xs font-bold text-[#f3d97d] hover:bg-[#d4af37]/20" }, label, inp);
-    };
-    const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; renderTool(); };
-    const listRow = (arr, i, thumb, label) => el("li", { class: "flex items-center gap-2 rounded-lg border border-white/10 bg-[#0d0e12]/70 px-2 py-1.5" },
-      el("span", { class: "w-5 text-center font-mono-tech text-[11px] text-zinc-500", text: String(i + 1) }), thumb,
-      el("span", { class: "min-w-0 flex-1 truncate font-mono-tech text-[11px] text-zinc-300", text: label }),
-      tbtn("↑", () => move(arr, i, -1), "!px-2 !py-1"), tbtn("↓", () => move(arr, i, 1), "!px-2 !py-1"),
-      tbtn("✕", () => { const [x] = arr.splice(i, 1); if (x && x.url) URL.revokeObjectURL(x.url); renderTool(); }, "!px-2 !py-1"));
-    const check = (label, key, obj = tool) => { const i = el("input", { type: "checkbox", class: "accent-[#d4af37]" }); i.checked = !!obj[key];
-      i.addEventListener("change", () => { obj[key] = i.checked; renderTool(); }); return el("label", { class: "flex items-start gap-2 text-xs text-zinc-300" }, i, el("span", { text: label })); };
-    const nameField = key => { const i = el("input", { class: "field mt-1 !min-h-[38px] !text-sm", type: "text", maxlength: "60", value: tool[key], "aria-label": t("tlFileName") });
-      i.addEventListener("input", () => { tool[key] = i.value; }); return el("label", { class: "mt-3 block text-[11px] text-zinc-400" }, t("tlFileName"), i); };
-    const select = (label, value, options, onchange) => { const s = el("select", { class: "field mt-1 !min-h-[38px] !text-sm" }, ...options.map(([v, txt]) => { const o = el("option", { value: v, text: txt }); if (String(v) === String(value)) o.selected = true; return o; }));
-      s.addEventListener("change", () => onchange(s.value)); return el("label", { class: "block text-[11px] text-zinc-400" }, label, s); };
-    const head = title => el("div", { class: "flex items-center justify-between gap-2" }, el("h3", { class: "text-sm font-bold text-white", text: title }),
-      tbtn(t("tlClose"), () => { tool.kind = null; toolErr(""); renderTool(); }));
-
-    function renderTool() {
-      $$(".tool-btn").forEach(b => { const on = b.dataset.tool === tool.kind; b.classList.toggle("border-[#d4af37]", on); b.setAttribute("aria-pressed", String(on)); });
-      const box = $("#tool-panel"); box.hidden = !tool.kind; if (!tool.kind) { box.replaceChildren(); return; }
-      if (tool.kind === "img") {
-        box.replaceChildren(head(t("tlImg")),
-          el("div", { class: "mt-3 flex flex-wrap gap-2" },
-            picker(t("tlAddPhotos"), "image/*", true, l => { l.forEach(file => { if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) return; tool.imgs.push({ id: toolNextId++, file, url: URL.createObjectURL(file) }); }); renderTool(); }),
-            picker(t("tlCamera"), "image/*", false, l => { tool.imgs.push({ id: toolNextId++, file: l[0], url: URL.createObjectURL(l[0]) }); renderTool(); }, "environment")),
-          tool.imgs.length ? el("ol", { class: "mt-3 space-y-1.5" }, ...tool.imgs.map((it, i) => listRow(tool.imgs, i,
-            el("img", { src: it.url, alt: "", class: "h-10 w-8 shrink-0 rounded object-cover", loading: "lazy" }), it.file.name))) : null,
-          tool.imgs.length ? el("p", { class: "mt-1 font-mono-tech text-[11px] text-zinc-500", text: t("tlPages", { n: tool.imgs.length }) + " · A4" }) : null,
-          el("div", { class: "mt-3 space-y-2" }, check(t("tlScan"), "scan"), check(t("tlMargin"), "margin")),
-          nameField("imgName"), goBtn(t("tlMake"), makeImagesPdf));
-      } else if (tool.kind === "merge") {
-        const total = tool.pdfs.reduce((a, x) => a + x.pages, 0);
-        box.replaceChildren(head(t("tlMerge")),
-          el("div", { class: "mt-3" }, picker(t("tlAddPdfs"), "application/pdf,.pdf", true, l => runTool(() => addMergePdfs(l)))),
-          tool.pdfs.length ? el("ol", { class: "mt-3 space-y-1.5" }, ...tool.pdfs.map((it, i) => listRow(tool.pdfs, i, null, it.file.name + " · " + t("tlPages", { n: it.pages })))) : null,
-          tool.pdfs.length ? el("p", { class: "mt-1 font-mono-tech text-[11px] text-zinc-500", text: "= " + t("tlPages", { n: total }) }) : null,
-          nameField("mergeName"), goBtn(t("tlMakeMerge"), makeMerged));
-      } else {
-        const P = tool.pass, lay = passLayout(), n = passCopies();
-        const [pw, ph] = PASS_SIZES[P.size], cw = 210, chh = Math.round(cw * ph / pw);
-        const canvas = el("canvas", { id: "pass-canvas", width: String(cw * 2), height: String(chh * 2), class: "touch-none rounded-md border border-white/20 bg-white", style: "width:" + cw + "px;height:" + chh + "px;max-width:100%;cursor:grab", "aria-label": t("tlDrag") });
-        let drag = null;
-        canvas.addEventListener("pointerdown", e => { if (!P.img) return; drag = { x: e.clientX, y: e.clientY, ox: P.ox, oy: P.oy }; canvas.setPointerCapture(e.pointerId); });
-        canvas.addEventListener("pointermove", e => { if (!drag) return; const k = pw / canvas.getBoundingClientRect().width; P.ox = drag.ox + (e.clientX - drag.x) * k; P.oy = drag.oy + (e.clientY - drag.y) * k; passPreview(); });
-        const end = () => { drag = null; }; canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
-        const zoom = el("input", { type: "range", min: "1", max: "4", step: "0.02", value: String(P.zoom), class: "w-full accent-[#d4af37]", "aria-label": t("tlZoom") });
-        zoom.addEventListener("input", () => { P.zoom = +zoom.value; passPreview(); });
-        const counts = []; for (let i = 1; i <= lay.max; i++) counts.push([i, i === lay.max ? i + " · " + t("tlFill") : String(i)]);
-        box.replaceChildren(head(t("tlPass")),
-          el("div", { class: "mt-3" }, picker(P.img ? "↺ " + t("tlPhoto") : t("tlPhoto"), "image/*", false, l => runTool(async () => {
-            try { const im = await decodeImage(l[0]); if (P.img && P.img.close) P.img.close(); Object.assign(P, { file: l[0], img: im, zoom: 1, ox: 0, oy: 0 }); }
-            catch (e) { throw userErr(t("tlNotLoaded")); } }))),
-          el("div", { class: "mt-3 grid gap-4 sm:grid-cols-[auto_1fr]" },
-            P.img ? el("div", {}, canvas, el("label", { class: "mt-2 block text-[11px] text-zinc-400" }, t("tlZoom"), zoom),
-              el("p", { class: "mt-1 max-w-[210px] text-[11px] leading-snug text-zinc-500", text: t("tlDrag") })) : null,
-            el("div", { class: "space-y-3" },
-              select(t("tlSize"), P.size, [["p1", t("tlP1")], ["p2", t("tlP2")], ["p3", t("tlP3")]], v => { P.size = v; P.copies = 0; renderTool(); }),
-              select(t("tlSheet"), P.sheet, [["4x6", t("tlPaper46")], ["A4", t("tlPaperA4")]], v => { P.sheet = v; P.copies = 0; renderTool(); }),
-              select(t("tlCopies"), n, counts, v => { P.copies = +v; renderTool(); }),
-              el("p", { class: "font-mono-tech text-[11px] text-zinc-500", text: t("tlFits", { n: lay.max, p: P.sheet === "A4" ? "A4" : "4×6" }) }),
-              check(t("tlCut"), "cut", P),
-              el("p", { class: "text-[11px] text-[#f3d97d]/80", text: t("tlPassPrice") }))),
-          goBtn(t("tlMakePass"), makePassSheet));
-        passPreview();
-      }
-    }
-    $$(".tool-btn").forEach(b => b.addEventListener("click", () => { tool.kind = tool.kind === b.dataset.tool ? null : b.dataset.tool; toolErr(""); renderTool();
-      if (tool.kind) { loadPdfLib().catch(() => {}); $("#tool-panel").scrollIntoView({ behavior: "smooth", block: "nearest" }); } }));
-
-    /* ============ wire up ============ */
-    const q = new URLSearchParams(location.search);
-    { const gq = (q.get("group") || "").toUpperCase(); if (/^G[A-Z0-9]{5}$/.test(gq)) { loadJoin(gq); history.replaceState(null, "", location.pathname + "#upload-studio"); } }
-    $("#group-leave").addEventListener("click", () => { joinGroup = null; renderJoin(); });
-    $("#grp-create").addEventListener("click", createGroup);
-    const linkCode = (q.get("order") || "").toUpperCase(), linkTok = q.get("t") || "";
-    if (CODE_RE.test(linkCode) && /^[a-f0-9]{32}$/.test(linkTok)) {
-      if (!loadOrders().some(o => o.code === linkCode)) saveOrder({ code: linkCode, token: linkTok, at: Date.now() });
-      current = linkCode; history.replaceState(null, "", location.pathname + "#upload-studio");
-    }
-
-    $("#map-link").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(SHOP.mapQuery);
-    $("#call-link").href = "tel:" + SHOP.phone;
-
-    const dz = $("#dropzone"), input = $("#file-input");
-    dz.addEventListener("click", () => input.click());
-    dz.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
-    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dropzone-active"); });
-    dz.addEventListener("dragleave", () => dz.classList.remove("dropzone-active"));
-    dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("dropzone-active"); if (e.dataTransfer && e.dataTransfer.files) addFiles([...e.dataTransfer.files]); });
-    input.addEventListener("change", () => { addFiles([...input.files]); input.value = ""; });
-
-    $$(".opt").forEach(b => b.addEventListener("click", () => {
-      const k = b.dataset.opt; opts[k] = k === "paper_size" ? b.dataset.val : b.dataset.val === "1";
-      if (k !== "paper_size") files.forEach(f => { f[k] = opts[k]; });
-      renderFiles();
-    }));
-    const allCopies = d => () => { opts.copies = Math.max(1, Math.min(500, opts.copies + d)); files.forEach(f => { f.copies = opts.copies; }); renderFiles(); };
-    $("#copies-minus").addEventListener("click", allCopies(-1));
-    $("#copies-plus").addEventListener("click", allCopies(1));
-    $("#pps").addEventListener("change", e => { opts.pps = +e.target.value; renderSummary(); });
-    $("#send-btn").addEventListener("click", send);
-    { const me = loadMe(); if (me) { $("#phone").value = me.phone; if (me.name) $("#name").value = me.name; } }
-    $("#lang-btn").addEventListener("click", () => {
-      lang = lang === "en" ? "ml" : "en";
-      try { localStorage.setItem("tfix-print-lang", lang); } catch (e) {}
-      applyLang(); renderTool();
-    });
-
-    // Background follows the scroll slowly: --p eases toward the scroll progress (0..1) a little each frame.
-    {
-      const root = document.documentElement, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!still) {
-        let cur = 0, target = 0, run = false;
-        const goal = () => { target = Math.min(1, Math.max(0, scrollY / Math.max(1, root.scrollHeight - innerHeight))); };
-        const frame = () => { cur += (target - cur) * 0.06;
-          if (Math.abs(target - cur) < 0.0005) { cur = target; run = false; } else requestAnimationFrame(frame);
-          root.style.setProperty("--p", cur.toFixed(4)); };
-        const kick = () => { goal(); if (!run) { run = true; requestAnimationFrame(frame); } };
-        addEventListener("scroll", kick, { passive: true }); addEventListener("resize", kick);
-        goal(); cur = target; root.style.setProperty("--p", cur.toFixed(4));
-      }
-      if ("IntersectionObserver" in window && !still) {
-        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.06 });
-        $$(".reveal").forEach(n => io.observe(n));
-      } else $$(".reveal").forEach(n => n.classList.add("in"));
-    }
-
-    applyLang();
-    refreshOrders(); checkServer(); loadGreen(); if (loadGroups().length) refreshGroups();
-    setInterval(updateHours, 60000);
-    setInterval(() => { if (!document.hidden) { checkServer(); if (loadOrders().length) refreshOrders(); } }, 30000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkServer(); refreshOrders(); } });
-  })();
-  </script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
+  <script src="assets/icons.js"></script>
+  <script src="assets/i18n.js"></script>
+  <script src="assets/pdf-tools.js"></script>
+  <script src="assets/app.js"></script>
 </body>
 </html>
