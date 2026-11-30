@@ -16,41 +16,41 @@ window.CPTools = (() => {
   const SHEET_MM = { "4x6": [101.6, 152.4], A4: [210, 297] };
 
   const TOOL_CATALOG = [
-    { id: "merge", cat: "Organise", icon: "merge", title: "Merge PDFs", desc: "Combine multiple PDF documents into a single file in your chosen order." },
-    { id: "split", cat: "Organise", icon: "split", title: "Split PDF", desc: "Divide a multi-page PDF into equal page chunks or individual pages." },
-    { id: "extract", cat: "Organise", icon: "extract", title: "Extract PDF Pages", desc: "Save only specified pages (e.g. 1-4, 8) into a new PDF file." },
-    { id: "delete", cat: "Organise", icon: "trash", title: "Delete PDF Pages", desc: "Remove unwanted pages (e.g. 2, 5-7) and keep the rest intact." },
-    { id: "reorder", cat: "Organise", icon: "reorder", title: "Reorder PDF Pages", desc: "Rearrange page order explicitly by sequence (e.g. 3,1,2,4) or reverse pages." },
-    { id: "rotate", cat: "Organise", icon: "rotate", title: "Rotate PDF Pages", desc: "Rotate all or selected pages by 90°, 180°, or 270° cleanly." },
+    { id: "merge", cat: "Organise", icon: "merge", title: "Merge PDFs", desc: "Join several PDFs into one, in your order." },
+    { id: "split", cat: "Organise", icon: "split", title: "Split PDF", desc: "Cut one PDF into smaller files." },
+    { id: "extract", cat: "Organise", icon: "extract", title: "Pick pages", desc: "Keep only the pages you need (e.g. 1-4, 8)." },
+    { id: "delete", cat: "Organise", icon: "trash", title: "Delete pages", desc: "Remove pages you don't want (e.g. 2, 5-7)." },
+    { id: "reorder", cat: "Organise", icon: "reorder", title: "Reorder pages", desc: "Change the page order or reverse it." },
+    { id: "rotate", cat: "Organise", icon: "rotate", title: "Rotate pages", desc: "Turn all or some pages 90°, 180° or 270°." },
 
-    { id: "compress", cat: "Optimise", icon: "compress", title: "Compress PDF", desc: "Re-encode heavy scanned or image-dense PDFs at controlled print DPI with live byte comparison." },
-    { id: "resize", cat: "Optimise", icon: "resize", title: "Resize PDF Paper Size", desc: "Scale and centre pages to A4, A3, Letter, or Legal without distortion." },
-    { id: "blankclean", cat: "Optimise", icon: "scan", title: "Blank-Page Detector & Cleaner", desc: "Inspect pages locally for near-blank sheets and remove them cleanly in one click." },
-    { id: "scanpdf", cat: "Optimise", icon: "scan", title: "Scanned PDF Cleanup", desc: "Whiten dark paper backgrounds and sharpen contrast across scanned PDF pages for B&W printing." },
+    { id: "compress", cat: "Optimise", icon: "compress", title: "Compress PDF", desc: "Make a large PDF smaller." },
+    { id: "resize", cat: "Optimise", icon: "resize", title: "Change paper size", desc: "Fit pages to A4, A3, Letter or Legal." },
+    { id: "blankclean", cat: "Optimise", icon: "scan", title: "Remove blank pages", desc: "Find empty pages and remove them." },
+    { id: "scanpdf", cat: "Optimise", icon: "scan", title: "Clean up a scan", desc: "Whiter background, darker text — clearer B&W prints." },
 
-    { id: "img2pdf", cat: "Convert", icon: "image", title: "JPG / PNG to PDF", desc: "Convert multiple photographs into one A4 PDF with optional document cleanup filter." },
-    { id: "pdf2jpg", cat: "Convert", icon: "image", title: "PDF to JPG", desc: "Render PDF pages as high-clarity JPEG images at 150 or 220 DPI." },
-    { id: "grayscale", cat: "Convert", icon: "grayscale", title: "Grayscale PDF Conversion", desc: "Convert colour PDFs to pure grayscale for predictable B&W contrast." },
+    { id: "img2pdf", cat: "Convert", icon: "image", title: "Photos to PDF", desc: "Turn photos into one A4 PDF." },
+    { id: "pdf2jpg", cat: "Convert", icon: "image", title: "PDF to JPG", desc: "Save PDF pages as images." },
+    { id: "grayscale", cat: "Convert", icon: "grayscale", title: "Make it B&W", desc: "Turn a colour PDF into black & white." },
 
-    { id: "nup", cat: "Print Preparation", icon: "grid", title: "Pages per Sheet (N-up)", desc: "Impose 2, 4, or 6 pages onto A4 or A3 sheets to reduce paper usage." },
-    { id: "booklet", cat: "Print Preparation", icon: "book", title: "Booklet Layout Imposition", desc: "Arrange pages in folded saddle-stitch 2-up signature order on A4 Landscape." },
-    { id: "crop", cat: "Print Preparation", icon: "crop", title: "Crop PDF Margins", desc: "Trim uniform top, right, bottom, and left borders in millimetres." },
-    { id: "margins", cat: "Print Preparation", icon: "margin", title: "Print Margin Checker", desc: "Inspect page edges against 5 mm trim and 10 mm safe margin boundaries." },
-    { id: "numbers", cat: "Print Preparation", icon: "numbers", title: "Add Page Numbers", desc: "Stamp clean page numbers across all pages in bottom-centre or bottom-right." },
-    { id: "watermark", cat: "Print Preparation", icon: "watermark", title: "Add Watermark", desc: "Apply diagonal centred text watermarks (e.g. DRAFT, CONFIDENTIAL) with custom opacity." },
-    { id: "cover", cat: "Print Preparation", icon: "file", title: "Assignment Cover Page Generator", desc: "Generate a clean, structured academic or project A4 title sheet instantly." },
+    { id: "nup", cat: "Print Preparation", icon: "grid", title: "Pages per sheet", desc: "Put 2, 4 or 6 pages on one sheet to save paper." },
+    { id: "booklet", cat: "Print Preparation", icon: "book", title: "Booklet", desc: "Arrange pages to fold into a booklet." },
+    { id: "crop", cat: "Print Preparation", icon: "crop", title: "Crop margins", desc: "Trim the edges of every page." },
+    { id: "margins", cat: "Print Preparation", icon: "margin", title: "Margin check", desc: "See if anything will be cut off at the edges." },
+    { id: "numbers", cat: "Print Preparation", icon: "numbers", title: "Page numbers", desc: "Add page numbers at the bottom." },
+    { id: "watermark", cat: "Print Preparation", icon: "watermark", title: "Watermark", desc: "Add text such as DRAFT across pages." },
+    { id: "cover", cat: "Print Preparation", icon: "file", title: "Cover page", desc: "Make a title page for an assignment or record." },
 
-    { id: "passport", cat: "Photo Studio", icon: "passport", title: "Passport Photo Sheet", desc: "Generate 35×45 mm, 51×51 mm, 25×35 mm, or custom-size sheets on 4×6 or A4 with crop zoom & trim lines." },
-    { id: "idcard", cat: "Photo Studio", icon: "idcard", title: "ID Card Front & Back Layout", desc: "Place CR80 front and back photos at exact 85.6 × 54 mm size onto a single A4 page with DPI checks." },
-    { id: "photogrid", cat: "Photo Studio", icon: "grid", title: "Multi-Photo A4 Sheet", desc: "Tile 2, 3, 4, 6, 8, or 9 photographs neatly onto one A4 print sheet." },
-    { id: "imgcrop", cat: "Photo Studio", icon: "crop", title: "Image Crop, Resize & DPI Check", desc: "Crop aspect ratio, resize pixel dimensions, and check print DPI (<150 DPI warnings)." },
-    { id: "camera", cat: "Photo Studio", icon: "camera", title: "Document Camera Scan", desc: "Capture pages from smartphone camera or live viewfinder and apply monochrome contrast cleanup." }
+    { id: "passport", cat: "Photo Studio", icon: "passport", title: "Passport photos", desc: "35×45 mm and more, many on one sheet, with cut lines." },
+    { id: "idcard", cat: "Photo Studio", icon: "idcard", title: "ID card copy", desc: "Front and back on one A4 page, real size." },
+    { id: "photogrid", cat: "Photo Studio", icon: "grid", title: "Photo sheet", desc: "2 to 9 photos on one A4 sheet." },
+    { id: "imgcrop", cat: "Photo Studio", icon: "crop", title: "Crop & resize photo", desc: "Crop, resize and check print quality." },
+    { id: "camera", cat: "Photo Studio", icon: "camera", title: "Scan with camera", desc: "Photograph pages and clean them up for printing." }
   ];
 
   const state = {
     cat: "All",
     search: "",
-    activeTool: "merge",
+    activeTool: null,
     busy: false,
     output: null, // { name, mime, bytes, note, extraDownloads?: [{name, bytes, mime}] }
     signedWarning: "",
@@ -282,6 +282,8 @@ window.CPTools = (() => {
   function renderWorkspace() {
     const { $, el, icon, loadPdfLib, loadPdfJs, t } = deps;
     const host = $("#tool-workspace");
+    host.hidden = !state.activeTool;
+    if (!state.activeTool) { host.replaceChildren(); return; }
     const def = TOOL_CATALOG.find(x => x.id === state.activeTool) || TOOL_CATALOG[0];
 
     const statusBox = el("div", { class: "alert-banner alert-error", hidden: true });

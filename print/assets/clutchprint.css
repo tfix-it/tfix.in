@@ -1180,3 +1180,37 @@ input[type="date"].input-field {
   color: var(--text-secondary);
 }
 .footer-links a:hover { color: var(--gold-primary); }
+
+
+/* ---- Minimal pass (Nov 2026): fewer, calmer blocks; nothing empty on screen ---- */
+.section-sub:empty, .stepper-desc:empty, .dropzone-sub:empty, .tool-desc:empty, p[data-i18n]:empty { display: none; }
+.status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 480px) { .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .status-tile { padding: 10px 12px; } .status-value { font-size: 13.5px; } }
+.stepper-rail { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px; }
+.stepper-item { padding: 8px 10px; gap: 6px; align-items: center; }
+.stepper-title { font-size: 13px; margin: 0; }
+@media (max-width: 480px) { .stepper-item { flex-direction: column; align-items: flex-start; padding: 8px; } .stepper-title { font-size: 12px; } }
+details.bulk-box > summary { cursor: pointer; list-style: none; }
+details.bulk-box > summary::-webkit-details-marker { display: none; }
+details.bulk-box > summary::after { content: "▾"; margin-left: auto; color: var(--gold-primary); font-size: 14px; transition: transform .15s; }
+details.bulk-box[open] > summary::after { transform: rotate(180deg); }
+details.bulk-box > #apply-all-btn { margin: 10px 0 4px; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+.toast-action { margin-left: auto; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--gold-primary); background: transparent; color: var(--gold-primary); font: inherit; font-weight: 700; cursor: pointer; }
+@media (max-width: 640px) {
+  .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tool-card { min-height: 0; padding: 12px; }
+  .tool-card-top { margin-bottom: 8px; }
+  .tool-card-top .badge, .tool-card .tool-desc { display: none; }
+  .tool-title { font-size: 13.5px; line-height: 1.3; }
+  #rate-cards.cards-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #rate-cards .surface-card { padding: 12px !important; }
+}
+[hidden] { display: none !important; }
+.hero-grid { grid-template-columns: minmax(0, 1fr); }
+.hero-title { max-width: 16ch; }
+details.bulk-box > summary.bulk-head { flex-wrap: nowrap; margin-bottom: 0; }
+details.bulk-box[open] > summary.bulk-head { margin-bottom: 12px; }
+/* Before the first order the right column (order pass, rewards) is empty: let the form use the width. */
+.workspace-grid:not(:has(#order-pass:not([hidden]))) { grid-template-columns: minmax(0, 820px); }

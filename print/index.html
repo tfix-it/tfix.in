@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>CLUTCHPRINT AI — Powered by T FIX® | Intelligent Document Printing</title>
-  <meta name="description" content="CLUTCHPRINT AI powered by T FIX®. Upload multiple documents, customise per-file print settings, process PDFs locally in browser, and track your print order seamlessly.">
+  <title>CLUTCHPRINT AI · T FIX® CUSAT — Print online, collect at Kalamassery</title>
+  <meta name="description" content="Upload your files, pay by UPI and collect the prints at T FIX® CUSAT, South Pipeline Road, Kalamassery.">
   <meta name="theme-color" content="#0B0D10">
   <link rel="canonical" href="https://print.tfix.in/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -12,11 +12,11 @@
   <link rel="manifest" href="manifest.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:title" content="CLUTCHPRINT AI — Powered by T FIX®">
-  <meta property="og:description" content="Precision printing. Effortlessly. Upload multiple documents, configure individual print settings, and prepare PDFs locally.">
+  <meta property="og:description" content="Upload any time, collect at T FIX® CUSAT, Kalamassery.">
   <meta property="og:url" content="https://print.tfix.in/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="CLUTCHPRINT AI — Powered by T FIX®">
-  <meta name="twitter:description" content="Upload multiple documents, customise individual print settings and manage printing in one secure workspace.">
+  <meta name="twitter:description" content="Upload any time, collect at T FIX® CUSAT, Kalamassery.">
   <link rel="stylesheet" href="assets/tokens.css">
   <link rel="stylesheet" href="assets/clutchprint.css">
   <script type="application/ld+json">
@@ -39,7 +39,7 @@
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#workspace">Skip to Upload Workspace</a>
+  <a class="skip-link" href="#workspace">Skip to the order form</a>
 
   <!-- Restrained Obsidian Geometric Background Using Authentic T FIX® Geometry -->
   <div class="geo-backdrop" aria-hidden="true">
@@ -55,9 +55,9 @@
   <!-- Parent Brand Ecosystem Bar (Replaces Obstructive Floating Pill) -->
   <div class="ecosystem-bar">
     <div class="container ecosystem-inner">
-      <span class="font-mono" data-i18n="ecoTag">T FIX® Ecosystem</span>
+      
       <nav class="ecosystem-links" aria-label="T FIX Ecosystem">
-        <a class="ecosystem-link" href="https://tfix.in" target="_blank" rel="noopener noreferrer">T FIX® Technology</a>
+        <a class="ecosystem-link" href="https://tfix.in" target="_blank" rel="noopener noreferrer" data-i18n="navHome">T FIX® Home</a>
         <a class="ecosystem-link" href="#top" aria-current="page">CLUTCHPRINT AI</a>
         <a class="ecosystem-link" href="https://repair.tfix.in" target="_blank" rel="noopener noreferrer" data-i18n="navRepair">Repair Services</a>
       </nav>
@@ -117,33 +117,9 @@
             <span class="eyebrow-badge" data-i18n="heroBadge">CLUTCHPRINT AI · POWERED BY T FIX®</span>
             <h1 class="hero-title" data-i18n="heroH1">Precision printing. Effortlessly.</h1>
             <p class="hero-subheadline" data-i18n="heroSupport">One intelligent platform for every document.</p>
-            <p class="hero-desc" data-i18n="heroDesc">Upload multiple documents, customise individual print settings and manage your printing requirements in one secure workspace.</p>
             <div class="hero-ctas">
               <a class="btn btn-primary" href="#workspace" data-i18n="ctaUpload">Upload documents</a>
               <a class="btn btn-secondary" href="#pdf-tools" data-i18n="ctaTools">Explore PDF tools</a>
-            </div>
-          </div>
-
-          <div class="surface-card panel" aria-label="Brand Summary">
-            <div style="display:flex;align-items:center;gap:14px;">
-              <svg viewBox="-6 -6 301 260" width="54" height="48" aria-hidden="true">
-                <path d="M0 0.3H288.7L144.3 246.6Z M31.1 18.5L144.5 212L257.9 18.5Z M92 37H198V59H158V171H131V59H92Z" fill="#D9BC7A" fill-rule="nonzero"/>
-              </svg>
-              <div>
-                <p class="section-kicker" style="margin:0;">MULTI-FILE PLATFORM</p>
-                <p style="margin:2px 0 0;font-weight:700;font-size:17px;">CLUTCHPRINT <span class="brand-ai">AI</span></p>
-                <p class="file-meta">South Pipeline Road · Kochi 682022</p>
-              </div>
-            </div>
-            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-default);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
-              <div>
-                <span class="status-label">Formats Accepted</span>
-                <p class="file-meta" style="color:var(--text-primary);margin-top:2px;">PDF, JPG, PNG, DOCX, PPTX</p>
-              </div>
-              <div>
-                <span class="status-label">Max Batch Capacity</span>
-                <p class="file-meta" style="color:var(--text-primary);margin-top:2px;">10 files · 60 MB total</p>
-              </div>
             </div>
           </div>
         </div>
@@ -155,7 +131,7 @@
             <div class="status-value"><span id="st-shop-dot" class="dot"></span><span id="st-shop-val">—</span></div>
             <span id="st-shop-sub" class="status-sub">—</span>
           </div>
-          <div class="status-tile">
+          <div class="status-tile" hidden>
             <span class="status-label" data-i18n="stOrderLbl">Online Ordering</span>
             <div class="status-value"><span id="st-order-dot" class="dot dot-ok"></span><span id="st-order-val">—</span></div>
             <span id="st-order-sub" class="status-sub">—</span>
@@ -163,9 +139,8 @@
           <div class="status-tile">
             <span class="status-label" data-i18n="stServerLbl">Print Server</span>
             <div class="status-value"><span id="st-srv-dot" class="dot"></span><span id="st-srv-val">—</span></div>
-            <span class="status-sub">Windows TPrint host</span>
           </div>
-          <div class="status-tile">
+          <div class="status-tile" hidden>
             <span class="status-label" data-i18n="stPickupLbl">Counter Collection</span>
             <div class="status-value"><span id="st-pickup-dot" class="dot"></span><span id="st-pickup-val">—</span></div>
             <span id="st-pickup-sub" class="status-sub">—</span>
@@ -244,14 +219,14 @@
             <ul id="file-list" class="file-list" aria-live="polite"></ul>
 
             <!-- Explicit Global Defaults vs Per-File Settings -->
-            <div class="bulk-box">
-              <div class="bulk-head">
+            <details class="bulk-box">
+              <summary class="bulk-head">
                 <div>
                   <strong data-i18n="bulkTitle">Default settings for new files & bulk actions</strong>
                   <p class="file-meta" style="margin-top:2px;" data-i18n="bulkHint"></p>
                 </div>
-                <button id="apply-all-btn" type="button" class="btn btn-ghost" data-i18n="applyAllBtn">Apply defaults to all files</button>
-              </div>
+              </summary>
+              <button id="apply-all-btn" type="button" class="btn btn-ghost" data-i18n="applyAllBtn">Apply to all files</button>
 
               <div class="bulk-grid">
                 <div>
@@ -294,7 +269,7 @@
                   </div>
                 </div>
               </div>
-            </div>
+            </details>
 
             <!-- Transparent Live Summary -->
             <div class="summary-box" aria-live="polite">
@@ -375,8 +350,7 @@
             </div>
 
             <!-- CLUTCH Rewards Card -->
-            <div class="surface-card panel">
-              <span class="section-kicker">T FIX® LOYALTY</span>
+            <div id="rw-card" class="surface-card panel">
               <h3 style="margin:0;font-size:17px;" data-i18n="rwTitle">CLUTCH Rewards</h3>
               <p class="tool-desc" data-i18n="rwSub"></p>
               <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:12px;">
@@ -403,7 +377,6 @@
             <h2 class="section-title" data-i18n="grpTitle">Shared Group Submissions</h2>
             <p class="section-sub" data-i18n="grpSub"></p>
           </div>
-          <span class="badge badge-gold" data-i18n="grpBadge">CLASS & TEAM BATCHES</span>
         </div>
 
         <div class="groups-grid">
@@ -438,7 +411,6 @@
           </div>
 
           <div class="surface-card panel" style="display:flex;flex-direction:column;gap:12px;">
-            <span class="section-kicker">GROUP WORKFLOW</span>
             <h3 style="margin:0;font-size:17px;" data-i18n="grpHowTitle">How batch submissions work</h3>
             <ol class="group-steps">
               <li data-i18n="grpStep1"></li>
@@ -475,41 +447,6 @@
       </div>
     </section>
 
-    <!-- Local Smart Print Features Overview -->
-    <section class="section" id="smart-features">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="section-kicker" data-i18n="sfKicker">CLIENT-SIDE INTELLIGENCE</span>
-            <h2 class="section-title" data-i18n="sfTitle">Smart preflight before every print</h2>
-            <p class="section-sub" data-i18n="sfSub"></p>
-          </div>
-        </div>
-        <div class="cards-4">
-          <div class="surface-card panel">
-            <span class="badge badge-gold">Local PDF Inspection</span>
-            <h3 style="margin:10px 0 6px;font-size:16px;" data-i18n="sf1T">Blank-page detection</h3>
-            <p class="tool-desc" data-i18n="sf1D"></p>
-          </div>
-          <div class="surface-card panel">
-            <span class="badge badge-gold">Cost Transparency</span>
-            <h3 style="margin:10px 0 6px;font-size:16px;" data-i18n="sf2T">Colour page analysis</h3>
-            <p class="tool-desc" data-i18n="sf2D"></p>
-          </div>
-          <div class="surface-card panel">
-            <span class="badge badge-ok">Server Parity</span>
-            <h3 style="margin:10px 0 6px;font-size:16px;" data-i18n="sf3T">Duplex & N-up savings</h3>
-            <p class="tool-desc" data-i18n="sf3D"></p>
-          </div>
-          <div class="surface-card panel">
-            <span class="badge badge-neutral">Strict Verification</span>
-            <h3 style="margin:10px 0 6px;font-size:16px;" data-i18n="sf4T">Payment-verified release</h3>
-            <p class="tool-desc" data-i18n="sf4D"></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Standard Rates & Green Counter -->
     <section class="section" id="rates">
       <div class="container">
@@ -518,7 +455,7 @@
             <span class="section-kicker" data-i18n="rateKicker">TRANSPARENT PRICING</span>
             <h2 class="section-title" data-i18n="rateTitle">Standard Printing Rates</h2>
           </div>
-          <span class="badge badge-ok" id="green-text">Double-sided paper conservation stats loading…</span>
+          <span class="badge badge-ok" id="green-text"></span>
         </div>
         <div id="rate-cards" class="cards-4"></div>
         <p id="rate-note" class="file-meta" style="margin-top:12px;"></p>
@@ -537,7 +474,6 @@
         <div class="cards-2">
           <div class="surface-card panel">
             <h3 style="margin:0 0 6px;">T FIX® CUSAT</h3>
-            <p class="file-meta" style="color:var(--gold-primary);margin:0 0 8px;">Kalamassery, Kochi · Kerala – 682022</p>
             <p class="tool-desc" data-i18n="locAddr">South Pipeline Road, CUSAT PO, Kalamassery, Kochi, Kerala 682022</p>
             <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-default);">
               <strong style="font-size:13px;" data-i18n="locHoursTitle">Operating Hours (Asia/Kolkata)</strong>
@@ -555,7 +491,6 @@
 
           <div class="surface-card panel" style="display:flex;flex-direction:column;justify-content:space-between;">
             <div>
-              <span class="section-kicker">CUSTOMER FEEDBACK</span>
               <h3 style="margin:0 0 8px;" data-i18n="locReviewTitle">Verified Feedback</h3>
               <p class="tool-desc" data-i18n="locReviewText"></p>
             </div>
@@ -572,14 +507,12 @@
     <div class="container footer-grid">
       <div>
         <p style="margin:0;" data-i18n="footerCopy">© T FIX®. CLUTCHPRINT AI is a product of T FIX®, Kalamassery, Kochi.</p>
-        <p class="file-meta" style="margin-top:4px;" data-i18n="footerEco"></p>
       </div>
       <div class="footer-links">
         <a href="https://tfix.in" target="_blank" rel="noopener noreferrer">tfix.in</a>
         <a href="#top">CLUTCHPRINT AI</a>
         <a href="https://repair.tfix.in" target="_blank" rel="noopener noreferrer">repair.tfix.in</a>
         <a href="#workspace" data-i18n="navWorkspace">Upload Print</a>
-        <a href="counter-standee.html" data-i18n="navStandee">Counter Standee</a>
       </div>
     </div>
   </footer>
@@ -592,19 +525,6 @@
         <button id="preview-close" type="button" class="icon-btn" aria-label="Close preview">✕</button>
       </div>
       <div id="preview-body"></div>
-    </div>
-  </div>
-
-  <div id="clear-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title" hidden>
-    <div class="modal-dialog" style="max-width:460px;">
-      <div class="modal-head">
-        <strong id="clear-modal-title" data-i18n="clearConfirmTitle">Remove all selected documents?</strong>
-      </div>
-      <p id="clear-modal-body" class="tool-desc"></p>
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
-        <button id="clear-cancel" type="button" class="btn btn-ghost" data-i18n="cancelBtn">Cancel</button>
-        <button id="clear-confirm" type="button" class="btn btn-danger-ghost" data-i18n="confirmClear">Clear workspace</button>
-      </div>
     </div>
   </div>
 

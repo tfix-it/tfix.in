@@ -82,7 +82,7 @@
   const icon = (name, size = 18, cls = "") => window.CPIcons.svg(name, size, cls);
   const t = (key, vars) => {
     const dict = window.CPI18N[lang] || window.CPI18N.en;
-    let str = dict[key] || window.CPI18N.en[key] || key;
+    let str = key in dict ? dict[key] : (key in window.CPI18N.en ? window.CPI18N.en[key] : key);
     if (vars) for (const [k, v] of Object.entries(vars)) str = str.split("{" + k + "}").join(String(v));
     return str;
   };
@@ -103,12 +103,18 @@
   }
 
   let toastTimer = null;
-  function toast(msg) {
+  function toast(msg, actionLabel, onAction) {
     const box = $("#toast");
-    box.textContent = msg;
+    box.replaceChildren(document.createTextNode(msg));
+    if (actionLabel && onAction) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "toast-action"; b.textContent = actionLabel;
+      b.addEventListener("click", () => { box.classList.remove("is-visible"); onAction(); });
+      box.append(" ", b);
+    }
     box.classList.add("is-visible");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => box.classList.remove("is-visible"), 2800);
+    toastTimer = setTimeout(() => box.classList.remove("is-visible"), actionLabel ? 6000 : 2800);
   }
 
   async function copyText(str, okMsg) {
@@ -877,6 +883,9 @@
       })
     ));
 
+    // The order pass and rewards card appear only once this browser has an order.
+    $("#order-pass").hidden = !o;
+    if ($("#rw-card")) $("#rw-card").hidden = !o;
     if (!o) {
       $("#token-number").textContent = "#CP-···";
       $("#token-badge").textContent = t("bPreview");
@@ -1135,8 +1144,8 @@
     $("#rate-cards").replaceChildren(...rows.map(([label, r]) =>
       el("div", { class: "surface-card", style: "padding:16px;" },
         el("span", { class: "status-label", text: label }),
-        el("p", { style: "margin:8px 0 4px;font-size:1.3rem;font-weight:800;", text: rupee(r.single) + " / side" }),
-        el("p", { class: "file-meta", style: "color:var(--gold-primary);", text: rupee(r.double) + " duplex" })
+        el("p", { style: "margin:8px 0 4px;font-size:1.3rem;font-weight:800;", text: t("rateSide", { p: rupee(r.single) }) }),
+        el("p", { class: "file-meta", style: "color:var(--gold-primary);", text: t("rateBoth", { p: rupee(r.double) }) })
       )
     ));
     $("#rate-note").textContent = t("rateNote", { a4: RATES.A4.bw.min, a3: RATES.A3.bw.min });
@@ -1217,19 +1226,14 @@
     inp.addEventListener("change", () => { addFiles([...inp.files]); inp.value = ""; });
     $("#add-more-btn").addEventListener("click", () => inp.click());
 
-    /* Clear-All Modal Confirmation */
-    const clrModal = $("#clear-modal");
+    /* Clear all: no confirmation dialog — clear at once, offer Undo for a few seconds */
     $("#clear-all-btn").addEventListener("click", () => {
       if (!files.length) return;
-      $("#clear-modal-body").textContent = t("clearConfirmBody", { n: files.length });
-      clrModal.hidden = false;
-    });
-    $("#clear-cancel").addEventListener("click", () => { clrModal.hidden = true; });
-    $("#clear-confirm").addEventListener("click", () => {
+      const kept = files, keptState = uploadState;
       files = [];
       uploadState = "idle";
-      clrModal.hidden = true;
       renderFiles();
+      toast(t("clearedN", { n: kept.length }), t("undoBtn"), () => { files = kept; uploadState = keptState; renderFiles(); });
     });
 
     /* Preview Modal Close */
