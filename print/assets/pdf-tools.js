@@ -544,7 +544,7 @@ window.CPTools = (() => {
           pdfDoc.destroy();
           const outBytes = await out.save();
           if (def.id === "compress" && outBytes.length >= origLen) {
-            throw new Error("This PDF is already compact (" + formatBytes(origLen) + "). Re-encoding raster pages would increase size to " + formatBytes(outBytes.length) + ".");
+            throw new Error("This PDF is already small (" + formatBytes(origLen) + ") — compressing would make it bigger. You can print it as it is.");
           }
           const delta = origLen > outBytes.length ? " (" + Math.round((1 - outBytes.length / origLen) * 100) + "% smaller)" : "";
           setOut({
@@ -866,7 +866,7 @@ window.CPTools = (() => {
       const fIn = singlePdfInput();
       const pageIn = el("input", { type: "number", value: "1", min: "1", class: "input-field" });
       const canvas = el("canvas", { style: "max-width:100%;border:1px solid var(--border-strong);border-radius:10px;background:#fff;margin-top:12px;" });
-      const report = el("p", { class: "file-meta", text: "" });
+      const report = el("div", { class: "alert-banner", hidden: true });
       body.append(
         el("div", { class: "form-grid-2" },
           el("div", {}, el("label", { class: "field-label", text: "Source PDF" }), fIn),
@@ -896,7 +896,11 @@ window.CPTools = (() => {
           }
           ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2; ctx.strokeRect(m5, m5, canvas.width - 2 * m5, canvas.height - 2 * m5);
           ctx.strokeStyle = "#10b981"; ctx.setLineDash([6, 4]); ctx.strokeRect(m10, m10, canvas.width - 2 * m10, canvas.height - 2 * m10);
-          report.textContent = edgeInk > 40 ? "Warning: Content detected within 5 mm trim zone (red line). Keep text inside the 10 mm green safe box." : "Pass: Main content stays comfortably outside the 5 mm trim margin.";
+          const warn = edgeInk > 40;
+          report.className = "alert-banner " + (warn ? "alert-warn" : "alert-ok");
+          report.textContent = warn ? "Page " + pno + ": something is within 5 mm of the edge (red line) and may be cut off. Keep text inside the green box."
+                                    : "Page " + pno + ": all content is clear of the edges — safe to print.";
+          report.hidden = false;
           page.cleanup(); doc.destroy();
         }) }),
         report, canvas
@@ -1014,9 +1018,13 @@ window.CPTools = (() => {
           if (!state.pass.img) throw new Error("Upload a portrait photograph first.");
           const L = await loadPdfLib(), doc = await L.PDFDocument.create();
           const pm = state.pass.size === "custom" ? { w: Math.max(15, Number(customW.value) || 35), h: Math.max(15, Number(customH.value) || 45) } : PASS_MM[state.pass.size];
-          const [swMm, shMm] = SHEET_MM[sheetSel.value], gapMm = 3, marginMm = 6;
-          const cols = Math.max(1, Math.floor((swMm - 2 * marginMm + gapMm) / (pm.w + gapMm)));
-          const rows = Math.max(1, Math.floor((shMm - 2 * marginMm + gapMm) / (pm.h + gapMm)));
+          // Fit as many as the sheet holds: try portrait and landscape (a 4x6 sheet takes 8 of 35x45 mm, A4 takes 30).
+          const gapMm = 2, marginMm = 3;
+          const fit = (W, H) => ({ W, H, cols: Math.max(1, Math.floor((W - 2 * marginMm + gapMm) / (pm.w + gapMm))),
+                                    rows: Math.max(1, Math.floor((H - 2 * marginMm + gapMm) / (pm.h + gapMm))) });
+          const [sw0, sh0] = SHEET_MM[sheetSel.value], A = fit(sw0, sh0), B = fit(sh0, sw0);
+          const best = A.cols * A.rows >= B.cols * B.rows ? A : B;
+          const swMm = best.W, shMm = best.H, cols = best.cols, rows = best.rows;
           const c = document.createElement("canvas");
           c.width = Math.round(pm.w * 12); c.height = Math.round(pm.h * 12);
           const ctx = c.getContext("2d");
@@ -1027,7 +1035,7 @@ window.CPTools = (() => {
           const page = doc.addPage([swMm * MM, shMm * MM]);
           const wPt = pm.w * MM, hPt = pm.h * MM, gPt = gapMm * MM;
           const startX = (swMm * MM - (cols * wPt + (cols - 1) * gPt)) / 2;
-          const startY = shMm * MM - marginMm * MM - hPt;
+          const startY = shMm * MM - (shMm * MM - (rows * hPt + (rows - 1) * gPt)) / 2 - hPt;
           for (let r = 0; r < rows; r++) for (let col = 0; col < cols; col++) {
             const x = startX + col * (wPt + gPt), y = startY - r * (hPt + gPt);
             page.drawImage(jpg, { x, y, width: wPt, height: hPt });
