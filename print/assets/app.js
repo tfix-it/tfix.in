@@ -2,6 +2,10 @@
 (() => {
   "use strict";
 
+  // Razorpay card/UPI checkout. Keep false until create-order.php works with the live Razorpay keys
+  // (it answered "Razorpay authentication failed"); UPI and counter payment always work.
+  const RAZORPAY_ON = false;
+
   const SHOP = {
     whatsapp: "919656369773",
     phone: "+919656369773",
@@ -269,7 +273,8 @@
       });
       rzp.open();
     } catch (err) {
-      errEl.textContent = (err && err.message) || t("rzpCreateFail");
+      if (err && err.message) console.warn("Online checkout:", err.message);
+      errEl.textContent = t("rzpCreateFail");
       errEl.hidden = false;
       btnEl.disabled = false;
       btnEl.textContent = origText;
@@ -492,6 +497,7 @@
         duplex_edge: defaults.duplex_edge,
         pages_per_sheet: defaults.pages_per_sheet,
         copies: defaults.copies,
+        own: {},          // settings changed on this file by hand: "all files" changes leave these alone
         scan: null
       };
       files.push(f);
@@ -577,33 +583,33 @@
           class: "seg-btn",
           "aria-pressed": String(f[key] === val),
           text: txt,
-          onclick: () => { f[key] = val; renderFiles(); }
+          onclick: () => { f[key] = val; f.own[key] = true; renderFiles(); }
         })
       )
     );
 
     const copiesCtrl = el("div", { class: "stepper-ctrl", "aria-label": t("optCopies") },
-      el("button", { type: "button", text: "−", "aria-label": t("optCopies") + " -", onclick: () => { f.copies = Math.max(1, f.copies - 1); renderFiles(); } }),
+      el("button", { type: "button", text: "−", "aria-label": t("optCopies") + " -", onclick: () => { f.copies = Math.max(1, f.copies - 1); f.own.copies = true; renderFiles(); } }),
       el("span", { text: "×" + f.copies }),
-      el("button", { type: "button", text: "+", "aria-label": t("optCopies") + " +", onclick: () => { f.copies = Math.min(500, f.copies + 1); renderFiles(); } })
+      el("button", { type: "button", text: "+", "aria-label": t("optCopies") + " +", onclick: () => { f.copies = Math.min(500, f.copies + 1); f.own.copies = true; renderFiles(); } })
     );
 
     const paperSel = el("select", { class: "select-compact", "aria-label": t("optPaper") },
       el("option", { value: "A4", selected: f.paper_size === "A4", text: "A4" }),
       el("option", { value: "A3", selected: f.paper_size === "A3", text: "A3" })
     );
-    paperSel.addEventListener("change", () => { f.paper_size = paperSel.value; renderFiles(); });
+    paperSel.addEventListener("change", () => { f.paper_size = paperSel.value; f.own.paper_size = true; renderFiles(); });
 
     const orientSel = el("select", { class: "select-compact", "aria-label": t("optOrient") },
       el("option", { value: "portrait", selected: f.orientation === "portrait", text: t("portrait") }),
       el("option", { value: "landscape", selected: f.orientation === "landscape", text: t("landscape") })
     );
-    orientSel.addEventListener("change", () => { f.orientation = orientSel.value; });
+    orientSel.addEventListener("change", () => { f.orientation = orientSel.value; f.own.orientation = true; renderFiles(); });
 
     const ppsSel = el("select", { class: "select-compact", "aria-label": t("optPps") },
       ...[1, 2, 4, 6].map(n => el("option", { value: String(n), selected: f.pages_per_sheet === n, text: n === 1 ? "1/sh" : n + "/sh" }))
     );
-    ppsSel.addEventListener("change", () => { f.pages_per_sheet = Number(ppsSel.value); renderFiles(); });
+    ppsSel.addEventListener("change", () => { f.pages_per_sheet = Number(ppsSel.value); f.own.pages_per_sheet = true; renderFiles(); });
 
     const rangeBtn = el("button", {
       type: "button",
@@ -939,7 +945,8 @@
     ));
 
     const payBox = $("#pay-box");
-    const canPayOnline = o.token && !["paid", "printing", "ready", "collected", "cancelled"].includes(st)
+    // Payment opens only after the shop PC has counted the pages and confirmed the price.
+    const canPayOnline = o.token && st === "received" && confirmed
       && !(s && s.razorpay_payment_id) && amount != null && Number(amount) >= 1;
     if (s && s.razorpay_payment_id) {
       payBox.replaceChildren(
@@ -960,8 +967,8 @@
       });
       const showUpiDetails = st === "received" && confirmed;
       payBox.replaceChildren(el("div", { class: "bulk-box" },
-        rzpBtn,
-        rzpErr,
+        RAZORPAY_ON ? rzpBtn : null,
+        RAZORPAY_ON ? rzpErr : null,
         showUpiDetails ? (mobile ? el("a", { class: "btn btn-secondary", style: "width:100%;margin-bottom:10px;", href: upiLink(o, amount), text: t("upiPayBtn", { amt: rupee(amount) }) }) : null) : null,
         showUpiDetails ? el("details", { open: !mobile },
           el("summary", { style: "cursor:pointer;font-weight:600;", text: t("upiShowQr") }),
@@ -1240,17 +1247,24 @@
     $("#preview-close").addEventListener("click", () => { $("#preview-modal").hidden = true; });
     $("#preview-modal").addEventListener("click", e => { if (e.target.id === "preview-modal") e.target.hidden = true; });
 
-    /* Bulk Settings (explicit opt-in to apply to existing files — never silently overwrites!) */
-    $$("[data-bulk]").forEach(btn => btn.addEventListener("click", () => {
-      const k = btn.dataset.bulk, v = btn.dataset.val === "1";
+    /* Settings for all files: a change applies at once to every file (live price), except a
+       setting that was changed on that file by hand. "Apply to all" also resets those. */
+    const setDefault = (k, v) => {
       defaults[k] = v;
+      files.forEach(f => { if (!(f.own && f.own[k])) f[k] = v; });
+      renderFiles();
+    };
+    $$("[data-bulk]").forEach(btn => btn.addEventListener("click", () => {
+      const k = btn.dataset.bulk;
       $$(`[data-bulk="${k}"]`).forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      setDefault(k, btn.dataset.val === "1");
     }));
-    $("#bulk-paper").addEventListener("change", e => { defaults.paper_size = e.target.value; });
-    $("#bulk-orient").addEventListener("change", e => { defaults.orientation = e.target.value; });
-    $("#bulk-pps").addEventListener("change", e => { defaults.pages_per_sheet = Number(e.target.value); });
-    $("#bulk-copies-minus").addEventListener("click", () => { defaults.copies = Math.max(1, defaults.copies - 1); $("#bulk-copies-val").textContent = String(defaults.copies); });
-    $("#bulk-copies-plus").addEventListener("click", () => { defaults.copies = Math.min(500, defaults.copies + 1); $("#bulk-copies-val").textContent = String(defaults.copies); });
+    $("#bulk-paper").addEventListener("change", e => setDefault("paper_size", e.target.value));
+    $("#bulk-orient").addEventListener("change", e => setDefault("orientation", e.target.value));
+    $("#bulk-pps").addEventListener("change", e => setDefault("pages_per_sheet", Number(e.target.value)));
+    const setCopies = n => { $("#bulk-copies-val").textContent = String(n); setDefault("copies", n); };
+    $("#bulk-copies-minus").addEventListener("click", () => setCopies(Math.max(1, defaults.copies - 1)));
+    $("#bulk-copies-plus").addEventListener("click", () => setCopies(Math.min(500, defaults.copies + 1)));
     $("#apply-all-btn").addEventListener("click", () => {
       files.forEach(f => {
         f.color = defaults.color;
@@ -1259,6 +1273,7 @@
         f.orientation = defaults.orientation;
         f.pages_per_sheet = defaults.pages_per_sheet;
         f.copies = defaults.copies;
+        f.own = {};
       });
       renderFiles();
       if (files.length) toast(t("appliedAllMsg"));
@@ -1336,7 +1351,18 @@
     if (loadGroups().length) refreshGroups();
 
     setInterval(updateStatusCards, 60000);
-    setInterval(() => { if (!document.hidden) { checkServer(); if (loadLocalOrders().length) refreshOrders(); } }, 30000);
+    setInterval(() => { if (!document.hidden) checkServer(); }, 30000);
+    const ACTIVE = ["pending", "received", "paid", "printing", "ready"];
+    let lastPoll = 0;
+    const pollOrders = force => {
+      const list = loadLocalOrders();
+      if (!list.length || document.hidden) return;
+      const busy = list.some(o => { const c = orderCache[o.code]; return !c || ACTIVE.includes(c.status); });
+      if (force || Date.now() - lastPoll >= (busy ? 8000 : 30000)) { lastPoll = Date.now(); refreshOrders(); }
+    };
+    setInterval(() => pollOrders(false), 4000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkServer(); pollOrders(true); } });
+    window.addEventListener("focus", () => pollOrders(true));
   }
 
   /* Expose controlled test hook for offline automated E2E pricing & verification tests */
