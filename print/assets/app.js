@@ -654,8 +654,11 @@
         const keep = [];
         for (let i = 1; i <= s.total; i++) if (!s.blank.includes(i)) keep.push(i);
         scanNode = el("div", { class: "alert-banner alert-info" },
-          el("span", { text: t("tipBlank", { n: s.blank.length, p: s.blank.join(", "), rs: rupee(s.blank.length * 2) }) }),
-          el("button", { type: "button", class: "btn btn-ghost", text: t("tipApply"), onclick: () => { f.range = keep.join(","); f.rangeOpen = true; f.blankSkipped = s.blank.length; renderFiles(); } })
+          el("span", { text: t("tipBlank", { n: s.blank.length, p: s.blank.join(", "),
+            // real saving with this file's colour, sides, copies, paper and pages-per-sheet
+            rs: rupee(Math.max(0, tprintCost(s.total, f.color, f.doubleside, f.copies, f.paper_size, f.pages_per_sheet, idx === 0).total
+                              - tprintCost(keep.length, f.color, f.doubleside, f.copies, f.paper_size, f.pages_per_sheet, idx === 0).total)) }) }),
+          el("button", { type: "button", class: "btn btn-ghost tip-apply", text: t("tipApply"), onclick: () => { f.range = keep.join(","); f.rangeOpen = true; f.blankSkipped = s.blank.length; renderFiles(); } })
         );
       } else if (s.colour.length && !f.color) {
         scanNode = el("p", { class: "file-meta", style: "margin-top:8px;color:var(--text-secondary);", text: t("tipColourInfo", { p: s.colour.slice(0, 8).join(", ") }) });

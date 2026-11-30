@@ -1214,3 +1214,11 @@ details.bulk-box > summary.bulk-head { flex-wrap: nowrap; margin-bottom: 0; }
 details.bulk-box[open] > summary.bulk-head { margin-bottom: 12px; }
 /* Before the first order the right column (order pass, rewards) is empty: let the form use the width. */
 .workspace-grid:not(:has(#order-pass:not([hidden]))) { grid-template-columns: minmax(0, 820px); }
+/* phone: file name gets its own full line (no "Lab_Rec / ord.pdf" breaks); actions sit below it */
+@media (max-width: 560px) {
+  .file-card-top { flex-wrap: wrap; }
+  .file-name-row { flex: 1 1 100%; }
+  .file-name { overflow-wrap: normal; word-break: break-word; }
+  .file-actions { width: 100%; justify-content: flex-end; }
+}
+.tip-apply { white-space: nowrap; flex-shrink: 0; }
