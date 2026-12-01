@@ -260,7 +260,13 @@ function ensure_schema(PDO $pdo): void
               'ALTER TABLE orders ADD COLUMN paid_paise INT NULL',
               'ALTER TABLE orders ADD COLUMN paid_at DATETIME NULL',
               'ALTER TABLE orders ADD COLUMN payment_ref VARCHAR(40) NULL',
-              'ALTER TABLE orders ADD COLUMN pay_checked_at DATETIME NULL'] as $sql) {
+              'ALTER TABLE orders ADD COLUMN pay_checked_at DATETIME NULL',
+              // Columns of the earlier server-only Razorpay add-on (create-order.php / verify-payment.php).
+              // Created here too so the legacy rules in shop.php work on every database.
+              'ALTER TABLE orders ADD COLUMN razorpay_order_id VARCHAR(64) NULL',
+              'ALTER TABLE orders ADD COLUMN razorpay_payment_id VARCHAR(64) NULL',
+              'ALTER TABLE orders ADD COLUMN razorpay_paid_at DATETIME NULL',
+              'ALTER TABLE orders ADD COLUMN paid_via VARCHAR(24) NULL'] as $sql) {
         try {
             $pdo->exec($sql);
         } catch (PDOException $e) {
@@ -1284,6 +1290,12 @@ function payment_reconcile(array $o, bool $force = false, int $minGap = PAY_RECH
     return order_by_id((int)$o['id']) ?? $o;
 }
 
+/** Paid online — through this system or the earlier add-on (orders.razorpay_payment_id). */
+function order_online_paid(array $o): bool
+{
+    return ($o['payment_status'] ?? '') === 'paid' || !empty($o['razorpay_payment_id']);
+}
+
 /** Payment fields for the customer's status page (no keys, no internal ids). */
 function public_payment(array $o): array
 {
@@ -1295,6 +1307,8 @@ function public_payment(array $o): array
         'paid_paise' => isset($o['paid_paise']) ? (int)$o['paid_paise'] : null,
         'paid_at' => iso($o['paid_at'] ?? null),
         'ref' => $o['payment_ref'] ?? null,
+        // paid through the earlier add-on (before this payment system): shown as paid, never asked again
+        'legacy_ref' => !empty($o['razorpay_payment_id']) ? (string)$o['razorpay_payment_id'] : null,
         'online' => payments_open_for_request(),
         'test' => payments_mode() === 'test',
     ];

@@ -1012,6 +1012,10 @@
             el("button", { type: "button", class: "btn btn-ghost", text: t("payCheckAgain"), onclick: () => syncPayment(o) }),
             el("button", { type: "button", class: "btn btn-ghost", text: t("payCounterInstead"), onclick: () => payAtCounterInstead(o) }))));
       }
+    } else if (pay.legacy_ref && st !== "cancelled") {
+      // Paid online through the earlier checkout (before this payment system): never ask again.
+      payBox.replaceChildren(el("div", { class: "alert-banner alert-ok", style: "margin-top:12px;" },
+        el("span", { text: t("paidOnline", { amt: amtText }) + " · " + pay.legacy_ref })));
     } else if (o.token && st === "received" && confirmed && amount != null && Number(amount) >= 1) {
       // Pay-at-counter orders: UPI to the shop once the shop confirmed the price (staff verify it).
       const mobile = window.matchMedia("(pointer: coarse)").matches;

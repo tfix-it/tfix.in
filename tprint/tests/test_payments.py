@@ -431,3 +431,27 @@ def test_repair_booking_still_works(site):
     b = r.json()
     s = httpx.get(site.rbase + '/status.php', params={'code': b['code'], 't': b['token']})
     assert s.status_code == 200 and s.json()['status'] == 'requested'
+
+
+def test_orders_paid_through_the_earlier_addon_stay_paid(site, tmp_path):
+    """The live site briefly ran a server-only add-on (create-order.php / verify-payment.php) that wrote
+    orders.razorpay_payment_id and status 'paid'. Those orders must keep flowing to the shop, stay paid,
+    never be bulk-cancelled, and keep the add-on's contract (online_paid, paid_orders, online_paid_ids)."""
+    c = order(site, [(pdf(tmp_path, 1), BW)], pay_mode='counter', headers={})
+    php("db()->prepare(\"UPDATE orders SET status = 'paid', razorpay_payment_id = 'pay_LEGACY0001', paid_via = 'razorpay' "
+        "WHERE code = ?\")->execute(['" + c['code'] + "']);", site)
+    feed = {o['code']: o for o in client(site).pending()}
+    assert c['code'] in feed and feed[c['code']]['online_paid'] is True
+    s = status(site, c)
+    assert s['razorpay_payment_id'] == 'pay_LEGACY0001' and s['payment']['legacy_ref'] == 'pay_LEGACY0001'
+    h = {'X-TPrint-Token': TOKEN}
+    listed = httpx.get(site.base + '/shop.php?action=paid_orders', headers=h).json()['orders']
+    assert [o['code'] for o in listed] == [c['code']]
+    oid = listed[0]['order_id']
+    # the shop PC reports the job as merely 'received' and unpaid: the order stays paid
+    r = httpx.post(site.base + '/shop.php?action=status', headers=h,
+                   json={'orders': [{'order_id': oid, 'status': 'received', 'files': []}]}).json()
+    assert oid in r['online_paid_ids']
+    assert status(site, c)['status'] == 'paid'
+    httpx.post(site.base + '/shop.php?action=cancel', headers=h, json={'all_open': True})
+    assert status(site, c)['status'] == 'paid'

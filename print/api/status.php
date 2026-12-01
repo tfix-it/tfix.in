@@ -31,6 +31,10 @@ if (($order['pay_mode'] ?? 'counter') === 'prepaid' && $order['payment_status'] 
     $order = payment_reconcile($order);
 }
 $out = public_order($order, order_files((int)$order['id']));
+if (!empty($order['razorpay_payment_id'])) {   // earlier add-on's fields, kept for older pages
+    $out['paid_via'] = $order['paid_via'] ?: 'razorpay';
+    $out['razorpay_payment_id'] = $order['razorpay_payment_id'];
+}
 $out['rewards'] = rewards_for($order['phone']) + [
     'order_reward' => order_reward((int)$order['id']),
     'history' => array_map(fn($e) => array_diff_key($e, ['note' => 1]), ledger_for($order['phone'], 10)),

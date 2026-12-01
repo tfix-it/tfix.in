@@ -69,7 +69,8 @@ switch ($action) {
             }
         }
         // The print-eligibility rule: counter orders as before; prepaid orders only after verified payment.
-        $orders = $pdo->query("SELECT * FROM orders WHERE status = 'pending'
+        // (status 'paid' + not fetched yet = paid through the earlier add-on before the shop PC saw it)
+        $orders = $pdo->query("SELECT * FROM orders WHERE (status = 'pending' OR (status = 'paid' AND fetched_at IS NULL))
                                AND (pay_mode = 'counter' OR payment_status = 'paid') ORDER BY id LIMIT 20")->fetchAll();
         $out = [];
         foreach ($orders as $o) {
@@ -93,6 +94,7 @@ switch ($action) {
             $out[] = [
                 'order_id' => (int)$o['id'], 'code' => $o['code'], 'phone' => $o['phone'], 'name' => $o['name'],
                 'notes' => $o['notes'], 'created_at' => iso($o['created_at']), 'files' => $files, 'group' => $group,
+                'online_paid' => order_online_paid($o),   // kept for the earlier add-on's contract
                 // Verified online payment: T Print marks the jobs paid (audited) instead of waiting for staff.
                 'payment' => [
                     'mode' => $o['pay_mode'],
@@ -135,7 +137,9 @@ switch ($action) {
             $byId[(int)$f['id']] = $f;
         }
         $total = 0.0;
-        $upd = $pdo->prepare('UPDATE order_files SET job_id = ?, pages = ?, cost = ?, error = ?, job_status = ? WHERE id = ? AND order_id = ?');
+        $onlinePaid = order_online_paid($order) ? 1 : 0;
+        $upd = $pdo->prepare('UPDATE order_files SET job_id = ?, pages = ?, cost = ?, error = ?, job_status = ?,
+                              paid = CASE WHEN ? = 1 AND ? IS NULL THEN 1 ELSE paid END WHERE id = ? AND order_id = ?');
         foreach ((array)($body['files'] ?? []) as $r) {
             $fid = (int)($r['file_id'] ?? 0);
             if (!isset($byId[$fid])) {
@@ -146,7 +150,7 @@ switch ($action) {
             $upd->execute([
                 isset($r['job_id']) ? (int)$r['job_id'] : null,
                 isset($r['pages']) ? (int)$r['pages'] : null,
-                $cost, $error, $error === null ? 'queued' : 'failed', $fid, $orderId,
+                $cost, $error, $error === null ? 'queued' : 'failed', $onlinePaid, $error, $fid, $orderId,
             ]);
             $total += $cost ?? 0;
             if ($error === null) {
@@ -163,8 +167,9 @@ switch ($action) {
         $body = json_body();
         // A cancelled order stays cancelled (staff cancelled it on the website).
         $setOrder = $pdo->prepare("UPDATE orders SET status = ?, updated_at = ? WHERE id = ? AND status <> 'cancelled'");
-        $cur = $pdo->prepare('SELECT status FROM orders WHERE id = ?');
-        $setFile = $pdo->prepare('UPDATE order_files SET job_status = ?, paid = ? WHERE id = ? AND order_id = ?');
+        $cur = $pdo->prepare('SELECT * FROM orders WHERE id = ?');
+        // an order paid online stays paid even if the shop PC still reports a job as unpaid
+        $setFile = $pdo->prepare('UPDATE order_files SET job_status = ?, paid = CASE WHEN ? = 1 THEN 1 ELSE ? END WHERE id = ? AND order_id = ?');
         $setCost = $pdo->prepare('UPDATE order_files SET cost = ? WHERE id = ? AND order_id = ?');
         $setTotal = $pdo->prepare('UPDATE orders SET confirmed_total = (SELECT ROUND(COALESCE(SUM(cost), 0), 2) FROM order_files
                                    WHERE order_id = ? AND error IS NULL) WHERE id = ?');
@@ -176,8 +181,13 @@ switch ($action) {
                 continue;
             }
             $cur->execute([$oid]);
-            if (in_array($cur->fetchColumn(), [false, 'cancelled'], true)) {
+            $row = $cur->fetch();
+            if (!$row || $row['status'] === 'cancelled') {
                 continue;   // unknown or cancelled order: ignore the update
+            }
+            $onlinePaid = order_online_paid($row);
+            if ($onlinePaid && $status === 'received') {
+                $status = 'paid';   // never shown as unpaid again after an online payment
             }
             $setOrder->execute([$status, now(), $oid]);
             if ($status === 'ready') {
@@ -188,7 +198,7 @@ switch ($action) {
                 $fid = (int)($f['file_id'] ?? 0);
                 $js = (string)($f['job_status'] ?? '');
                 if (in_array($js, JOB_STATUSES, true)) {
-                    $setFile->execute([$js, !empty($f['paid']) ? 1 : 0, $fid, $oid]);
+                    $setFile->execute([$js, $onlinePaid ? 1 : 0, !empty($f['paid']) ? 1 : 0, $fid, $oid]);
                 }
                 // Final price from T Print (staff may have corrected it after the order came in).
                 if (isset($f['cost']) && is_numeric($f['cost']) && $f['cost'] >= 0 && $f['cost'] <= 1000000) {
@@ -205,7 +215,19 @@ switch ($action) {
             }
             $n++;
         }
-        send_json(200, ['ok' => true, 'updated' => $n]);
+        $paidIds = array_map('intval', $pdo->query("SELECT id FROM orders WHERE (payment_status = 'paid'
+            OR (razorpay_payment_id IS NOT NULL AND razorpay_payment_id <> '')) AND status NOT IN ('collected', 'cancelled')")->fetchAll(PDO::FETCH_COLUMN));
+        send_json(200, ['ok' => true, 'updated' => $n, 'online_paid_ids' => $paidIds]);
+
+    case 'paid_orders':
+        // Kept from the earlier add-on: open orders that were paid online.
+        require_method('GET');
+        $rows = $pdo->query("SELECT id, code, payment_ref, razorpay_payment_id, updated_at FROM orders WHERE (payment_status = 'paid'
+            OR (razorpay_payment_id IS NOT NULL AND razorpay_payment_id <> '')) AND status NOT IN ('collected', 'cancelled') ORDER BY id")->fetchAll();
+        send_json(200, ['orders' => array_map(fn($r) => [
+            'order_id' => (int)$r['id'], 'code' => (string)$r['code'],
+            'razorpay_payment_id' => (string)($r['payment_ref'] ?: $r['razorpay_payment_id']), 'updated_at' => iso($r['updated_at']),
+        ], $rows)]);
 
     case 'cancel':
         // Staff: cancel orders that are not finished. {order_ids:[...]} or {all_open:true}.
@@ -215,7 +237,8 @@ switch ($action) {
         $open = "status NOT IN ('collected', 'cancelled')";
         if (!empty($body['all_open'])) {
             // "Cancel all open" never touches an order the customer already paid online (that needs a refund decision).
-            $ids = array_map('intval', $pdo->query("SELECT id FROM orders WHERE $open AND payment_status <> 'paid'")->fetchAll(PDO::FETCH_COLUMN));
+            $ids = array_map('intval', $pdo->query("SELECT id FROM orders WHERE $open AND payment_status <> 'paid'
+                AND (razorpay_payment_id IS NULL OR razorpay_payment_id = '')")->fetchAll(PDO::FETCH_COLUMN));
         } else {
             $ids = array_values(array_filter(array_map('intval', (array)($body['order_ids'] ?? [])), fn($i) => $i > 0));
         }
