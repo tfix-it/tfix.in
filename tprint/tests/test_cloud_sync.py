@@ -266,7 +266,7 @@ def test_no_pin_or_sign_in(site, tmp_path):
     assert not (SITE / 'api' / 'account.php').exists()
     a = place_order(site, [(pdf(tmp_path, 1), BW)])
     b = place_order(site, [(pdf(tmp_path, 1), BW)])        # same number again: no PIN asked
-    assert set(a) == {'code', 'token', 'status'} and a['code'] != b['code']
+    assert {'code', 'token', 'status'} <= set(a) and a['code'] != b['code'] and a['pay_mode'] == 'counter'
     place_order(site, [(pdf(tmp_path, 1), BW)], phone='', expect=400)   # mobile number is mandatory
 
 
@@ -379,7 +379,7 @@ def test_rewards_given_before_the_log_are_backfilled(site, tmp_path):
     db_path = site.data / 'db.sqlite'
     with sqlite3.connect(db_path) as con:                      # pretend the log is new
         con.execute('DELETE FROM reward_ledger')
-    (site.data / '.schema-v6').unlink()
+    (site.data / '.schema-v7').unlink()
     info = client(site).rewards('9876543210')
     assert info['ledger']['ok'] and info['ledger']['entries'] == 1
     assert info['history'][0]['points'] == 10 and info['history'][0]['balance'] == 10

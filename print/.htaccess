@@ -2,7 +2,7 @@ Options -Indexes
 
 # Make browsers check for a new page every time (no stale copies after an update).
 <IfModule mod_headers.c>
-  <FilesMatch "\.(html?|php)$">
+  <FilesMatch "\.html?$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
   <FilesMatch "\.(svg|png|jpe?g|woff2|ico)$">
@@ -29,6 +29,6 @@ AddType application/manifest+json .webmanifest
   Header always set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
   # Never send order links (with their secret) to other sites.
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  # The page needs no camera, microphone, location or payment APIs.
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  # Camera: the "Scan with camera" tool on this site only. Payment: Razorpay Checkout's own frame.
+  Header always set Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=(self \"https://api.razorpay.com\" \"https://checkout.razorpay.com\"), usb=()"
 </IfModule>

@@ -9,7 +9,10 @@ wait on the website. When this server runs (shop PC on), a background loop:
   2. downloads each file, converts it to PDF, counts the pages and prices it
      with the shop's own pricing table, exactly like an in-shop upload,
   3. adds each file as a normal job: status "queued", paid = 0. It prints
-     only after staff mark it Paid (the print gate in print_service.py),
+     only after staff mark it Paid (the print gate in print_service.py).
+     Exception: a prepaid order the website lists only after its online payment
+     was verified (Razorpay webhook or the website's own API check); its jobs are
+     marked paid here, audited as "online:razorpay:<payment id>",
   4. tells the website the order was received (the website then deletes its
      copy of the files), and
   5. keeps the website's order status in step with the local jobs, so the
@@ -147,6 +150,9 @@ def is_configured() -> bool:
 def _job_label(order: dict, original_name: str) -> str:
     group = order.get("group") or None
     tag = f" · GROUP {group['code']} {group['title'][:40]}" if isinstance(group, dict) and group.get("code") else ""
+    paid = _online_payment(order)
+    if paid:
+        tag += f" · PAID ONLINE ₹{paid['paid_paise'] / 100:g}"
     label = f"[{order['code']} · {order['name']}{tag}] {original_name}"
     if order.get("notes"):
         label += f" — Note: {order['notes'][:150]}"
@@ -208,6 +214,26 @@ def _create_job_from_file(order: dict, f: dict, content: bytes) -> int:
     )
 
 
+def _online_payment(order: dict):
+    """The verified online payment of a prepaid order, or None (counter orders, legacy orders)."""
+    p = order.get("payment") or {}
+    if isinstance(p, dict) and p.get("mode") == "prepaid" and p.get("status") == "paid" and p.get("paid_paise"):
+        return p
+    return None
+
+
+def _apply_online_payment(order: dict, job_id) -> None:
+    """Mark the job paid when the website verified the payment (idempotent), then let the
+    shop's auto-print rule handle it exactly as if staff had marked it paid."""
+    paid = _online_payment(order)
+    if not paid or not job_id:
+        return
+    from . import print_service
+    from .routes_customer import maybe_auto_print
+    job = print_service.record_online_payment(int(job_id), paid.get("ref") or "")
+    maybe_auto_print(job)
+
+
 def import_order(client: CloudClient, order: dict) -> list:
     """Import one online order. Returns the new local jobs. Safe to call again
     for the same order: files already imported are not imported twice."""
@@ -227,6 +253,7 @@ def import_order(client: CloudClient, order: dict) -> list:
             job_id, error = row["job_id"], row["error"]
             if job_id is None and error is None:
                 error = "Import was interrupted — please check with the shop"
+            _apply_online_payment(order, job_id)   # restart after import but before marking paid
         elif not f.get("available", True):
             job_id, error = None, "File no longer available online"
             _record(fid, order["order_id"], None, error)
@@ -235,10 +262,12 @@ def import_order(client: CloudClient, order: dict) -> list:
             _record(fid, order["order_id"], None, None)  # mark "in progress" first
             try:
                 job_id, error = _create_job_from_file(order, f, content), None
-                created.append(db.get_job(job_id))
             except ValueError as e:
                 job_id, error = None, str(e)[:200]
             _record(fid, order["order_id"], job_id, error)
+            if job_id:
+                _apply_online_payment(order, job_id)
+                created.append(db.get_job(job_id))
         job = db.get_job(job_id) if job_id else None
         results.append({
             "file_id": fid, "job_id": job_id, "error": error,

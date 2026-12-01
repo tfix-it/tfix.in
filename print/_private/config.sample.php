@@ -10,4 +10,14 @@ return [
     'shop_token_sha256' => 'CHANGE_ME',
     // Optional. Default: <domain folder>/tprint-data (outside public_html).
     // 'data_dir' => '/home/u000000000/domains/example.com/tprint-data',
+
+    // ---- Online payment (Razorpay). Keys go ONLY here, on the server — never in git or chat. ----
+    // Off until you set payments_enabled => true. Test keys start rzp_test_, live keys rzp_live_.
+    'payments_enabled' => false,
+    'razorpay_key_id' => 'rzp_test_CHANGE_ME',          // Razorpay Dashboard > Account & Settings > API Keys
+    'razorpay_key_secret' => 'CHANGE_ME',
+    'razorpay_webhook_secret' => 'CHANGE_ME',           // the secret you type when creating the webhook
+    // Test mode only: online payment is offered only to browsers opened once with ?paytest=THIS_VALUE
+    // (at least 12 characters), so real customers never reach the sandbox checkout. Ignored in live mode.
+    'payments_test_pass' => 'CHANGE_ME_LONG_RANDOM',
 ];

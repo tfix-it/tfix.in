@@ -3,3 +3,10 @@
     Require all denied
   </IfModule>
 </Files>
+
+# Order status, payment and shop responses are private and change every second:
+# never stored by the browser, the Hostinger CDN or any proxy.
+<IfModule mod_headers.c>
+  Header always set Cache-Control "no-store, private"
+  Header always unset Expires
+</IfModule>

@@ -3,12 +3,16 @@
  * POST /api/order.php — a customer places an order (works while the shop is closed).
  *
  * multipart/form-data:
- *   name, phone, notes, est_total
+ *   name, phone, notes, est_total, pay_mode ('counter' default | 'prepaid' = pay online now)
  *   (phone = mandatory; it is the customer's CLUTCH Rewards ID — no password)
  *   files[]   — up to MAX_FILES_PER_ORDER files (pdf, jpg, png, docx, pptx, ppt)
  *   options   — JSON array, one object per file, same order as files[]:
  *               {color, doubleside, duplex_edge, paper_size, orientation,
  *                pages_per_sheet, copies, pages_range, est_pages, blank_skipped}
+ *
+ * Prepaid: the server prices the order itself (integer paise) from its own page count, which must
+ * match the browser's count; files it cannot count (Word/PowerPoint) can't be prepaid. The order
+ * then stays hidden from the shop PC until the payment is verified (see payment-webhook.php).
  *
  * Returns {code, token}. code = pickup token (CP-105); token = secret for
  * the per-order status link (only its hash is stored).
@@ -60,6 +64,10 @@ if (!empty($_POST['group'])) {
     $groupId = (int)$g['id'];
 }
 $estTotal = is_numeric($_POST['est_total'] ?? null) ? max(0, min(1000000, (float)$_POST['est_total'])) : null;
+$prepaid = ($_POST['pay_mode'] ?? 'counter') === 'prepaid';
+if ($prepaid && !payments_open_for_request()) {
+    fail(409, 'Online payment is not available right now. Choose “Pay at the counter”.');
+}
 
 // --- files + options ---
 $files = $_FILES['files'] ?? null;
@@ -112,7 +120,22 @@ for ($i = 0; $i < $count; $i++) {
     // Blank pages the customer chose to skip (Smart print check) — counted by the green counter.
     $blank = isset($o['blank_skipped']) && is_numeric($o['blank_skipped']) ? max(0, min($estPages ?? 0, 2000, (int)$o['blank_skipped'])) : 0;
 
+    // Server-side page count for the price: PDFs must agree with the browser's count, a photo is one page.
+    $pages = null;
+    if ($prepaid) {
+        if ($ext === 'pdf') {
+            $n = pdf_page_count($files['tmp_name'][$i]);
+            $pages = ($n !== null && $n === $estPages) ? $n : null;
+        } elseif (in_array($ext, ['jpg', 'jpeg', 'png'], true)) {
+            $pages = 1;
+        }
+        if ($pages === null) {
+            fail(409, "“{$orig}” can't be priced online (Word/PowerPoint files are counted at the shop). Choose “Pay at the counter”.");
+        }
+    }
+
     $items[] = [
+        'pages' => $pages, 'pps' => $pps, 'paper_size' => $paper,
         'tmp' => $files['tmp_name'][$i], 'orig' => $orig, 'ext' => $ext, 'size' => $size,
         'color' => !empty($o['color']) ? 1 : 0, 'doubleside' => !empty($o['doubleside']) ? 1 : 0,
         'duplex_edge' => $edge, 'paper_size' => $paper, 'orientation' => $orient,
@@ -121,6 +144,14 @@ for ($i = 0; $i < $count; $i++) {
 }
 if ($totalBytes > MAX_ORDER_BYTES) {
     fail(413, 'The files are too large together (max ' . (MAX_ORDER_BYTES / 1048576) . ' MB per order).');
+}
+$amountPaise = null;
+if ($prepaid) {
+    $amountPaise = order_quote_paise(array_map(fn($it) => $it + ['range' => $it['range']], $items), $phone);
+    if ($amountPaise === null || $amountPaise < 100) {
+        fail(409, 'This order can\'t be paid online. Choose “Pay at the counter”.');
+    }
+    $estTotal = $amountPaise / 100;   // what the customer sees is exactly what they will pay
 }
 
 // --- store ---
@@ -142,9 +173,11 @@ try {
     if ($code === null) {
         throw new RuntimeException('code');
     }
-    $pdo->prepare('INSERT INTO orders (code, token_hash, phone, name, notes, status, est_total, created_at, updated_at)
-                   VALUES (?, ?, ?, ?, ?, \'pending\', ?, ?, ?)')
-        ->execute([$code, hash('sha256', $token), $phone, $name, $notes, $estTotal, $now, $now]);
+    $pdo->prepare('INSERT INTO orders (code, token_hash, phone, name, notes, status, est_total, created_at, updated_at,
+                   pay_mode, amount_due_paise, currency, payment_status)
+                   VALUES (?, ?, ?, ?, ?, \'pending\', ?, ?, ?, ?, ?, \'INR\', ?)')
+        ->execute([$code, hash('sha256', $token), $phone, $name, $notes, $estTotal, $now, $now,
+            $prepaid ? 'prepaid' : 'counter', $amountPaise, $prepaid ? 'unpaid' : 'none']);
     $orderId = (int)$pdo->lastInsertId();
     // Pickup token shown to the customer and staff: #CP-104, #CP-105, ...
     // (short enough to say at the counter; status lookups still need the secret token)
@@ -177,4 +210,5 @@ try {
     fail(500, 'Could not save your order. Please try again.');
 }
 
-send_json(201, ['code' => $code, 'token' => $token, 'status' => 'pending']);
+send_json(201, ['code' => $code, 'token' => $token, 'status' => 'pending',
+    'pay_mode' => $prepaid ? 'prepaid' : 'counter', 'amount_paise' => $amountPaise]);

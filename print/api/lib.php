@@ -87,7 +87,7 @@ function db(): PDO
 
 function ensure_schema(PDO $pdo): void
 {
-    $flag = data_dir() . '/.schema-v6';
+    $flag = data_dir() . '/.schema-v7';
     if (is_file($flag)) {
         return;
     }
@@ -251,6 +251,67 @@ function ensure_schema(PDO $pdo): void
         ip VARCHAR(45) NOT NULL,
         created_at DATETIME NOT NULL
     )$tail");
+    // v7: online payments. Payment state is separate from print status; amounts are integer paise.
+    // Existing orders keep pay_mode 'counter' / payment_status 'none' = exactly the old behaviour.
+    foreach (["ALTER TABLE orders ADD COLUMN pay_mode VARCHAR(10) NOT NULL DEFAULT 'counter'",
+              'ALTER TABLE orders ADD COLUMN amount_due_paise INT NULL',
+              "ALTER TABLE orders ADD COLUMN currency CHAR(3) NOT NULL DEFAULT 'INR'",
+              "ALTER TABLE orders ADD COLUMN payment_status VARCHAR(12) NOT NULL DEFAULT 'none'",
+              'ALTER TABLE orders ADD COLUMN paid_paise INT NULL',
+              'ALTER TABLE orders ADD COLUMN paid_at DATETIME NULL',
+              'ALTER TABLE orders ADD COLUMN payment_ref VARCHAR(40) NULL',
+              'ALTER TABLE orders ADD COLUMN pay_checked_at DATETIME NULL'] as $sql) {
+        try {
+            $pdo->exec($sql);
+        } catch (PDOException $e) {
+            // column already there
+        }
+    }
+    // One Razorpay order per #CP order (UNIQUE order_id): double taps and retries reuse it,
+    // so a customer can never be asked to pay the same order twice.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS payment_checkouts (
+        id $pk,
+        order_id INT NOT NULL UNIQUE,
+        provider VARCHAR(12) NOT NULL DEFAULT 'razorpay',
+        provider_order_id VARCHAR(40) NULL UNIQUE,
+        amount_paise INT NOT NULL,
+        currency CHAR(3) NOT NULL DEFAULT 'INR',
+        status VARCHAR(12) NOT NULL DEFAULT 'creating',
+        created_at DATETIME NOT NULL,
+        updated_at DATETIME NOT NULL
+    )$tail");
+    // Every captured payment, once (UNIQUE provider_payment_id).
+    $pdo->exec("CREATE TABLE IF NOT EXISTS payments (
+        id $pk,
+        order_id INT NOT NULL,
+        provider VARCHAR(12) NOT NULL DEFAULT 'razorpay',
+        provider_payment_id VARCHAR(40) NOT NULL UNIQUE,
+        provider_order_id VARCHAR(40) NOT NULL,
+        amount_paise INT NOT NULL,
+        currency CHAR(3) NOT NULL DEFAULT 'INR',
+        method VARCHAR(20) NOT NULL DEFAULT '',
+        status VARCHAR(12) NOT NULL,
+        source VARCHAR(12) NOT NULL,
+        created_at DATETIME NOT NULL
+    )$tail");
+    // Webhook deliveries and reconciliations (UNIQUE event_id: a redelivered webhook is processed once).
+    $pdo->exec("CREATE TABLE IF NOT EXISTS payment_events (
+        id $pk,
+        event_id VARCHAR(64) NULL UNIQUE,
+        event VARCHAR(40) NOT NULL,
+        provider_order_id VARCHAR(40) NULL,
+        provider_payment_id VARCHAR(40) NULL,
+        result VARCHAR(60) NOT NULL,
+        created_at DATETIME NOT NULL
+    )$tail");
+    foreach (['CREATE INDEX idx_orders_feed ON orders (status, pay_mode, payment_status)',
+              'CREATE INDEX idx_payments_order ON payments (order_id)'] as $sql) {
+        try {
+            $pdo->exec($sql);
+        } catch (PDOException $e) {
+            // already there
+        }
+    }
     ledger_backfill($pdo);
     @file_put_contents($flag, gmdate('c'));
 }
@@ -359,6 +420,7 @@ function public_order(array $o, array $files): array
         'updated_at' => iso($o['updated_at']),
         'sheets_saved' => sheets_saved_order($files),
         'group' => order_group($o),
+        'payment' => public_payment($o),
         'files' => array_map(fn($f) => [
             'name' => $f['original_name'],
             'color' => (bool)$f['color'],
@@ -844,4 +906,396 @@ function credit_repair(int $repairId): void
 function masked_phone(string $phone): string
 {
     return substr($phone, 0, 2) . '******' . substr($phone, -2);
+}
+
+/* ---------------- Online payments (Razorpay hosted checkout) ----------------
+ * Payment state is kept apart from the print status:
+ *   orders.pay_mode         'counter' (default; every order before this change) | 'prepaid'
+ *   orders.payment_status   'none' (counter) | 'unpaid' | 'pending' (authorised, not captured) | 'failed' | 'paid'
+ *   orders.amount_due_paise the server's own quote in integer paise (+ orders.currency)
+ * A prepaid order is invisible to the shop PC (shop.php pending) until payment_status = 'paid'.
+ * Only two things can set 'paid': a webhook whose signature verifies, or a server-side query of
+ * the Razorpay API (reconciliation). A browser callback, screenshot or typed reference never can.
+ */
+
+// Mirror of T Print's price table (tprint/app/config.py DEFAULT_PRICING), in paise:
+// [one side, both sides (per sheet), B&W minimum for the phone's first job of the day].
+// A different table can be set as 'rates_paise' in _private/config.php if the shop changes prices.
+const RATES_PAISE = [
+    'A4' => ['bw' => [200, 300, 1000], 'colour' => [1000, 1500, 1000]],
+    'A3' => ['bw' => [500, 700, 1500], 'colour' => [1500, 2000, 1500]],
+];
+const PAY_RECHECK_SECONDS = 20;      // a customer's status check asks Razorpay at most this often
+const PAY_SHOP_RECHECK_SECONDS = 60; // the shop PC's poll reconciles unpaid prepaid orders at most this often
+
+function rates_paise(): array
+{
+    $r = cfg()['rates_paise'] ?? null;
+    return is_array($r) ? $r : RATES_PAISE;
+}
+
+/** Exact port of tprint/app/pricing.py print_cost(), in paise. */
+function print_cost_paise(int $pages, int $pps, bool $colour, bool $double, int $copies, string $size, bool $applyMin): int
+{
+    $r = rates_paise()[$size] ?? null;
+    if (!$r) {
+        throw new InvalidArgumentException('paper size');
+    }
+    $printpages = (int)ceil($pages / max(1, $pps));
+    $odd = 0;
+    if ($double) {
+        $odd = $printpages % 2;
+        $sheets = intdiv($printpages, 2);
+    } else {
+        $sheets = $printpages;
+    }
+    $rate = $colour ? $r['colour'] : $r['bw'];
+    $cost = ($double ? $sheets * $rate[1] + $odd * $rate[0] : $sheets * $rate[0]) * $copies;
+    if ($colour || !$applyMin) {
+        return $cost;
+    }
+    return ($printpages > 1 && $double) ? $cost - $r['bw'][1] + $r['bw'][2] : $cost - $r['bw'][0] + $r['bw'][2];
+}
+
+/** Number of pages selected by a range like "1-3,6" in a document of $total pages; null if out of range. */
+function pages_in_range(string $range, int $total): ?int
+{
+    if ($range === '') {
+        return $total;
+    }
+    $set = [];
+    foreach (explode(',', $range) as $part) {
+        [$a, $b] = array_pad(array_map('intval', explode('-', $part)), 2, null);
+        $b = $b ?? $a;
+        if ($a < 1 || $b < $a || $b > $total) {
+            return null;
+        }
+        for ($p = $a; $p <= $b; $p++) {
+            $set[$p] = true;
+        }
+    }
+    return count($set);
+}
+
+/**
+ * Page count of a PDF read on the server (also inside compressed object streams).
+ * Returns null when it can't be read reliably (damaged, encrypted, unusual structure):
+ * such orders are not offered online payment — the shop prices them as before.
+ */
+function pdf_page_count(string $path): ?int
+{
+    $data = @file_get_contents($path, false, null, 0, MAX_FILE_BYTES + 1);
+    if ($data === false || strpos(substr($data, 0, 1024), '%PDF-') === false) {
+        return null;
+    }
+    if (preg_match('#/Encrypt\s*\d+\s+\d+\s+R#', $data)) {
+        return null;
+    }
+    $chunks = [$data];
+    $budget = 40 * 1024 * 1024;   // decompressed bytes we are willing to inspect
+    $pos = 0;
+    while (($s = strpos($data, 'stream', $pos)) !== false && $budget > 0) {
+        $pos = $s + 6;
+        if (substr($data, $s - 3, 3) === 'end') {
+            continue;   // "endstream"
+        }
+        $dict = substr($data, max(0, $s - 400), min(400, $s));
+        $dict = substr($dict, (int)strrpos($dict, 'obj'));
+        if (strpos($dict, '/ObjStm') === false || strpos($dict, '/FlateDecode') === false) {
+            continue;
+        }
+        $start = $s + 6 + (substr($data, $s + 6, 2) === "\r\n" ? 2 : 1);
+        $end = strpos($data, 'endstream', $start);
+        if ($end === false) {
+            break;
+        }
+        $raw = substr($data, $start, $end - $start);
+        $plain = @gzuncompress($raw);
+        if ($plain === false) {
+            $plain = @gzinflate(substr($raw, 2));
+        }
+        if (is_string($plain)) {
+            $chunks[] = $plain;
+            $budget -= strlen($plain);
+        }
+        $pos = $end + 9;
+    }
+    $best = null;
+    foreach ($chunks as $c) {
+        if (preg_match_all('#/Type\s*/Pages\b(?:(?!>>).)*?/Count\s+(\d+)|/Count\s+(\d+)(?:(?!<<).)*?/Type\s*/Pages\b#s', $c, $m, PREG_SET_ORDER)) {
+            foreach ($m as $x) {
+                $n = (int)(($x[1] ?? '') !== '' ? $x[1] : ($x[2] ?? 0));
+                $best = max($best ?? 0, $n);
+            }
+        }
+    }
+    return $best !== null && $best > 0 && $best <= 100000 ? $best : null;
+}
+
+/**
+ * The server's own price for an order, in paise, or null when any file can't be priced reliably
+ * (Word/PowerPoint: their page count is only known after the shop PC converts them).
+ * $items: [{ext, pages (server count), range, color, doubleside, paper_size, pps, copies}, ...]
+ */
+function order_quote_paise(array $items, string $phone): ?int
+{
+    // Like T Print: the B&W minimum applies to the phone's first job of the day (UTC day, as T Print stores it).
+    $st = db()->prepare("SELECT COUNT(*) FROM orders WHERE phone = ? AND status <> 'cancelled' AND created_at >= ?");
+    $st->execute([$phone, gmdate('Y-m-d 00:00:00')]);
+    $firstToday = (int)$st->fetchColumn() === 0;
+    $total = 0;
+    foreach (array_values($items) as $i => $it) {
+        if (!isset($it['pages']) || !is_int($it['pages']) || $it['pages'] < 1) {
+            return null;
+        }
+        $n = pages_in_range((string)$it['range'], $it['pages']);
+        if ($n === null || $n < 1) {
+            return null;
+        }
+        $total += print_cost_paise($n, (int)$it['pps'], (bool)$it['color'], (bool)$it['doubleside'], (int)$it['copies'],
+            (string)$it['paper_size'], $firstToday && $i === 0);
+    }
+    return $total;
+}
+
+/* ---- configuration: keys live only in _private/config.php (never in git, never sent to browsers) ---- */
+
+function rzp_settings(): array
+{
+    $c = cfg();
+    return [
+        'key_id' => (string)($c['razorpay_key_id'] ?? ''),
+        'secret' => (string)($c['razorpay_key_secret'] ?? ''),
+        'webhook_secret' => (string)($c['razorpay_webhook_secret'] ?? ''),
+        'api' => rtrim((string)($c['razorpay_api'] ?? 'https://api.razorpay.com/v1'), '/'),
+    ];
+}
+
+/** 'off' | 'test' | 'live' — from the key in config.php and the payments_enabled switch. */
+function payments_mode(): string
+{
+    $k = rzp_settings();
+    if (empty(cfg()['payments_enabled']) || $k['key_id'] === '' || $k['secret'] === '') {
+        return 'off';
+    }
+    return str_starts_with($k['key_id'], 'rzp_live_') ? 'live' : 'test';
+}
+
+/**
+ * May this browser use online payment? Live: everyone. Test: only browsers that carry the
+ * private test pass (header X-Pay-Test, set by opening the site once with ?paytest=PASS),
+ * so real customers never reach a sandbox checkout.
+ */
+function payments_open_for_request(): bool
+{
+    $mode = payments_mode();
+    if ($mode === 'live') {
+        return true;
+    }
+    if ($mode !== 'test') {
+        return false;
+    }
+    $want = (string)(cfg()['payments_test_pass'] ?? '');
+    $got = (string)($_SERVER['HTTP_X_PAY_TEST'] ?? '');
+    return strlen($want) >= 12 && hash_equals($want, $got);
+}
+
+/** Razorpay REST call. Returns [http status, decoded JSON or []]. Never logs keys or bodies. */
+function rzp_request(string $method, string $path, ?array $body = null): array
+{
+    $k = rzp_settings();
+    $ch = curl_init($k['api'] . $path);
+    $opts = [
+        CURLOPT_CUSTOMREQUEST => $method,
+        CURLOPT_USERPWD => $k['key_id'] . ':' . $k['secret'],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
+    ];
+    if ($body !== null) {
+        $opts[CURLOPT_POSTFIELDS] = json_encode($body, JSON_UNESCAPED_SLASHES);
+    }
+    curl_setopt_array($ch, $opts);
+    $res = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    if ($res === false) {
+        error_log('[print.tfix.in pay] Razorpay ' . $method . ' ' . preg_replace('/[a-zA-Z0-9_]{14,}/', '…', $path) . ' failed: ' . curl_error($ch));
+    }
+    curl_close($ch);
+    $data = is_string($res) ? json_decode($res, true) : null;
+    return [$code, is_array($data) ? $data : []];
+}
+
+function is_mysql(): bool
+{
+    return db()->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+}
+
+function order_by_id(int $id, bool $lock = false): ?array
+{
+    $st = db()->prepare('SELECT * FROM orders WHERE id = ?' . ($lock && is_mysql() ? ' FOR UPDATE' : ''));
+    $st->execute([$id]);
+    return $st->fetch() ?: null;
+}
+
+function checkout_for(int $orderId): ?array
+{
+    $st = db()->prepare('SELECT * FROM payment_checkouts WHERE order_id = ?');
+    $st->execute([$orderId]);
+    return $st->fetch() ?: null;
+}
+
+function payment_event_log(?string $eventId, string $event, ?string $providerOrderId, ?string $paymentId, string $result): void
+{
+    try {
+        db()->prepare('INSERT INTO payment_events (event_id, event, provider_order_id, provider_payment_id, result, created_at)
+                       VALUES (?, ?, ?, ?, ?, ?)')
+            ->execute([$eventId, substr($event, 0, 40), $providerOrderId, $paymentId, substr($result, 0, 60), now()]);
+    } catch (PDOException $e) {
+        // a duplicate event id is already logged
+    }
+}
+
+/**
+ * Record a Razorpay payment entity against an order, atomically.
+ * Marks the order paid only if the payment is captured AND its provider order, amount and
+ * currency match what this server saved. Safe to call any number of times, in any order:
+ * a paid order is never downgraded, a payment id is stored once, nothing else changes twice.
+ * Returns 'paid' (this call marked it paid), 'already_paid', or a reason it was refused.
+ */
+function payment_record(int $orderId, array $p, string $source): string
+{
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $o = order_by_id($orderId, true);
+        $chk = $o ? checkout_for($orderId) : null;
+        if (!$o || !$chk || $o['pay_mode'] !== 'prepaid' || $o['amount_due_paise'] === null) {
+            $pdo->rollBack();
+            return 'no_prepaid_order';
+        }
+        if ((string)($p['order_id'] ?? '') !== (string)$chk['provider_order_id']) {
+            $pdo->rollBack();
+            return 'order_mismatch';
+        }
+        if ((int)($p['amount'] ?? -1) !== (int)$o['amount_due_paise'] || strtoupper((string)($p['currency'] ?? '')) !== $o['currency']) {
+            $pdo->rollBack();
+            return 'amount_mismatch';
+        }
+        if (($p['status'] ?? '') !== 'captured') {
+            $pdo->rollBack();
+            return 'not_captured';
+        }
+        $pid = (string)($p['id'] ?? '');
+        if (!preg_match('/^pay_[A-Za-z0-9]{6,30}$/', $pid)) {
+            $pdo->rollBack();
+            return 'bad_payment_id';
+        }
+        $seen = $pdo->prepare('SELECT order_id FROM payments WHERE provider_payment_id = ?');
+        $seen->execute([$pid]);
+        if ($seen->fetchColumn() === false) {
+            $pdo->prepare('INSERT INTO payments (order_id, provider, provider_payment_id, provider_order_id, amount_paise, currency,
+                           method, status, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$orderId, 'razorpay', $pid, $chk['provider_order_id'], (int)$p['amount'], $o['currency'],
+                    substr((string)($p['method'] ?? ''), 0, 20), 'captured', $source, now()]);
+        }
+        if ($o['payment_status'] === 'paid') {
+            $pdo->commit();
+            // A second captured payment for an already-paid order needs a refund by staff.
+            return $o['payment_ref'] === $pid ? 'already_paid' : 'extra_payment_refund_needed';
+        }
+        $pdo->prepare("UPDATE orders SET payment_status = 'paid', paid_paise = ?, paid_at = ?, payment_ref = ?, updated_at = ?
+                       WHERE id = ? AND payment_status <> 'paid'")
+            ->execute([(int)$p['amount'], now(), $pid, now(), $orderId]);
+        $pdo->prepare("UPDATE payment_checkouts SET status = 'paid', updated_at = ? WHERE order_id = ?")->execute([now(), $orderId]);
+        $pdo->commit();
+        return 'paid';
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('[print.tfix.in pay] record failed for order ' . $orderId . ': ' . get_class($e));
+        return 'error';
+    }
+}
+
+/** Mark failed/pending only while not paid (a late or out-of-order event never downgrades a payment). */
+function payment_set_state(int $orderId, string $state): void
+{
+    db()->prepare("UPDATE orders SET payment_status = ?, updated_at = ? WHERE id = ? AND pay_mode = 'prepaid'
+                   AND payment_status IN ('unpaid', 'pending', 'failed')")
+        ->execute([$state, now(), $orderId]);
+}
+
+/**
+ * Server-side reconciliation: ask Razorpay for this order's payments and record a captured one
+ * (capturing an authorised one first). Covers webhooks that were delayed, missed or never set up.
+ * Throttled by orders.pay_checked_at unless $force. Returns the fresh order row.
+ */
+function payment_reconcile(array $o, bool $force = false, int $minGap = PAY_RECHECK_SECONDS): array
+{
+    if (($o['pay_mode'] ?? '') !== 'prepaid' || $o['payment_status'] === 'paid' || payments_mode() === 'off') {
+        return $o;
+    }
+    if (!$force && $o['pay_checked_at'] !== null && strtotime($o['pay_checked_at'] . ' UTC') > time() - $minGap) {
+        return $o;
+    }
+    $chk = checkout_for((int)$o['id']);
+    if (!$chk || empty($chk['provider_order_id'])) {
+        return $o;
+    }
+    db()->prepare('UPDATE orders SET pay_checked_at = ? WHERE id = ?')->execute([now(), $o['id']]);
+    [$code, $d] = rzp_request('GET', '/orders/' . rawurlencode($chk['provider_order_id']) . '/payments');
+    if ($code !== 200) {
+        return order_by_id((int)$o['id']) ?? $o;
+    }
+    $items = is_array($d['items'] ?? null) ? $d['items'] : [];
+    $result = null;
+    foreach ($items as $p) {
+        if (($p['status'] ?? '') === 'captured') {
+            $result = payment_record((int)$o['id'], $p, 'reconcile');
+            payment_event_log(null, 'reconcile', $chk['provider_order_id'], (string)($p['id'] ?? ''), $result);
+            if (in_array($result, ['paid', 'already_paid'], true)) {
+                break;
+            }
+        }
+    }
+    if (!in_array($result, ['paid', 'already_paid'], true)) {
+        foreach ($items as $p) {
+            if (($p['status'] ?? '') !== 'authorized' || (int)($p['amount'] ?? -1) !== (int)$o['amount_due_paise']
+                || strtoupper((string)($p['currency'] ?? '')) !== $o['currency'] || ($p['order_id'] ?? '') !== $chk['provider_order_id']) {
+                continue;
+            }
+            [$cc, $cp] = rzp_request('POST', '/payments/' . rawurlencode((string)$p['id']) . '/capture',
+                ['amount' => (int)$o['amount_due_paise'], 'currency' => $o['currency']]);
+            if ($cc === 200 && ($cp['status'] ?? '') === 'captured') {
+                $result = payment_record((int)$o['id'], $cp, 'reconcile');
+                payment_event_log(null, 'reconcile_capture', $chk['provider_order_id'], (string)$p['id'], $result);
+                break;
+            }
+            payment_set_state((int)$o['id'], 'pending');   // authorised; capture will be retried
+        }
+    }
+    if ($result === null && $items && $o['payment_status'] === 'unpaid'
+        && !array_filter($items, fn($p) => in_array($p['status'] ?? '', ['created', 'authorized', 'captured'], true))) {
+        payment_set_state((int)$o['id'], 'failed');   // only failed attempts so far; the customer can retry
+    }
+    return order_by_id((int)$o['id']) ?? $o;
+}
+
+/** Payment fields for the customer's status page (no keys, no internal ids). */
+function public_payment(array $o): array
+{
+    return [
+        'mode' => $o['pay_mode'] ?? 'counter',
+        'status' => $o['payment_status'] ?? 'none',
+        'amount_paise' => isset($o['amount_due_paise']) ? (int)$o['amount_due_paise'] : null,
+        'currency' => $o['currency'] ?? 'INR',
+        'paid_paise' => isset($o['paid_paise']) ? (int)$o['paid_paise'] : null,
+        'paid_at' => iso($o['paid_at'] ?? null),
+        'ref' => $o['payment_ref'] ?? null,
+        'online' => payments_open_for_request(),
+        'test' => payments_mode() === 'test',
+    ];
 }

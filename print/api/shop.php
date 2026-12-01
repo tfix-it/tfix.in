@@ -4,7 +4,8 @@
  * Auth: header "X-TPrint-Token: <shop token>" (only its SHA-256 is stored in config).
  *
  *   GET  ?action=ping                 health check + upload limits
- *   GET  ?action=pending              orders waiting to be fetched, with file options
+ *   GET  ?action=pending              orders waiting to be fetched, with file options. Prepaid orders appear
+ *                                    only once their online payment is verified (payment_status = paid)
  *   GET  ?action=file&id=N            download one uploaded file
  *   POST ?action=ack     (JSON)       {order_id, files:[{file_id, job_id, pages, cost, error}]}
  *                                     marks the order received and deletes the files here
@@ -57,7 +58,19 @@ switch ($action) {
 
     case 'pending':
         require_method('GET');
-        $orders = $pdo->query("SELECT * FROM orders WHERE status = 'pending' ORDER BY id LIMIT 20")->fetchAll();
+        // Missed or late webhook? Ask Razorpay about recent unpaid prepaid orders (throttled per order).
+        if (payments_mode() !== 'off') {
+            $waiting = $pdo->prepare("SELECT o.* FROM orders o JOIN payment_checkouts c ON c.order_id = o.id
+                WHERE o.status = 'pending' AND o.pay_mode = 'prepaid' AND o.payment_status IN ('unpaid', 'pending', 'failed')
+                AND c.provider_order_id IS NOT NULL AND o.created_at >= ? ORDER BY o.id LIMIT 5");
+            $waiting->execute([gmdate('Y-m-d H:i:s', time() - 3 * 86400)]);
+            foreach ($waiting->fetchAll() as $w) {
+                payment_reconcile($w, false, PAY_SHOP_RECHECK_SECONDS);
+            }
+        }
+        // The print-eligibility rule: counter orders as before; prepaid orders only after verified payment.
+        $orders = $pdo->query("SELECT * FROM orders WHERE status = 'pending'
+                               AND (pay_mode = 'counter' OR payment_status = 'paid') ORDER BY id LIMIT 20")->fetchAll();
         $out = [];
         foreach ($orders as $o) {
             $files = [];
@@ -80,6 +93,13 @@ switch ($action) {
             $out[] = [
                 'order_id' => (int)$o['id'], 'code' => $o['code'], 'phone' => $o['phone'], 'name' => $o['name'],
                 'notes' => $o['notes'], 'created_at' => iso($o['created_at']), 'files' => $files, 'group' => $group,
+                // Verified online payment: T Print marks the jobs paid (audited) instead of waiting for staff.
+                'payment' => [
+                    'mode' => $o['pay_mode'],
+                    'status' => $o['payment_status'],
+                    'paid_paise' => $o['paid_paise'] !== null ? (int)$o['paid_paise'] : null,
+                    'ref' => $o['payment_ref'],
+                ],
             ];
         }
         send_json(200, ['orders' => $out]);
@@ -194,7 +214,8 @@ switch ($action) {
         $body = json_body();
         $open = "status NOT IN ('collected', 'cancelled')";
         if (!empty($body['all_open'])) {
-            $ids = array_map('intval', $pdo->query("SELECT id FROM orders WHERE $open")->fetchAll(PDO::FETCH_COLUMN));
+            // "Cancel all open" never touches an order the customer already paid online (that needs a refund decision).
+            $ids = array_map('intval', $pdo->query("SELECT id FROM orders WHERE $open AND payment_status <> 'paid'")->fetchAll(PDO::FETCH_COLUMN));
         } else {
             $ids = array_values(array_filter(array_map('intval', (array)($body['order_ids'] ?? [])), fn($i) => $i > 0));
         }

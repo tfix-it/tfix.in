@@ -24,6 +24,12 @@ if (!$order || !hash_equals($order['token_hash'], hash('sha256', $token))) {
     fail(404, 'Order not found.');
 }
 
+header('Cache-Control: no-store, private');
+// Prepaid and not yet confirmed? Ask Razorpay (throttled) — the customer may have closed the
+// browser right after paying, or the webhook may be late. Only the server's own query counts.
+if (($order['pay_mode'] ?? 'counter') === 'prepaid' && $order['payment_status'] !== 'paid') {
+    $order = payment_reconcile($order);
+}
 $out = public_order($order, order_files((int)$order['id']));
 $out['rewards'] = rewards_for($order['phone']) + [
     'order_reward' => order_reward((int)$order['id']),

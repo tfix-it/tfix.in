@@ -31,6 +31,21 @@ def confirm_payment(job_id: int, paid: bool):
                      (job_id, int(paid), 'staff_manual', db.now()))
     return db.get_job(job_id)
 
+def record_online_payment(job_id: int, ref: str):
+    """The website verified this order's online payment (Razorpay webhook / server-side check):
+    mark the job paid, audited as an online payment. Idempotent; never un-pays a job."""
+    with db.get_conn() as conn:
+        conn.execute('BEGIN IMMEDIATE')
+        job = conn.execute('SELECT * FROM jobs WHERE id=?', (job_id,)).fetchone()
+        if not job:
+            raise PrintBlocked('Job not found')
+        if job['paid'] == 1:
+            return db.get_job(job_id)
+        conn.execute('UPDATE jobs SET paid=1, updated_at=? WHERE id=?', (db.now(), job_id))
+        conn.execute('INSERT INTO payment_audit(job_id,paid,actor,created_at) VALUES(?,?,?,?)',
+                     (job_id, 1, ('online:razorpay:' + str(ref or ''))[:80], db.now()))
+    return db.get_job(job_id)
+
 def submit(job_id: int, printer_name: str, actor: str = 'staff', auto: bool = False):
     # Commit claim BEFORE talking to Windows. Never automatically retry an ambiguous failure.
     with db.get_conn() as conn:
