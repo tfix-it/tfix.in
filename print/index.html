@@ -17,8 +17,8 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="CLUTCHPRINT AI — Powered by T FIX®">
   <meta name="twitter:description" content="Upload any time, collect at T FIX® CUSAT, Kalamassery.">
-  <link rel="stylesheet" href="assets/tokens.css?v=20261201">
-  <link rel="stylesheet" href="assets/clutchprint.css?v=20261201">
+  <link rel="stylesheet" href="assets/tokens.css?v=20261202">
+  <link rel="stylesheet" href="assets/clutchprint.css?v=20261202">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -304,6 +304,14 @@
               <div id="form-error" class="alert-banner alert-error" role="alert" hidden></div>
               <div id="upload-progress" class="progress-track" hidden><div id="upload-progress-fill" class="progress-fill"></div></div>
 
+              <fieldset id="pay-choice" class="pay-choice" hidden>
+                <legend class="field-label" data-i18n="payChoiceTitle">Payment</legend>
+                <label class="pay-opt"><input type="radio" name="pay-mode" value="prepaid" checked> <span data-i18n="payOnlineOpt">Pay online now</span></label>
+                <label class="pay-opt"><input type="radio" name="pay-mode" value="counter"> <span data-i18n="payCounterOpt">Pay at the counter</span></label>
+                <span id="pay-test-badge" class="badge badge-warn" hidden data-i18n="payTestBadge">TEST MODE</span>
+                <p id="pay-choice-note" class="file-meta" style="margin-top:6px;"></p>
+              </fieldset>
+
               <div style="margin-top:14px;">
                 <button id="send-btn" type="button" class="btn btn-primary" style="width:100%;" data-i18n="sendBtn">Submit Print Order</button>
               </div>
@@ -531,9 +539,9 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
-  <script src="assets/icons.js?v=20261201"></script>
-  <script src="assets/i18n.js?v=20261201"></script>
-  <script src="assets/pdf-tools.js?v=20261201"></script>
-  <script src="assets/app.js?v=20261201"></script>
+  <script src="assets/icons.js?v=20261202"></script>
+  <script src="assets/i18n.js?v=20261202"></script>
+  <script src="assets/pdf-tools.js?v=20261202"></script>
+  <script src="assets/app.js?v=20261202"></script>
 </body>
 </html>

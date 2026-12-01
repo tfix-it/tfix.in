@@ -2,9 +2,21 @@
 (() => {
   "use strict";
 
-  // Razorpay card/UPI checkout. Keep false until create-order.php works with the live Razorpay keys
-  // (it answered "Razorpay authentication failed"); UPI and counter payment always work.
-  const RAZORPAY_ON = false;
+  // Online payment (Razorpay hosted checkout). The SERVER decides whether it is offered to this
+  // browser (server.php -> pay_online). In test mode only browsers opened once with ?paytest=PASS
+  // get it, so real customers never meet the sandbox. The browser never marks anything paid.
+  const STORE_PAYTEST = "cp-paytest";
+  let payOnline = false, payTest = false;
+  try {
+    const qp = new URLSearchParams(location.search);
+    if (qp.has("paytest")) {
+      const v = qp.get("paytest") || "";
+      if (v) localStorage.setItem(STORE_PAYTEST, v); else localStorage.removeItem(STORE_PAYTEST);
+      qp.delete("paytest");
+      history.replaceState(null, "", location.pathname + (qp.toString() ? "?" + qp : "") + location.hash);
+    }
+  } catch {}
+  const payHeaders = () => { try { const v = localStorage.getItem(STORE_PAYTEST); return v ? { "X-Pay-Test": v } : {}; } catch { return {}; } };
 
   const SHOP = {
     whatsapp: "919656369773",
@@ -196,89 +208,75 @@
     return rzpLibPromise;
   }
 
-  async function startRazorpayPayment(o, amount, errEl, btnEl) {
-    errEl.hidden = true;
-    const origText = t("rzpPayBtn", { amt: rupee(amount) });
-    btnEl.disabled = true;
-    btnEl.textContent = t("rzpCreating");
+  /* Online payment: the server creates/reuses ONE Razorpay order for this #CP order and the amount
+     it saved. After checkout the browser only asks the server to check with Razorpay ("sync");
+     only a signed webhook or the server's own Razorpay query can mark the order paid. */
+  const payUi = {};   // per order code: {busy, note, noteKind}
+  async function payApi(o, extra) {
+    const r = await fetch(API + "payment-create.php", {
+      method: "POST", cache: "no-store",
+      headers: { "Content-Type": "application/json", ...payHeaders() },
+      body: JSON.stringify({ code: o.code, token: o.token, ...(extra || {}) })
+    });
+    return { status: r.status, data: await r.json().catch(() => ({})) };
+  }
+  function setPayNote(o, note, kind) { payUi[o.code] = { ...(payUi[o.code] || {}), note, noteKind: kind || "info" }; renderPass(); }
+  async function syncPayment(o) {
     try {
-      const r = await fetch(API + "create-order.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: o.code, token: o.token })
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok || !data.order_id || !data.key_id) {
-        throw new Error(data.error || t("rzpCreateFail"));
+      const { data } = await payApi(o, { action: "sync" });
+      if (data.payment && orderCache[o.code]) orderCache[o.code].payment = data.payment;
+    } catch {}
+    await refreshOrders();
+  }
+  async function startCheckout(o) {
+    const ui = payUi[o.code] = { ...(payUi[o.code] || {}), busy: true, note: "", noteKind: "info" };   // the button says "Opening payment…"
+    renderPass();
+    try {
+      let res;
+      for (let i = 0; i < 6; i++) {                       // "busy": another tap is creating it — wait and reuse
+        res = await payApi(o);
+        if (!(res.status === 409 && res.data.retry)) break;
+        await new Promise(r => setTimeout(r, 1200));
       }
-      const RazorpayCtor = await loadRazorpayJs();
+      const d = res.data;
+      if (d.paid) { ui.busy = false; ui.note = ""; await refreshOrders(); return; }
+      if (res.status !== 200 || !d.provider_order_id || !d.key_id) throw new Error(d.error || t("rzpCreateFail"));
+      const Rzp = await loadRazorpayJs();
       const me = loadMe();
-      let settled = false;
-      const rzp = new RazorpayCtor({
-        key: data.key_id,
-        amount: data.amount,
-        currency: data.currency || "INR",
+      let finished = false;
+      const rzp = new Rzp({
+        key: d.key_id,
+        amount: d.amount_paise,
+        currency: d.currency || "INR",
+        order_id: d.provider_order_id,
         name: "CLUTCHPRINT AI — T FIX®",
-        description: "Print Order #" + o.code,
-        order_id: data.order_id,
+        description: "Print order #" + o.code,
         prefill: { name: (me && me.name) || "", contact: me && me.phone ? "+91" + me.phone : "" },
+        notes: { cp_code: o.code },
         theme: { color: "#D9BC7A" },
-        handler: async resp => {
-          settled = true;
-          btnEl.disabled = true;
-          btnEl.textContent = t("rzpVerifying");
-          try {
-            const vr = await fetch(API + "verify-payment.php", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                code: o.code,
-                token: o.token,
-                razorpay_payment_id: resp.razorpay_payment_id,
-                razorpay_order_id: resp.razorpay_order_id,
-                razorpay_signature: resp.razorpay_signature
-              })
-            });
-            const vd = await vr.json().catch(() => ({}));
-            if (!vr.ok || !vd.verified) {
-              throw new Error(vd.error || t("rzpVerifyFail"));
-            }
-            toast(t("rzpPaidReceipt", { id: resp.razorpay_payment_id }));
-            await refreshOrders();
-          } catch (ve) {
-            errEl.textContent = (ve && ve.message) || t("rzpVerifyFail");
-            errEl.hidden = false;
-            btnEl.disabled = false;
-            btnEl.textContent = origText;
-          }
+        handler: () => {                                    // NOT proof of payment: ask the server to check
+          finished = true;
+          ui.busy = false;
+          setPayNote(o, t("pPrepaidPending"), "info");
+          syncPayment(o);
+          setTimeout(() => syncPayment(o), 4000);
         },
-        modal: {
-          ondismiss: () => {
-            if (!settled) {
-              btnEl.disabled = false;
-              btnEl.textContent = origText;
-              errEl.textContent = t("rzpDismissed");
-              errEl.hidden = false;
-            }
-          }
-        }
+        modal: { ondismiss: () => { if (!finished) { ui.busy = false; setPayNote(o, t("rzpDismissed"), "warn"); syncPayment(o); } } }
       });
-      rzp.on("payment.failed", failEvt => {
-        settled = true;
-        const msg = failEvt && failEvt.error && failEvt.error.description ? failEvt.error.description : t("rzpFailed");
-        errEl.textContent = msg;
-        errEl.hidden = false;
-        btnEl.disabled = false;
-        btnEl.textContent = origText;
-      });
+      rzp.on("payment.failed", () => { finished = true; ui.busy = false; setPayNote(o, t("rzpFailed"), "error"); });
+      ui.note = "";
       rzp.open();
     } catch (err) {
       if (err && err.message) console.warn("Online checkout:", err.message);
-      errEl.textContent = t("rzpCreateFail");
-      errEl.hidden = false;
-      btnEl.disabled = false;
-      btnEl.textContent = origText;
+      ui.busy = false;
+      setPayNote(o, (err && err.message) || t("rzpCreateFail"), "error");
     }
+  }
+  async function payAtCounterInstead(o) {
+    const { status, data } = await payApi(o, { action: "counter" });
+    if (status === 200) { toast(t("payCounterDone")); payUi[o.code] = {}; }
+    else setPayNote(o, data.error || t("rzpCreateFail"), "error");
+    await refreshOrders();
   }
 
   /* ============ Exact Server-Reference Pricing Parity ============ */
@@ -458,9 +456,13 @@
 
   async function checkServer() {
     try {
-      const r = await fetch(API + "server.php", { cache: "no-store" });
-      srvOnline = r.ok ? !!(await r.json()).online : false;
+      const r = await fetch(API + "server.php", { cache: "no-store", headers: payHeaders() });
+      const d = r.ok ? await r.json() : {};
+      srvOnline = !!d.online;
+      payOnline = !!d.pay_online;
+      payTest = !!d.pay_test;
     } catch { srvOnline = false; }
+    renderPayChoice();
     updateStatusCards();
     renderPass();
   }
@@ -737,6 +739,7 @@
   function renderFiles() {
     $("#file-list").replaceChildren(...files.map((f, i) => renderFileCard(f, i)));
     renderSummary();
+    renderPayChoice();
   }
 
   function updateStepper() {
@@ -768,6 +771,8 @@
     fd.append("notes", $("#cust-notes").value.trim());
     if (joinGroup) fd.append("group", joinGroup.code);
     if (!sum.unknown) fd.append("est_total", String(sum.total));
+    const wantOnline = payOnline && canPrepay() && ($('input[name="pay-mode"]:checked') || {}).value === "prepaid";
+    fd.append("pay_mode", wantOnline ? "prepaid" : "counter");
     fd.append("options", JSON.stringify(files.map(f => ({
       color: f.color,
       doubleside: f.doubleside,
@@ -792,6 +797,7 @@
 
     const xhr = new XMLHttpRequest();
     xhr.open("POST", API + "order.php");
+    Object.entries(payHeaders()).forEach(([k, v]) => xhr.setRequestHeader(k, v));
     xhr.upload.onprogress = ev => {
       if (!ev.lengthComputable) return;
       const pct = Math.round((ev.loaded / ev.total) * 100);
@@ -811,6 +817,9 @@
       let data = {};
       try { data = JSON.parse(xhr.responseText); } catch {}
       if (xhr.status !== 201 || !data.code) {
+        if (xhr.status === 409 && wantOnline) {          // can't be paid online: fall back to the counter choice
+          const c = $('input[name="pay-mode"][value="counter"]'); if (c) c.checked = true;
+        }
         markFailed(data.error || t("errNet"));
         return;
       }
@@ -818,16 +827,38 @@
       btn.disabled = false;
       barWrap.hidden = true;
       saveOrder({ code: data.code, token: data.token, at: Date.now() });
+      const placed = { code: data.code, token: data.token };
       saveMe({ name, phone });
       currentOrderCode = data.code;
       files = [];
       $("#cust-notes").value = "";
       renderFiles();
       toast("#" + data.code + " confirmed.");
-      refreshOrders();
+      refreshOrders().then(() => { if (data.pay_mode === "prepaid") startCheckout(placed); });
       $("#order-pass").scrollIntoView({ behavior: "smooth", block: "center" });
     };
     xhr.send(fd);
+  }
+
+  /* Online payment is possible only when the server can price every file itself (PDF / photo). */
+  const canPrepay = () => files.length > 0 && files.every(f => ["pdf", "jpg", "jpeg", "png"].includes(f.ext) && Number.isInteger(f.pages) && f.pages > 0);
+  let payChoiceByUser = false;   // once the customer picks, we never change it for them
+  function renderPayChoice() {
+    const box = $("#pay-choice");
+    if (!box) return;
+    box.hidden = !payOnline;
+    if (!payOnline) return;
+    if (!box.dataset.wired) {
+      box.dataset.wired = "1";
+      box.addEventListener("change", () => { payChoiceByUser = true; });
+    }
+    const ok = canPrepay();
+    const on = $('input[name="pay-mode"][value="prepaid"]'), off = $('input[name="pay-mode"][value="counter"]');
+    on.disabled = files.length > 0 && !ok;          // with no files yet there is nothing to decide
+    if (on.disabled && on.checked) off.checked = true;
+    else if (!payChoiceByUser && ok) on.checked = true;
+    $("#pay-choice-note").textContent = files.length && !ok ? t("payOnlineNA") : "";
+    $("#pay-test-badge").hidden = !payTest;
   }
 
   /* ============ Order Pass, Payment & Rewards ============ */
@@ -843,7 +874,7 @@
     if (!currentOrderCode && list.length) currentOrderCode = list[0].code;
     await Promise.all(list.filter(o => o.token).map(async o => {
       try {
-        const r = await fetch(API + "status.php?code=" + encodeURIComponent(o.code) + "&t=" + encodeURIComponent(o.token), { cache: "no-store" });
+        const r = await fetch(API + "status.php?code=" + encodeURIComponent(o.code) + "&t=" + encodeURIComponent(o.token), { cache: "no-store", headers: payHeaders() });
         if (r.ok) orderCache[o.code] = await r.json();
       } catch {}
     }));
@@ -923,7 +954,15 @@
       collected: ["bCollected", "badge-ok", "pCollected"],
       cancelled: ["bCancelled", "badge-err", "pCancelled"]
     };
-    const [bKey, bCls, pKey] = statusMap[st] || statusMap.pending;
+    let [bKey, bCls, pKey] = statusMap[st] || statusMap.pending;
+    const pay = (s && s.payment) || { mode: "counter", status: "none" };
+    const prepaid = pay.mode === "prepaid";
+    if (prepaid && st === "pending" && pay.status !== "paid") {
+      [bKey, bCls, pKey] = pay.status === "pending" ? ["bPayConfirming", "badge-gold", "pPrepaidPending"]
+        : pay.status === "failed" ? ["bAwaitPay", "badge-err", "pPrepaidFailed"] : ["bAwaitPay", "badge-warn", "pPrepaidUnpaid"];
+    } else if (prepaid && pay.status === "paid" && st === "pending") {
+      [bKey, bCls, pKey] = ["bPaid", "badge-ok", "pPrepaidPaid"];
+    }
     const tokStr = "#" + o.code;
     $("#token-number").textContent = tokStr;
     $("#token-badge").textContent = t(bKey);
@@ -934,8 +973,10 @@
     $("#copy-link-btn").onclick = () => copyText(orderLink(o), t("copiedLink"));
     renderQR(orderLink(o));
 
-    const amount = s && s.confirmed_total != null ? s.confirmed_total : s && s.est_total;
-    const confirmed = !!(s && s.confirmed_total != null);
+    // Prepaid: the server's saved amount is final. Counter: the shop's confirmed price, else the estimate.
+    const amount = prepaid && pay.amount_paise != null ? pay.amount_paise / 100
+      : s && s.confirmed_total != null ? s.confirmed_total : s && s.est_total;
+    const confirmed = prepaid || !!(s && s.confirmed_total != null);
     const amtText = amount != null ? rupee(amount) : "";
     $("#pass-total").textContent = amount != null ? amtText + (confirmed ? "" : " " + t("estTag")) : t("atShopPrice");
     $("#pass-status").textContent = t(pKey, { amt: amtText }) + (s && s.group ? " · Group: " + s.group.title : "");
@@ -948,41 +989,44 @@
     ));
 
     const payBox = $("#pay-box");
-    // Payment opens only after the shop PC has counted the pages and confirmed the price.
-    const canPayOnline = o.token && st === "received" && confirmed
-      && !(s && s.razorpay_payment_id) && amount != null && Number(amount) >= 1;
-    if (s && s.razorpay_payment_id) {
-      payBox.replaceChildren(
-        el("div", { class: "alert-banner alert-ok", style: "margin-top:12px;" },
-          el("span", { text: t("rzpPaidReceipt", { id: s.razorpay_payment_id }) })
-        )
-      );
-    } else if (canPayOnline) {
+    const ui = payUi[o.code] || {};
+    const note = ui.note ? el("div", { class: "alert-banner " + (ui.noteKind === "error" ? "alert-error" : ui.noteKind === "warn" ? "alert-warn" : "alert-info"), role: "status", text: ui.note }) : null;
+    if (prepaid) {
+      const testBadge = pay.test ? el("span", { class: "badge badge-warn", text: t("payTestBadge") }) : null;
+      if (pay.status === "paid") {
+        payBox.replaceChildren(el("div", { class: "alert-banner alert-ok", style: "margin-top:12px;" },
+          el("span", { text: t("paidOnline", { amt: rupee((pay.paid_paise || pay.amount_paise) / 100) }) + (pay.ref ? " · " + pay.ref : "") }), testBadge));
+      } else if (st === "cancelled") {
+        payBox.replaceChildren();
+      } else if (pay.status === "pending") {
+        payBox.replaceChildren(el("div", { class: "bulk-box" }, testBadge,
+          el("p", { class: "file-meta", text: t("pPrepaidPending") }),
+          el("button", { type: "button", class: "btn btn-ghost", text: t("payCheckAgain"), onclick: () => syncPayment(o) })));
+      } else {
+        const canPay = pay.online && o.token;
+        payBox.replaceChildren(el("div", { class: "bulk-box" }, testBadge, note,
+          canPay ? el("button", { type: "button", id: "rzp-pay-btn", class: "btn btn-primary", style: "width:100%;margin:8px 0;",
+            disabled: ui.busy ? "" : null, text: ui.busy ? t("rzpCreating") : t("payNowBtn", { amt: amtText }),
+            onclick: () => startCheckout(o) }) : el("p", { class: "file-meta", text: t("rzpCreateFail") }),
+          el("div", { style: "display:flex;flex-wrap:wrap;gap:8px;" },
+            el("button", { type: "button", class: "btn btn-ghost", text: t("payCheckAgain"), onclick: () => syncPayment(o) }),
+            el("button", { type: "button", class: "btn btn-ghost", text: t("payCounterInstead"), onclick: () => payAtCounterInstead(o) }))));
+      }
+    } else if (o.token && st === "received" && confirmed && amount != null && Number(amount) >= 1) {
+      // Pay-at-counter orders: UPI to the shop once the shop confirmed the price (staff verify it).
       const mobile = window.matchMedia("(pointer: coarse)").matches;
-      const rzpErr = el("div", { id: "rzp-error", class: "alert-banner alert-error", role: "alert", hidden: true });
-      const rzpBtn = el("button", {
-        type: "button",
-        id: "rzp-pay-btn",
-        class: "btn btn-primary",
-        style: "width:100%;margin-bottom:10px;",
-        text: t("rzpPayBtn", { amt: rupee(amount) }),
-        onclick: () => startRazorpayPayment(o, amount, rzpErr, rzpBtn)
-      });
-      const showUpiDetails = st === "received" && confirmed;
       payBox.replaceChildren(el("div", { class: "bulk-box" },
-        RAZORPAY_ON ? rzpBtn : null,
-        RAZORPAY_ON ? rzpErr : null,
-        showUpiDetails ? (mobile ? el("a", { class: "btn btn-secondary", style: "width:100%;margin-bottom:10px;", href: upiLink(o, amount), text: t("upiPayBtn", { amt: rupee(amount) }) }) : null) : null,
-        showUpiDetails ? el("details", { open: !mobile },
+        mobile ? el("a", { class: "btn btn-secondary", style: "width:100%;margin-bottom:10px;", href: upiLink(o, amount), text: t("upiPayBtn", { amt: rupee(amount) }) }) : null,
+        el("details", { open: !mobile },
           el("summary", { style: "cursor:pointer;font-weight:600;", text: t("upiShowQr") }),
-          el("img", { class: "upi-qr-img", src: "assets/gpay-qr.png", alt: "Verified counter payment QR for UPI " + SHOP.upi.id, width: "492", height: "492", loading: "lazy" })
-        ) : null,
-        showUpiDetails ? el("div", { style: "display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-family:var(--font-mono);font-size:13px;" },
+          el("img", { class: "upi-qr-img", src: "assets/gpay-qr.png", alt: "Counter payment QR for UPI " + SHOP.upi.id, width: "492", height: "492", loading: "lazy" })
+        ),
+        el("div", { style: "display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-family:var(--font-mono);font-size:13px;" },
           el("span", { class: "text-secondary", text: t("upiIdLbl") }),
           el("strong", { text: SHOP.upi.id }),
           el("button", { type: "button", class: "btn btn-ghost", text: t("upiCopyBtn"), onclick: () => copyText(SHOP.upi.id, t("copiedUpi")) })
-        ) : null,
-        showUpiDetails ? el("p", { class: "file-meta", style: "margin-top:8px;", text: t("upiNote", { tok: tokStr }) }) : null
+        ),
+        el("p", { class: "file-meta", style: "margin-top:8px;", text: t("upiNote", { tok: tokStr }) })
       ));
     } else {
       payBox.replaceChildren();
@@ -1360,7 +1404,7 @@
     const pollOrders = force => {
       const list = loadLocalOrders();
       if (!list.length || document.hidden) return;
-      const busy = list.some(o => { const c = orderCache[o.code]; return !c || ACTIVE.includes(c.status); });
+      const busy = list.some(o => { const c = orderCache[o.code]; return !c || ACTIVE.includes(c.status) || (c.payment && c.payment.mode === "prepaid" && c.payment.status !== "paid"); });
       if (force || Date.now() - lastPoll >= (busy ? 8000 : 30000)) { lastPoll = Date.now(); refreshOrders(); }
     };
     setInterval(() => pollOrders(false), 4000);
