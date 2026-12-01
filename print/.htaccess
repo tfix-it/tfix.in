@@ -30,5 +30,5 @@ AddType application/manifest+json .webmanifest
   # Never send order links (with their secret) to other sites.
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   # Camera: the "Scan with camera" tool on this site only. Payment: Razorpay Checkout's own frame.
-  Header always set Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=(self \"https://api.razorpay.com\" \"https://checkout.razorpay.com\"), usb=()"
+  Header always set Permissions-Policy 'camera=(self), microphone=(), geolocation=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com"), usb=()'
 </IfModule>
