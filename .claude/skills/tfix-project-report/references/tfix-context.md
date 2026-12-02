@@ -1,6 +1,7 @@
 # What is already known about T FIX® (use as context; confirm anything decisive with the user)
 
-**Brand**: T FIX® CUSAT — "T" = Trouble & Tech. T FIX® is stated by the owner to be a registered
+**Brand**: T FIX® CUSAT — a brand focused on technical troubleshooting in hardware and software:
+it provides solutions for its customers (never expand "T" as "Trouble & Tech"). T FIX® is stated by the owner to be a registered
 trademark (get the registration number and classes before citing). Gold ▽ identity; brand rules in
 `print/BRAND.md`.
 

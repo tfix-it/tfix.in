@@ -86,7 +86,7 @@ any notice or dispute.
 ## 4. Branding strategist
 
 **Checks**
-- Architecture: master brand T FIX® ("Trouble & Tech") with sub-brands CLUTCHPRINT AI, Repair Lab,
+- Architecture: master brand T FIX® (hardware & software troubleshooting — solutions for customers) with sub-brands CLUTCHPRINT AI, Repair Lab,
   CLUTCH Rewards — is the hierarchy clear and consistent across sites, counter, social?
 - Positioning per audience (students, parents, colleges, partner shops, investors), proof points
   (live sites, green counter, ratings), tone (confident, local, bilingual EN/ML).

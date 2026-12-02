@@ -5,7 +5,8 @@ Source: owner's finalized brief. Keep wording exactly as written unless the owne
 
 ## Brand & place
 - **Brand:** T FIX® CUSAT — T FIX is a registered trademark: **always write T FIX®** (with ®).
-- **"T"** stands for **Trouble and Tech**.
+- **What T FIX® means:** technical troubleshooting for hardware and software — we provide solutions for our customers.
+  Never expand the "T" as "Trouble and Tech" (or anything else); use "Tech troubleshooting" / "Hardware & software solutions".
 - **Address:** South Pipeline Road, CUSAT PO, Kalamassery 682022 — "Pipeline Road, Kalamassery".
 - **Hours:** open daily till 9:30 PM (Mon–Sat 8:30 AM–9:30 PM, Sun 9:30 AM–9:30 PM).
 - **URL:** print.tfix.in · main site tfix.in
