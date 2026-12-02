@@ -1280,3 +1280,5 @@ a.stepper-item:hover { border-color: var(--blue-border); }
 /* Selection colours */
 ::selection { background: rgba(var(--blue-rgb), 0.35); color: #fff; }
 p, li, .hero-subheadline { text-wrap: pretty; }
+/* Malayalam joins letters: no extra letter-spacing on labels and badges */
+html[lang="ml"] .section-kicker, html[lang="ml"] .badge, html[lang="ml"] .status-label, html[lang="ml"] .eyebrow-badge, html[lang="ml"] .stepper-num, html[lang="ml"] .file-meta, html[lang="ml"] .dropzone-meta { letter-spacing: normal; }
