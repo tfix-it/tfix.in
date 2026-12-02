@@ -1,0 +1,5 @@
+Third-party libraries served from this folder (unchanged release builds):
+
+pdf.min.js, pdf.worker.min.js  - PDF.js 3.11.174, Mozilla Foundation, Apache License 2.0
+pdf-lib.min.js                 - pdf-lib 1.17.1, Andrew Dillon, MIT License
+qrcode.min.js                  - QRCode.js, davidshimjs, MIT License

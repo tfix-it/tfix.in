@@ -1,32 +1,45 @@
-/* CLUTCHPRINT AI — Design System Tokens (Powered by T FIX®) */
+/* T FIX® brand tokens — shared by tfix.in, print.tfix.in (CLUTCHPRINT AI) and repair.tfix.in.
+   Black = surfaces, Gold = brand + primary action + price, Blue = secondary action, focus, info, tools,
+   White = text. Keep repair/home Tailwind colours (tools/tailwind/tailwind.config.js) in step with these. */
 :root {
   color-scheme: dark;
 
-  /* Core Obsidian & Graphite Palette */
-  --bg-obsidian: #0B0D10;
-  --surface-base: #14171C;
-  --surface-elevated: #1B1F25;
-  --surface-subtle: #222730;
-  --surface-input: #101318;
+  /* Black */
+  --bg-deep: #050609;
+  --bg-obsidian: #08090C;
+  --surface-base: #101218;
+  --surface-elevated: #161A22;
+  --surface-subtle: #1D222C;
+  --surface-input: #0C0E13;
 
-  /* Champagne Gold Accents */
-  --gold-primary: #D9BC7A;
-  --gold-hover: #E6CF96;
-  --gold-deep: #B5934B;
-  --gold-ink: #0B0D10;
-  --gold-tint: rgba(217, 188, 122, 0.12);
-  --gold-border: rgba(217, 188, 122, 0.36);
+  /* Gold */
+  --gold-primary: #D8B04E;
+  --gold-hover: #F0D58A;
+  --gold-deep: #A8822A;
+  --gold-ink: #0A0B0E;
+  --gold-rgb: 216, 176, 78;
+  --gold-tint: rgba(var(--gold-rgb), 0.12);
+  --gold-border: rgba(var(--gold-rgb), 0.38);
+  --gold-gradient: linear-gradient(135deg, #F0D58A 0%, #D8B04E 52%, #A8822A 100%);
 
-  /* Accessible Typography Hierarchy */
-  --text-primary: #F4F4F5;
-  --text-secondary: #B2B6BF;
-  --text-muted: #8E95A2;
+  /* Blue */
+  --blue-primary: #4D8DFF;
+  --blue-soft: #9CC0FF;
+  --blue-deep: #2F67D8;
+  --blue-rgb: 77, 141, 255;
+  --blue-tint: rgba(var(--blue-rgb), 0.12);
+  --blue-border: rgba(var(--blue-rgb), 0.45);
 
-  /* Structural Borders */
-  --border-default: #30343B;
-  --border-strong: #464C56;
+  /* White (text) */
+  --text-primary: #F6F7F9;
+  --text-secondary: #BCC2CD;
+  --text-muted: #9AA1AE;
 
-  /* Semantic States */
+  /* Lines */
+  --border-default: #272C36;
+  --border-strong: #3A414D;
+
+  /* States */
   --semantic-success: #34D399;
   --semantic-success-bg: rgba(52, 211, 153, 0.12);
   --semantic-success-border: rgba(52, 211, 153, 0.35);
@@ -39,11 +52,11 @@
   --semantic-error-bg: rgba(248, 113, 113, 0.12);
   --semantic-error-border: rgba(248, 113, 113, 0.4);
 
-  /* Typography */
+  /* Type */
   --font-sans: "Inter", "Noto Sans Malayalam", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
-  /* Radii & Spacing */
+  /* Radii & spacing */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -52,6 +65,5 @@
   --touch-min: 44px;
   --touch-cta: 48px;
 
-  /* Geometric Scroll Parallax Progress */
   --scroll-p: 0;
 }

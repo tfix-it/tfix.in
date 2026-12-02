@@ -56,6 +56,7 @@
   const STORE_ALERTS = "clutch-alerts";
   const STORE_GROUPS = "clutch-groups";
   const CODE_RE = /^(CP-\d{3,9}|TP[A-Z0-9]{6})$/;
+  const GREEN_MIN_SHEETS = 500;   // the paper-saved counter appears from 500 sheets (2.5 kg)
 
   /* ============ State ============ */
   let lang = "en";
@@ -432,7 +433,7 @@
     }
     $("#st-shop-val").textContent = shopOpen ? t("stShopOpen", { close: fmt12(closeStr) }) : t("stShopClosed", { when });
     $("#st-shop-dot").className = "dot " + (shopOpen ? "dot-ok" : "dot-warn");
-    $("#st-shop-sub").textContent = openStr + " – " + closeStr + " IST";
+    $("#st-shop-sub").textContent = fmt12(openStr) + " – " + fmt12(closeStr);
 
     $("#st-order-val").textContent = t("stOrderOn");
     $("#st-order-dot").className = "dot dot-ok";
@@ -468,18 +469,20 @@
   }
 
   /* ============ Workspace Actions & Rendering ============ */
-  function hideFormError() { $("#form-error").hidden = true; }
-  function showFormError(msg) { const e = $("#form-error"); e.textContent = msg; e.hidden = false; }
+  let formErrKey = null;   // {key, vars} of the error on screen, so it follows a language switch
+  function hideFormError() { $("#form-error").hidden = true; formErrKey = null; }
+  function showFormError(msg) { const e = $("#form-error"); e.textContent = msg; e.hidden = false; formErrKey = null; }
+  function showFormErrorT(key, vars) { showFormError(t(key, vars)); formErrKey = { key, vars }; }
 
   async function addFiles(fileList) {
     hideFormError();
     uploadState = "idle";
     for (const file of fileList) {
       const ext = extOf(file.name);
-      if (!ALLOWED_EXT.includes(ext)) { showFormError(t("errType", { f: file.name })); continue; }
-      if (file.size > MAX_FILE_MB * 1048576) { showFormError(t("errBig", { f: file.name, max: MAX_FILE_MB })); continue; }
-      if (files.length >= MAX_FILES) { showFormError(t("errMany", { max: MAX_FILES })); break; }
-      if (!(await verifyMagicBytes(file, ext))) { showFormError(t("errMime", { f: file.name })); continue; }
+      if (!ALLOWED_EXT.includes(ext)) { showFormErrorT("errType", { f: file.name }); continue; }
+      if (file.size > MAX_FILE_MB * 1048576) { showFormErrorT("errBig", { f: file.name, max: MAX_FILE_MB }); continue; }
+      if (files.length >= MAX_FILES) { showFormErrorT("errMany", { max: MAX_FILES }); break; }
+      if (!(await verifyMagicBytes(file, ext))) { showFormErrorT("errMime", { f: file.name }); continue; }
 
       const f = {
         id: nextId++,
@@ -705,17 +708,20 @@
         return { name: f.name, pages: null, cost: null, minApplied: false };
       }
       const q = tprintCost(p, f.color, f.doubleside, f.copies, f.paper_size, f.pages_per_sheet, i === 0);
+      q.minP = RATES[f.paper_size].bw.min;
       total += q.total;
       totalPages += p * f.copies;
       totalSheets += q.sheets;
       if (q.minApplied) anyMin = true;
-      return { name: f.name, pages: p * f.copies, sheets: q.sheets, cost: q.total, minApplied: q.minApplied };
+      return { name: f.name, pages: p * f.copies, sheets: q.sheets, cost: q.total, minApplied: q.minApplied, minP: q.minP };
     });
     return { total, totalPages, totalSheets, unknown, anyMin, rows };
   }
 
   function renderSummary() {
     const s = computeSummary();
+    $("#summary-box").hidden = files.length === 0;
+    $("#summary-empty").hidden = files.length > 0;
     $("#sum-docs").textContent = String(files.length);
     $("#sum-pages").textContent = files.length ? s.totalPages + (s.unknown ? "+" : "") : "0";
     $("#sum-sheets").textContent = files.length ? s.totalSheets + (s.unknown ? "+" : "") : "0";
@@ -723,8 +729,8 @@
 
     $("#summary-breakdown").replaceChildren(...s.rows.map(r =>
       el("li", {},
-        el("span", { text: r.name + (r.pages != null ? " (" + r.pages + "p · " + r.sheets + " sh)" : " (pages checked on server)") + (r.minApplied ? " · Daily B&W Min" : "") }),
-        el("strong", { text: r.cost != null ? rupee(r.cost) : "At import" })
+        el("span", { text: r.name + (r.pages != null ? " (" + r.pages + "p · " + r.sheets + " " + t("sheetsShort") + ")" : " (" + t("pagesAtShop") + ")") + (r.minApplied ? " · " + t("minTag", { p: r.minP }) : "") }),
+        el("strong", { text: r.cost != null ? rupee(r.cost) : t("atShopCost") })
       )
     ));
     $("#summary-note").textContent = t("sumMinNote", { a4: RATES.A4.bw.min, a3: RATES.A3.bw.min }) + (s.unknown ? " " + t("sumUnknownNote") : "");
@@ -745,10 +751,17 @@
   function updateStepper() {
     const activeOrder = currentOrderCode && orderCache[currentOrderCode];
     const hasFiles = files.length > 0;
-    $("#step-01").dataset.state = activeOrder ? "done" : hasFiles ? "done" : "active";
-    $("#step-02").dataset.state = activeOrder ? "done" : hasFiles ? "active" : "idle";
-    $("#step-03").dataset.state = activeOrder ? (activeOrder.status === "received" ? "active" : "done") : "idle";
-    $("#step-04").dataset.state = activeOrder ? (["ready", "collected"].includes(activeOrder.status) ? "done" : "active") : "idle";
+    const pay = activeOrder && activeOrder.payment;
+    const waitingPay = activeOrder && (activeOrder.status === "received" || (pay && pay.mode === "prepaid" && pay.status !== "paid" && activeOrder.status === "pending"));
+    const states = hasFiles || !activeOrder
+      ? [hasFiles ? "done" : "active", hasFiles ? "active" : "idle", "idle", "idle"]
+      : ["done", "done", waitingPay ? "active" : "done", waitingPay ? "idle" : (activeOrder.status === "collected" ? "done" : "active")];
+    states.forEach((st, i) => {
+      const a = $("#step-0" + (i + 1));
+      a.dataset.state = st;
+      if (st === "active") a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current");
+    });
+    $("#step-04").setAttribute("href", $("#order-pass").hidden ? "#location" : "#order-pass");
   }
 
   /* ============ Order Submission with Retry Preservation ============ */
@@ -756,12 +769,12 @@
     hideFormError();
     const name = $("#cust-name").value.trim();
     const phone = validPhone($("#cust-phone").value);
-    if (!name) { showFormError(t("errName")); $("#cust-name").focus(); return; }
-    if (!phone) { showFormError(t("errPhone")); $("#cust-phone").focus(); return; }
-    if (!files.length) { showFormError(t("errFiles")); return; }
-    if (files.some(f => f.range && !parseRange(f.range, f.pages))) { showFormError(t("errRange")); return; }
+    if (!name) { showFormErrorT("errName"); $("#cust-name").focus(); return; }
+    if (!phone) { showFormErrorT("errPhone"); $("#cust-phone").focus(); return; }
+    if (!files.length) { showFormErrorT("errFiles"); return; }
+    if (files.some(f => f.range && !parseRange(f.range, f.pages))) { showFormErrorT("errRange"); return; }
     if (files.reduce((acc, f) => acc + f.file.size, 0) > MAX_ORDER_MB * 1048576) {
-      showFormError(t("errTotal", { max: MAX_ORDER_MB })); return;
+      showFormErrorT("errTotal", { max: MAX_ORDER_MB }); return;
     }
 
     const sum = computeSummary();
@@ -810,7 +823,7 @@
       barWrap.hidden = true;
       files.forEach(f => { f.uploadStatus = "failed"; });
       renderFiles();
-      showFormError(msg || t("errNet"));
+      if (msg) showFormError(msg); else showFormErrorT("errNet");
     };
     xhr.onerror = () => markFailed(t("errNet"));
     xhr.onload = () => {
@@ -833,7 +846,7 @@
       files = [];
       $("#cust-notes").value = "";
       renderFiles();
-      toast("#" + data.code + " confirmed.");
+      toast(t("orderPlaced", { code: "#" + data.code }));
       refreshOrders().then(() => { if (data.pay_mode === "prepaid") startCheckout(placed); });
       $("#order-pass").scrollIntoView({ behavior: "smooth", block: "center" });
     };
@@ -870,14 +883,22 @@
   const orderLink = o => o && o.token ? location.origin + location.pathname + "?order=" + encodeURIComponent(o.code) + "&t=" + encodeURIComponent(o.token) : location.origin + location.pathname + "#workspace";
 
   async function refreshOrders() {
+    const gone = [];
     const list = loadLocalOrders().sort((a, b) => (b.at || 0) - (a.at || 0));
     if (!currentOrderCode && list.length) currentOrderCode = list[0].code;
     await Promise.all(list.filter(o => o.token).map(async o => {
       try {
         const r = await fetch(API + "status.php?code=" + encodeURIComponent(o.code) + "&t=" + encodeURIComponent(o.token), { cache: "no-store", headers: payHeaders() });
         if (r.ok) orderCache[o.code] = await r.json();
+        else if (r.status === 404) gone.push(o.code);    // wrong / old link: never show it as an order
       } catch {}
     }));
+    if (gone.length) {
+      saveOrders(loadLocalOrders().filter(x => !gone.includes(x.code)));
+      gone.forEach(c => { delete orderCache[c]; });
+      if (gone.includes(currentOrderCode)) currentOrderCode = null;
+      toast(t("orderNotFound", { code: "#" + gone[0] }));
+    }
     renderPass();
   }
 
@@ -1121,9 +1142,10 @@
   async function loadJoinGroup(code) {
     try {
       const r = await fetch(API + "group.php?action=info&code=" + encodeURIComponent(code), { cache: "no-store" });
-      if (!r.ok) return;
+      if (!r.ok) { if (r.status === 404 || r.status === 400) toast(t("grpNotFound")); return; }
       const d = await r.json();
       if (d.status === "open") { joinGroup = d; renderJoinBanner(); }
+      else toast(t("grpClosed"));
     } catch {}
   }
 
@@ -1153,7 +1175,7 @@
         })
       });
       const d = await r.json().catch(() => ({}));
-      if (r.status !== 201) { errEl.textContent = d.error || "Unable to create group."; errEl.hidden = false; return; }
+      if (r.status !== 201) { errEl.textContent = d.error || t("grpCreateFail"); errEl.hidden = false; return; }
       saveGroups([{ code: d.code, admin: d.admin, title: d.title }, ...loadGroups()]);
       $("#grp-title").value = $("#grp-note").value = $("#grp-deadline").value = "";
       toast(t("grpCreated"));
@@ -1179,7 +1201,7 @@
       return el("div", { class: "file-card" },
         el("div", { style: "display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;" },
           el("div", {},
-            el("p", { class: "file-meta", text: "GROUP · " + g.code }),
+            el("p", { class: "file-meta", text: t("grpTag") + " · " + g.code }),
             el("p", { class: "file-name", text: d ? d.title : g.title })
           ),
           el("div", { style: "display:flex;flex-wrap:wrap;gap:8px;" },
@@ -1214,9 +1236,12 @@
       const r = await fetch(API + "stats.php", { cache: "no-store" });
       if (r.ok) greenStats = await r.json();
     } catch {}
-    $("#green-text").textContent = greenStats && greenStats.sheets_saved > 0
+    renderGreen();
+  }
+  function renderGreen() {
+    $("#green-text").textContent = greenStats && greenStats.sheets_saved >= GREEN_MIN_SHEETS
       ? t("greenVal", { n: Number(greenStats.sheets_saved).toLocaleString("en-IN"), kg: greenStats.paper_kg })
-      : t("greenZero");
+      : "";
   }
 
   /* ============ Language Application ============ */
@@ -1233,6 +1258,15 @@
     $$("[data-i18n-ph]").forEach(inp => { inp.placeholder = t(inp.dataset.i18nPh); });
     $("#lang-btn").textContent = t("langBtn");
     $("#lang-btn").setAttribute("aria-label", t("langAria"));
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {   // mouse: "Click", not "Tap"
+      $("#drop-heading").textContent = t("dropTitleClick");
+      $(".dropzone-sub").textContent = t("dropSubClick");
+    }
+    $$("#bulk-pps option").forEach(o => { o.textContent = o.value === "1" ? t("ppsOpt1") : t("ppsOptN", { n: o.value }); });
+    const mt = $("#menu-toggle");
+    mt.setAttribute("aria-label", t(mt.getAttribute("aria-expanded") === "true" ? "menuClose" : "menuOpen"));
+    if (formErrKey && !$("#form-error").hidden) showFormErrorT(formErrKey.key, formErrKey.vars);
+    renderGreen();
 
     const bwBtn = $('[data-bulk="color"][data-val="0"]'), colBtn = $('[data-bulk="color"][data-val="1"]');
     if (bwBtn && colBtn) {
@@ -1260,15 +1294,21 @@
   function init() {
     /* Mobile menu drawer */
     const menuBtn = $("#menu-toggle"), drawer = $("#mobile-drawer");
-    menuBtn.addEventListener("click", () => {
-      const open = drawer.hidden;
+    const setMenu = open => {
       drawer.hidden = !open;
       menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", t(open ? "menuClose" : "menuOpen"));
+    };
+    menuBtn.addEventListener("click", () => setMenu(drawer.hidden));
+    $$(".mobile-nav-link").forEach(a => a.addEventListener("click", () => setMenu(false)));
+    document.addEventListener("click", e => {
+      if (!drawer.hidden && !drawer.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false);
     });
-    $$(".mobile-nav-link").forEach(a => a.addEventListener("click", () => {
-      drawer.hidden = true;
-      menuBtn.setAttribute("aria-expanded", "false");
-    }));
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      if (!$("#preview-modal").hidden) { $("#preview-modal").hidden = true; return; }
+      if (!drawer.hidden) { setMenu(false); menuBtn.focus(); }
+    });
 
     /* Dropzone */
     const dz = $("#dropzone"), inp = $("#file-input");

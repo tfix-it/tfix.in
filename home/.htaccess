@@ -2,13 +2,32 @@
 Options -Indexes
 DirectoryIndex index.html
 
-# The T Print source code that was uploaded here is not part of the website: never serve it.
-RedirectMatch 404 ^/(app|agent|deploy|tools|tests|hostinger|static)(/|$)
-RedirectMatch 404 ^/[^/]+\.(md|txt|ini|py|yml|yaml|toml|cfg|log|bak|sql|env|pem|json)$
-RedirectMatch 404 ^/\.git
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # One address: www.tfix.in and the parked tfix.com / tfix.it go to https://tfix.in
+  RewriteCond %{HTTP_HOST} ^(www\.tfix\.in|(www\.)?tfix\.com|(www\.)?tfix\.it)$ [NC]
+  RewriteRule ^(.*)$ https://tfix.in/$1 [R=301,L]
+  # The print and repair sites live on their own subdomains
+  RewriteCond %{HTTP_HOST} ^tfix\.in$ [NC]
+  RewriteRule ^print(/(.*))?$ https://print.tfix.in/$2 [R=301,L]
+  RewriteCond %{HTTP_HOST} ^tfix\.in$ [NC]
+  RewriteRule ^repair(/(.*))?$ https://repair.tfix.in/$2 [R=301,L]
+</IfModule>
+
+# Program source that was once uploaded here is not part of the website: never serve it.
+RedirectMatch 404 ^/(app|agent|deploy|tools|tests|hostinger|static|jarvis|source-archive[^/]*)(/|$)
+RedirectMatch 404 ^/[^/]+\.(md|txt|ini|py|yml|yaml|toml|cfg|log|bak|sql|env|pem|json|lock)$
+RedirectMatch 404 ^/\.(git|ht)
 
 <IfModule mod_headers.c>
   <FilesMatch "\.(html?)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
+  <FilesMatch "\.(svg|png|jpe?g|ico|css)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
 </IfModule>

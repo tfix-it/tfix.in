@@ -5,49 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>T FIX® Repair — Phone Doctor &amp; repair booking | repair.tfix.in</title>
   <meta name="description" content="Check your phone in the browser with the T FIX® Phone Doctor, then book a repair at T FIX® CUSAT, Pipeline Road, Kalamassery. Same mobile number, same CLUTCH Rewards." />
-  <meta name="theme-color" content="#07080a" />
+  <meta name="theme-color" content="#08090C" />
   <link rel="canonical" href="https://repair.tfix.in/" />
   <meta property="og:site_name" content="T FIX® Repair" />
   <meta property="og:title" content="T FIX® Repair — Phone Doctor" />
   <meta property="og:description" content="Free 2-minute phone check in your browser. Book a repair at T FIX® CUSAT." />
   <meta property="og:url" content="https://repair.tfix.in/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://repair.tfix.in/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="T FIX® Repair Lab — free Phone Doctor check, book a repair" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://repair.tfix.in/og-image.jpg" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,800;1,900&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/app.css" />
+  <link rel="stylesheet" href="assets/app.css?v=20261204" />
   <style>
-    :root { --bg-deep: #07080a; --bg-radial: #181a20; --surface: rgba(20,22,27,.86); --border-subtle: rgba(255,255,255,.09); --border-gold: rgba(212,175,55,.36); }
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    html { scroll-behavior: smooth; color: #f8f9fa; font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(ellipse 80% 55% at 50% -10%, rgba(212,175,55,.13) 0%, rgba(212,175,55,.03) 38%, transparent 70%),
-        radial-gradient(circle at 50% 20%, var(--bg-radial) 0%, #0d0e12 52%, var(--bg-deep) 100%) fixed, var(--bg-deep); }
-    body { margin: 0; min-height: 100vh; overflow-x: hidden; background: transparent; }
     section[id] { scroll-margin-top: 84px; }
-    html[lang="ml"] { font-family: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif; }
-    html[lang="ml"] [class*="tracking-"] { letter-spacing: normal !important; }
-    .font-mono-tech { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, 'Noto Sans Malayalam', monospace; }
-    /* Steady background: ▽ lattice (T FIX® emblem), locked in place */
-    .tri-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48.5' viewBox='0 0 56 48.5'%3E%3Cpath d='M0 .5H56M0 .5L28 49M56 .5L28 49' fill='none' stroke='%23d4af37' stroke-opacity='.1' stroke-width='1'/%3E%3C/svg%3E");
-      background-size: 56px 48.5px;
-      -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 100%); }
-    .gold-text { background: linear-gradient(135deg, #fff0b3 0%, #e5c158 38%, #c99b26 72%, #f5dc82 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-    .gold-btn { background: linear-gradient(135deg, #f3d97d 0%, #d4af37 52%, #b5891d 100%); color: #0b0c0e; box-shadow: 0 8px 28px rgba(212,175,55,.28), inset 0 1px 0 rgba(255,255,255,.45); transition: transform .18s ease, filter .18s ease; }
-    .gold-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
-    .gold-btn[disabled] { opacity: .7; cursor: progress; transform: none; }
-    .glass { background: var(--surface); border: 1px solid var(--border-subtle); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-    .glass-gold { background: linear-gradient(160deg, rgba(31,28,20,.92) 0%, rgba(16,17,21,.95) 60%); border: 1px solid var(--border-gold); box-shadow: 0 20px 60px rgba(0,0,0,.55); }
-    .field { width: 100%; min-height: 44px; border-radius: .6rem; border: 1px solid rgba(255,255,255,.1); background: rgba(13,14,18,.8); color: #fff; padding: .55rem .8rem; font: inherit; font-size: 16px; }
-    .field:focus { outline: none; border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212,175,55,.18); }
-    .field::placeholder { color: #71717a; }
-    .chip { border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: #d4d4d8; border-radius: .6rem; padding: .45rem .7rem; font-size: 13px; }
-    .chip[aria-pressed="true"] { border-color: #d4af37; background: rgba(212,175,55,.15); color: #f3d97d; font-weight: 600; }
-    .logo-sym { width: 26px; height: auto; display: block; }
+    .field { width: 100%; min-height: 44px; border-radius: .6rem; border: 1px solid rgba(255,255,255,.12); background: rgba(12,14,19,.85); color: #fff; padding: .55rem .8rem; font: inherit; font-size: 16px; }
+    .field:focus { outline: none; border-color: #4D8DFF; box-shadow: 0 0 0 3px rgba(77,141,255,.2); }
+    .field::placeholder { color: #8b93a1; }
+    .chip { min-height: 40px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #d8dce3; border-radius: .6rem; padding: .45rem .75rem; font-size: 13px; cursor: pointer; }
+    .chip:hover { border-color: rgba(77,141,255,.55); }
+    .chip[aria-pressed="true"] { border-color: #D8B04E; background: rgba(216,176,78,.15); color: #F0D58A; font-weight: 600; }
+    .test-btn { min-height: 44px; min-width: 64px; border-radius: .6rem; border: 1px solid rgba(77,141,255,.5); background: rgba(77,141,255,.12); padding: 0 14px; font-size: 13px; font-weight: 700; color: #F6F7F9; cursor: pointer; }
+    .test-btn:hover:not(:disabled) { background: rgba(77,141,255,.22); }
+    .test-btn:disabled { opacity: .4; cursor: not-allowed; }
     .t-pass { color: #6ee7b7; } .t-fail { color: #fca5a5; } .t-skip { color: #a1a1aa; }
+    details.devinfo > summary { cursor: pointer; list-style: none; min-height: 40px; display: flex; align-items: center; gap: 6px; }
+    details.devinfo > summary::-webkit-details-marker { display: none; }
+    details.devinfo > summary::after { content: "▾"; color: #9CC0FF; transition: transform .15s; }
+    details.devinfo[open] > summary::after { transform: rotate(180deg); }
     /* full-screen test layers */
     .overlay { position: fixed; inset: 0; z-index: 60; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; }
     /* The grid stops above the button strip, so every box can be reached. */
@@ -59,32 +52,37 @@
     .ov-hint { position: absolute; left: 0; right: 0; top: calc(12px + env(safe-area-inset-top)); text-align: center; font: 600 13px 'Inter', sans-serif; color: #fff; text-shadow: 0 1px 3px #000; pointer-events: none; padding: 0 16px; }
     video.cam { width: 100%; max-height: 220px; border-radius: .75rem; background: #000; object-fit: cover; }
     .meter { height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
-    .meter > div { height: 100%; width: 0; background: linear-gradient(90deg, #9c7518, #d4af37, #fff0b3); transition: width .08s linear; }
+    .meter > div { height: 100%; width: 0; background: linear-gradient(90deg, #2F67D8, #4D8DFF, #9CC0FF); transition: width .08s linear; }
   </style>
 </head>
-<body class="antialiased selection:bg-[#d4af37]/30 selection:text-[#f3d97d]">
+<body class="antialiased">
   <div class="tri-bg" aria-hidden="true"></div>
+  <span id="top"></span>
 
-  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#08090c]/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-      <a href="https://tfix.in" target="_blank" rel="noopener noreferrer" class="flex min-w-0 items-center gap-3" aria-label="T FIX Repair — tfix.in">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/40 bg-[#0b0b0d]">
-          <svg viewBox="-6 -6 301 260" class="logo-sym" aria-hidden="true"><defs><linearGradient id="g-hd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="247"><stop offset="0" stop-color="#FCE379"/><stop offset=".5" stop-color="#F5D466"/><stop offset="1" stop-color="#DEB23A"/></linearGradient></defs><path d="M0 0.3H288.7L144.3 246.6Z M31.1 18.5L144.5 212L257.9 18.5Z M92 37H198V59H158V171H131V59H92Z" fill="url(#g-hd)" fill-rule="nonzero"/></svg>
-        </div>
-        <div class="min-w-0">
-          <div class="whitespace-nowrap text-[11px] font-bold tracking-[0.18em] text-[#f3d97d] sm:text-xs">T FIX® CUSAT</div>
-          <div class="whitespace-nowrap text-lg font-black italic leading-none tracking-tight sm:text-xl"><span class="gold-text">REPAIR</span> <span class="font-light text-white">LAB</span></div>
-        </div>
+  <div class="eco-bar">
+    <nav class="eco-inner" aria-label="T FIX® sites">
+      <a class="eco-link" href="https://tfix.in/" data-i18n="ecoHome">T FIX® Home</a>
+      <a class="eco-link" href="https://print.tfix.in/">CLUTCHPRINT AI</a>
+      <a class="eco-link" href="https://repair.tfix.in/" aria-current="page" data-i18n="ecoRepair">Repair Lab</a>
+    </nav>
+  </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-lockup" aria-label="Repair Lab by T FIX® CUSAT">
+        <span class="brand-mark"><svg viewBox="-6 -6 301 260" aria-hidden="true"><defs><linearGradient id="g-hd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="247"><stop offset="0" stop-color="#F0D58A"/><stop offset=".55" stop-color="#D8B04E"/><stop offset="1" stop-color="#A8822A"/></linearGradient></defs><path d="M0 0.3H288.7L144.3 246.6Z M31.1 18.5L144.5 212L257.9 18.5Z M92 37H198V59H158V171H131V59H92Z" fill="url(#g-hd)" fill-rule="nonzero"/></svg></span>
+        <span class="brand-text">
+          <span class="brand-product"><span class="brand-gold">REPAIR</span> LAB</span>
+          <span class="brand-parent">by T FIX® CUSAT</span>
+        </span>
       </a>
-      <nav class="hidden items-center gap-5 text-sm text-zinc-300 md:flex" aria-label="Main">
-        <a href="#doctor" class="hover:text-[#f3d97d]" data-i18n="navDoctor">Phone Doctor</a>
-        <a href="#book" class="hover:text-[#f3d97d]" data-i18n="navBook">Book repair</a>
-        <a href="#mine" class="hover:text-[#f3d97d]" data-i18n="navMine">My repairs</a>
-        <a href="https://print.tfix.in" class="hover:text-[#f3d97d]">CLUTCHPRINT ↗</a>
+      <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
+        <a href="#doctor" class="nav-link" data-i18n="navDoctor">Phone Doctor</a>
+        <a href="#book" class="nav-link" data-i18n="navBook">Book repair</a>
+        <a href="#mine" class="nav-link" data-i18n="navMine">My repairs</a>
       </nav>
       <div class="flex shrink-0 items-center gap-2">
-        <button id="lang-btn" type="button" class="rounded-lg border border-white/15 bg-white/5 px-2.5 py-2 text-xs font-bold text-zinc-200 hover:border-[#d4af37]/60 hover:text-[#f3d97d]" aria-label="മലയാളം">മല</button>
-        <a href="#book" class="gold-btn rounded-lg px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm" data-i18n="ctaBook">Book repair</a>
+        <button id="lang-btn" type="button" class="lang-btn" aria-label="Switch language to Malayalam">മലയാളം</button>
+        <a href="#book" class="gold-btn hidden rounded-lg px-4 text-sm font-bold sm:inline-flex" data-i18n="ctaBook">Book repair</a>
       </div>
     </div>
   </header>
@@ -92,36 +90,39 @@
   <main class="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
     <!-- Hero -->
     <section class="mx-auto max-w-3xl text-center">
-      <span class="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/35 bg-[#14130f]/90 px-3.5 py-1.5">
-        <span id="shop-dot" class="h-2 w-2 rounded-full bg-zinc-500"></span>
-        <span id="shop-pill" class="font-mono-tech text-[11px] font-semibold tracking-[0.1em] text-[#f3d97d] sm:text-xs">…</span>
+      <span class="status-pill">
+        <span id="shop-dot" class="h-2 w-2 shrink-0 rounded-full bg-zinc-500"></span>
+        <span id="shop-pill" class="font-mono-tech text-xs font-semibold tracking-[0.1em] text-gold-light">…</span>
       </span>
       <h1 class="mt-6 text-3xl font-extrabold tracking-tight text-white sm:text-5xl"><span data-i18n="h1a">Phone acting up?</span> <span class="gold-text" data-i18n="h1b">Check it in 2 minutes.</span></h1>
       <p class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg" data-i18n="heroSub">The T FIX® Phone Doctor tests your screen, touch, speaker, mic, camera, charging and sensors right here in your browser — then book the repair in one tap.</p>
       <div class="mt-6 flex flex-wrap justify-center gap-3">
         <a href="#doctor" class="gold-btn rounded-xl px-5 py-3 text-sm font-extrabold" data-i18n="ctaDoctor">Start Phone Doctor</a>
-        <a href="#book" class="rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-zinc-100 hover:border-[#d4af37]/50" data-i18n="ctaSkip">Skip — book a repair</a>
+        <a href="#book" class="blue-btn rounded-xl px-5 py-3 text-sm font-bold" data-i18n="ctaSkip">Skip — book a repair</a>
       </div>
-      <p class="mt-4 font-mono-tech text-[11px] text-zinc-500" data-i18n="heroNote">Same mobile number as CLUTCHPRINT · repairs earn CLUTCH Rewards too</p>
+      <p class="mt-4 font-mono-tech text-xs text-zinc-400" data-i18n="heroNote">Same mobile number as CLUTCHPRINT · repairs earn CLUTCH Rewards too</p>
     </section>
 
     <!-- Phone Doctor -->
     <section id="doctor" class="mt-12">
       <div class="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <span class="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#d4af37]" data-i18n="docEyebrow">T FIX® PHONE DOCTOR · BETA</span>
+          <span class="font-mono-tech text-xs uppercase tracking-[0.16em] text-gold" data-i18n="docEyebrow">T FIX® PHONE DOCTOR · BETA</span>
           <h2 class="mt-1 text-2xl font-extrabold text-white" data-i18n="docTitle">Self-check on this phone</h2>
         </div>
         <span id="doc-score" class="font-mono-tech text-xs text-zinc-400"></span>
       </div>
       <p class="mt-2 text-sm leading-relaxed text-zinc-400" data-i18n="docSub">Open this page on the phone you want to check. Tap each test. Nothing is uploaded until you book — camera and mic are only used during their test.</p>
-      <div id="device-info" class="mt-4 rounded-xl border border-white/10 bg-[#0d0e12]/70 p-3 font-mono-tech text-[11px] leading-relaxed text-zinc-400"></div>
+      <details class="devinfo mt-3 rounded-xl border border-white/10 bg-ink-800/70 px-3 text-xs text-zinc-300">
+        <summary data-i18n="devDetails">This phone's details (sent with your booking)</summary>
+        <div id="device-info" class="pb-3 font-mono-tech text-xs leading-relaxed text-zinc-400"></div>
+      </details>
       <div id="tests" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
       <div id="doc-result" hidden class="glass-gold mt-5 rounded-2xl p-5">
-        <span class="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#d4af37]" data-i18n="resEyebrow">PHONE DOCTOR REPORT</span>
+        <span class="font-mono-tech text-xs uppercase tracking-[0.16em] text-gold" data-i18n="resEyebrow">PHONE DOCTOR REPORT</span>
         <p id="doc-summary" class="mt-2 text-base font-bold text-white"></p>
         <ul id="doc-findings" class="mt-2 space-y-1 text-sm text-zinc-300"></ul>
-        <p class="mt-3 text-[11px] leading-relaxed text-zinc-500" data-i18n="docLimits">A browser can't test battery health, buttons, SIM, Wi-Fi hardware or fingerprint. Our technician confirms everything at the counter before any work or charge.</p>
+        <p class="mt-3 text-xs leading-relaxed text-zinc-400" data-i18n="docLimits">A browser can't test battery health, buttons, SIM, Wi-Fi hardware or fingerprint. Our technician confirms everything at the counter before any work or charge.</p>
         <a href="#book" id="doc-book" class="gold-btn mt-4 inline-block rounded-xl px-5 py-3 text-sm font-extrabold" data-i18n="resBook">Book repair with this report</a>
       </div>
     </section>
@@ -132,30 +133,30 @@
         <h2 class="text-lg font-bold text-white" data-i18n="bookTitle">Book a repair</h2>
         <p class="text-xs text-zinc-400" data-i18n="bookSub">Free check at the counter. You approve the price before we start.</p>
 
-        <span class="mt-5 block font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="fDevice">Device</span>
+        <span class="mt-5 block font-mono-tech text-xs uppercase tracking-wider text-zinc-400" data-i18n="fDevice">Device</span>
         <div id="device-chips" class="mt-2 flex flex-wrap gap-2"></div>
 
         <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label class="block"><span class="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="fBrand">Brand</span>
+          <label class="block"><span class="font-mono-tech text-xs uppercase tracking-wider text-zinc-400" data-i18n="fBrand">Brand</span>
             <input id="brand" class="field mt-1.5" list="brands" maxlength="40" autocomplete="off" placeholder="e.g. Samsung" /></label>
-          <label class="block"><span class="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="fModel">Model</span>
+          <label class="block"><span class="font-mono-tech text-xs uppercase tracking-wider text-zinc-400" data-i18n="fModel">Model</span>
             <input id="model" class="field mt-1.5" maxlength="60" autocomplete="off" placeholder="e.g. Galaxy A54" /></label>
         </div>
         <datalist id="brands"><option>Samsung</option><option>Apple</option><option>Xiaomi / Redmi</option><option>Realme</option><option>OnePlus</option><option>Vivo</option><option>Oppo</option><option>Motorola</option><option>Google Pixel</option><option>Nothing</option><option>iQOO</option><option>Poco</option><option>HP</option><option>Dell</option><option>Lenovo</option><option>Asus</option><option>Acer</option></datalist>
 
-        <span class="mt-4 block font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="fIssues">What's wrong? (pick all that apply)</span>
+        <span class="mt-4 block font-mono-tech text-xs uppercase tracking-wider text-zinc-400" data-i18n="fIssues">What's wrong? (pick all that apply)</span>
         <div id="issue-chips" class="mt-2 flex flex-wrap gap-2"></div>
-        <label class="mt-3 block"><span class="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="fDesc">Describe it (optional)</span>
+        <label class="mt-3 block"><span class="font-mono-tech text-xs uppercase tracking-wider text-zinc-400" data-i18n="fDesc">Describe it (optional)</span>
           <textarea id="desc" class="field mt-1.5 min-h-[80px]" maxlength="600" data-i18n-ph="descPh" placeholder="e.g. fell from bike, lines on screen, charges only at an angle"></textarea></label>
 
-        <span class="mt-4 block font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="fVisit">When will you come?</span>
+        <span class="mt-4 block font-mono-tech text-xs uppercase tracking-wider text-zinc-400" data-i18n="fVisit">When will you come?</span>
         <div id="visit-chips" class="mt-2 flex flex-wrap items-center gap-2"></div>
         <input id="visit-date" type="date" class="field mt-2 !w-auto" hidden />
 
         <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label class="block"><span class="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="fName">Your name</span>
+          <label class="block"><span class="font-mono-tech text-xs uppercase tracking-wider text-zinc-400" data-i18n="fName">Your name</span>
             <input id="name" class="field mt-1.5" autocomplete="name" maxlength="60" placeholder="e.g. Anu" /></label>
-          <label class="block"><span class="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400" data-i18n="fPhone">Mobile number</span>
+          <label class="block"><span class="font-mono-tech text-xs uppercase tracking-wider text-zinc-400" data-i18n="fPhone">Mobile number</span>
             <input id="phone" class="field mt-1.5" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="10-digit mobile" /></label>
         </div>
 
@@ -164,18 +165,18 @@
 
         <button id="book-btn" type="button" class="gold-btn mt-5 w-full rounded-xl px-5 py-3 text-sm font-extrabold" data-i18n="bookBtn">Book repair</button>
         <p id="book-err" role="alert" hidden class="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300"></p>
-        <p class="mt-3 text-[10px] leading-relaxed text-zinc-500" data-i18n="privacy">We keep your name, mobile number and repair details only to handle your repair and CLUTCH Rewards. Back up your phone before handing it over.</p>
+        <p class="mt-3 text-xs leading-relaxed text-zinc-400" data-i18n="privacy">We keep your name, mobile number and repair details only to handle your repair and CLUTCH Rewards. Back up your phone before handing it over.</p>
       </form>
 
       <!-- My repairs -->
       <div id="mine" class="glass-gold rounded-2xl p-5 lg:col-span-5">
-        <span class="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#d4af37]" data-i18n="mineTitle">T FIX® REPAIR PASS</span>
+        <span class="font-mono-tech text-xs uppercase tracking-[0.16em] text-gold" data-i18n="mineTitle">T FIX® REPAIR PASS</span>
         <div id="mine-empty" class="mt-2 text-sm text-zinc-400" data-i18n="mineEmpty">Book a repair and your #RP token appears here. Show it at the counter.</div>
         <div id="mine-list" class="mt-2 space-y-3"></div>
-        <div id="rw" hidden class="mt-4 rounded-xl border border-[#d4af37]/35 bg-gradient-to-br from-[#d4af37]/15 to-transparent p-3">
-          <div class="flex items-center justify-between"><span class="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#d4af37]">CLUTCH Rewards</span><span id="rw-phone" class="font-mono-tech text-[10px] text-zinc-500"></span></div>
-          <div class="mt-1 flex items-baseline gap-2"><span id="rw-balance" class="font-mono-tech text-2xl font-bold text-[#f3d97d]">₹0</span><span class="text-[11px] text-zinc-400" data-i18n="rwAvail">available</span></div>
-          <p class="mt-1 text-[11px] leading-relaxed text-zinc-400" data-i18n="rwHow">Every ₹100 you spend on prints or repairs earns ₹5. Use it at the T FIX® counter.</p>
+        <div id="rw" hidden class="mt-4 rounded-xl border border-gold/35 bg-gradient-to-br from-gold/15 to-transparent p-3">
+          <div class="flex items-center justify-between"><span class="font-mono-tech text-xs uppercase tracking-[0.14em] text-gold">CLUTCH Rewards</span><span id="rw-phone" class="font-mono-tech text-xs text-zinc-500"></span></div>
+          <div class="mt-1 flex items-baseline gap-2"><span id="rw-balance" class="font-mono-tech text-2xl font-bold text-gold-light">₹0</span><span class="text-xs text-zinc-400" data-i18n="rwAvail">available</span></div>
+          <p class="mt-1 text-xs leading-relaxed text-zinc-400" data-i18n="rwHow">Every ₹100 you spend on prints or repairs earns ₹5. Use it at the T FIX® counter.</p>
         </div>
       </div>
     </section>
@@ -183,31 +184,36 @@
     <!-- Visit -->
     <section class="glass mt-14 flex flex-col items-start justify-between gap-4 rounded-2xl p-6 sm:flex-row sm:items-center">
       <div>
-        <div class="flex items-center gap-2"><span class="text-sm font-extrabold tracking-[0.16em] text-[#f3d97d]">T FIX® CUSAT</span><span class="rounded bg-white/5 px-2 py-0.5 font-mono-tech text-[10px] text-zinc-400">T = Trouble &amp; Tech</span></div>
+        <div class="flex flex-wrap items-center gap-2"><span class="brand-product"><span class="brand-gold">T FIX®</span> CUSAT</span><span class="rounded bg-white/5 px-2 py-0.5 font-mono-tech text-xs text-zinc-300">T = Trouble &amp; Tech</span></div>
         <h3 class="mt-2 text-xl font-bold text-white" data-i18n="visitH">Pipeline Road, Kalamassery</h3>
-        <p class="mt-1 text-sm text-zinc-400" data-i18n="visitP">South Pipeline Road, CUSAT PO, Kalamassery 682022 · Open daily till 9:30 PM</p>
+        <p class="mt-1 text-sm text-zinc-300" data-i18n="visitP">South Pipeline Road, CUSAT PO, Kalamassery 682022</p>
+        <p class="mt-1 font-mono-tech text-xs text-zinc-300"><span data-i18n="monSat">Mon–Sat</span> 8:30 AM – 9:30 PM · <span data-i18n="sun">Sun</span> 9:30 AM – 9:30 PM</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <a id="map-link" href="#" target="_blank" rel="noopener" class="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-zinc-100 hover:border-[#d4af37]/50" data-i18n="directions">Directions</a>
-        <a id="wa-link" href="#" target="_blank" rel="noopener" class="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-zinc-100 hover:border-emerald-400/50"><span class="text-emerald-400">●</span> WhatsApp</a>
-        <a href="https://print.tfix.in" class="gold-btn rounded-xl px-4 py-2.5 text-xs font-extrabold">CLUTCHPRINT ↗</a>
+        <a id="map-link" href="#" target="_blank" rel="noopener" class="gold-btn rounded-xl px-4 text-sm font-bold" data-i18n="directions">Directions</a>
+        <a href="tel:+919656369773" class="blue-btn rounded-xl px-4 text-sm font-bold" data-i18n="call">Call</a>
+        <a id="wa-link" href="#" target="_blank" rel="noopener" class="ghost-btn rounded-xl px-4 text-sm font-bold"><span class="text-emerald-400" aria-hidden="true">●</span> WhatsApp</a>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-white/10 bg-[#060709] py-6">
-    <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 text-center text-xs text-zinc-500 sm:flex-row sm:px-6 sm:text-left">
-      <p>© <span id="year">2026</span> <strong class="text-zinc-300">T FIX® CUSAT</strong> · Repair Lab. T FIX® is a registered trademark.</p>
-      <p class="font-mono-tech text-[11px]"><a href="https://tfix.in" class="hover:text-[#f3d97d]">tfix.in ↗</a> · <a href="https://print.tfix.in" class="hover:text-[#f3d97d]">print.tfix.in</a> · repair.tfix.in</p>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="my-2">© <span id="year">2026</span> T FIX® CUSAT, <span data-i18n="footPlace">Kalamassery, Kochi.</span></p>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://tfix.in/">tfix.in</a>
+        <a href="https://print.tfix.in/">print.tfix.in</a>
+        <a href="https://repair.tfix.in/" aria-current="page">repair.tfix.in</a>
+      </nav>
     </div>
   </footer>
 
   <!-- Full-screen test layers -->
   <div id="ov-touch" class="overlay" hidden><div id="touch-grid"></div><div class="ov-hint" id="touch-hint"></div><div class="ov-bar"><button type="button" class="chip !bg-black/70" data-ov="cancel">✕</button><button type="button" class="gold-btn rounded-lg px-4 py-2 text-sm font-bold" data-ov="done"></button></div></div>
   <div id="ov-color" class="overlay" hidden><div class="ov-hint" id="color-hint"></div><div class="ov-bar"><button type="button" class="chip !bg-black/70" data-ov="bad"></button><button type="button" class="gold-btn rounded-lg px-4 py-2 text-sm font-bold" data-ov="next"></button></div></div>
-  <div id="ov-multi" class="overlay" hidden><div class="ov-hint" id="multi-hint"></div><div id="multi-count" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 96px 'JetBrains Mono',monospace;color:#f3d97d;pointer-events:none">0</div><div class="ov-bar"><button type="button" class="chip !bg-black/70" data-ov="cancel">✕</button><button type="button" class="gold-btn rounded-lg px-4 py-2 text-sm font-bold" data-ov="done"></button></div></div>
+  <div id="ov-multi" class="overlay" hidden><div class="ov-hint" id="multi-hint"></div><div id="multi-count" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 96px 'JetBrains Mono',monospace;color:#F0D58A;pointer-events:none">0</div><div class="ov-bar"><button type="button" class="chip !bg-black/70" data-ov="cancel">✕</button><button type="button" class="gold-btn rounded-lg px-4 py-2 text-sm font-bold" data-ov="done"></button></div></div>
 
-  <div id="toast" role="status" class="pointer-events-none fixed inset-x-4 bottom-5 z-50 mx-auto max-w-sm translate-y-4 rounded-xl border border-[#d4af37]/45 bg-[#121318]/95 px-4 py-2.5 text-center font-mono-tech text-xs text-[#f3d97d] opacity-0 shadow-2xl transition-all duration-200"></div>
+  <div id="toast" role="status" class="pointer-events-none fixed inset-x-4 bottom-5 z-50 mx-auto max-w-sm translate-y-4 rounded-xl border border-gold/45 bg-ink-700/95 px-4 py-2.5 text-center font-mono-tech text-xs text-gold-light opacity-0 shadow-2xl transition-all duration-200"></div>
 
   <script>
   (function () {
@@ -221,11 +227,11 @@
 
     const T = {
       en: {
-        navDoctor: "Phone Doctor", navBook: "Book repair", navMine: "My repairs", ctaBook: "Book repair", langBtn: "മല",
+        navDoctor: "Phone Doctor", navBook: "Book repair", navMine: "My repairs", ctaBook: "Book repair", langBtn: "മലയാളം", ecoHome: "T FIX® Home", ecoRepair: "Repair Lab", footPlace: "Kalamassery, Kochi.", call: "Call", devDetails: "This phone's details (sent with your booking)", devScreen: "screen", devCores: "cores", devRam: "RAM", devTouch: "{n}-finger touch",
         h1a: "Phone acting up?", h1b: "Check it in 2 minutes.",
         heroSub: "The T FIX® Phone Doctor tests your screen, touch, speaker, mic, camera, charging and sensors right here in your browser — then book the repair in one tap.",
         ctaDoctor: "Start Phone Doctor", ctaSkip: "Skip — book a repair", heroNote: "Same mobile number as CLUTCHPRINT · repairs earn CLUTCH Rewards too",
-        pillOpen: "T FIX® REPAIR LAB · OPEN TILL {c}", pillClosed: "T FIX® REPAIR LAB · CLOSED · OPENS {when}", today: "today", tomorrow: "tomorrow",
+        pillOpen: "OPEN NOW · TILL {c}", pillClosed: "CLOSED · OPENS {when}", today: "today", tomorrow: "tomorrow",
         docEyebrow: "T FIX® PHONE DOCTOR · BETA", docTitle: "Self-check on this phone",
         docSub: "Open this page on the phone you want to check. Tap each test. Nothing is uploaded until you book — camera and mic are only used during their test.",
         start: "Start", again: "Again", yes: "Yes", no: "No", skip: "Skip", done: "Done", next: "Next", bad: "I see spots / lines",
@@ -269,11 +275,11 @@
         st_ready: "Ready — come and collect", st_collected: "Collected. Thank you!", st_cancelled: "Cancelled",
         quote: "Estimate {a}", final: "Final {a}", paid: "paid", earned: "+₹{r} rewards", copyLink: "Copy link", linkCopied: "Link copied — open it on any phone to track this repair",
         rwAvail: "available", rwHow: "Every ₹100 you spend on prints or repairs earns ₹5. Use it at the T FIX® counter.",
-        visitH: "Pipeline Road, Kalamassery", visitP: "South Pipeline Road, CUSAT PO, Kalamassery 682022 · Open daily till 9:30 PM", directions: "Directions",
+        visitH: "Pipeline Road, Kalamassery", visitP: "South Pipeline Road, CUSAT PO, Kalamassery 682022", monSat: "Mon–Sat", sun: "Sun", directions: "Directions",
         waMsg: "Hi T FIX® CUSAT, I have a question about a repair."
       },
       ml: {
-        navDoctor: "ഫോൺ ഡോക്ടർ", navBook: "റിപ്പയർ ബുക്ക്", navMine: "എന്റെ റിപ്പയറുകൾ", ctaBook: "റിപ്പയർ ബുക്ക് ചെയ്യൂ", langBtn: "EN",
+        navDoctor: "ഫോൺ ഡോക്ടർ", navBook: "റിപ്പയർ ബുക്ക്", navMine: "എന്റെ റിപ്പയറുകൾ", ctaBook: "റിപ്പയർ ബുക്ക് ചെയ്യൂ", langBtn: "English", ecoHome: "T FIX® ഹോം", ecoRepair: "റിപ്പയർ ലാബ്", footPlace: "കളമശ്ശേരി, കൊച്ചി.", call: "വിളിക്കൂ", devDetails: "ഈ ഫോണിന്റെ വിവരങ്ങൾ (ബുക്കിംഗിനൊപ്പം അയയ്ക്കും)", devScreen: "സ്ക്രീൻ", devCores: "കോർ", devRam: "RAM", devTouch: "{n} വിരൽ ടച്ച്",
         h1a: "ഫോണിന് പ്രശ്നമുണ്ടോ?", h1b: "2 മിനിറ്റിൽ പരിശോധിക്കൂ.",
         heroSub: "T FIX® ഫോൺ ഡോക്ടർ നിങ്ങളുടെ സ്ക്രീൻ, ടച്ച്, സ്പീക്കർ, മൈക്ക്, ക്യാമറ, ചാർജിംഗ്, സെൻസറുകൾ എന്നിവ ബ്രൗസറിൽ തന്നെ പരിശോധിക്കും — പിന്നെ ഒറ്റ ടാപ്പിൽ റിപ്പയർ ബുക്ക് ചെയ്യാം.",
         ctaDoctor: "ഫോൺ ഡോക്ടർ തുടങ്ങൂ", ctaSkip: "നേരിട്ട് റിപ്പയർ ബുക്ക് ചെയ്യൂ", heroNote: "CLUTCHPRINT-ലെ അതേ മൊബൈൽ നമ്പർ · റിപ്പയറിനും CLUTCH Rewards",
@@ -319,7 +325,7 @@
         st_ready: "റെഡി — വന്ന് വാങ്ങിക്കോളൂ", st_collected: "വാങ്ങി. നന്ദി!", st_cancelled: "റദ്ദാക്കി",
         quote: "എസ്റ്റിമേറ്റ് {a}", final: "അന്തിമം {a}", paid: "അടച്ചു", earned: "+₹{r} റിവാർഡ്", copyLink: "ലിങ്ക് കോപ്പി", linkCopied: "ലിങ്ക് കോപ്പി ചെയ്തു — ഏത് ഫോണിലും തുറന്ന് റിപ്പയർ നോക്കാം",
         rwAvail: "ലഭ്യം", rwHow: "പ്രിന്റിനോ റിപ്പയറിനോ ചെലവാക്കുന്ന ഓരോ ₹100-നും ₹5. T FIX® കൗണ്ടറിൽ ഉപയോഗിക്കാം.",
-        visitH: "പൈപ്പ്‌ലൈൻ റോഡ്, കളമശ്ശേരി", visitP: "സൗത്ത് പൈപ്പ്‌ലൈൻ റോഡ്, CUSAT PO, കളമശ്ശേരി 682022 · ദിവസവും രാത്രി 9:30 വരെ", directions: "വഴി",
+        visitH: "പൈപ്പ്‌ലൈൻ റോഡ്, കളമശ്ശേരി", visitP: "സൗത്ത് പൈപ്പ്‌ലൈൻ റോഡ്, CUSAT PO, കളമശ്ശേരി 682022", monSat: "തിങ്കൾ–ശനി", sun: "ഞായർ", directions: "വഴി",
         waMsg: "ഹായ് T FIX® CUSAT, ഒരു റിപ്പയറിനെ കുറിച്ച് ചോദിക്കാനുണ്ട്."
       }
     };
@@ -370,13 +376,13 @@
     function card(test) {
       const r = results[test.key], ok = !test.need || test.need();
       const body = el("div", { class: "mt-2 space-y-2", "data-body": test.key });
-      const status = el("span", { class: "font-mono-tech text-[11px] " + (r ? "t-" + r.result : "text-zinc-500"), text: r ? ICON[r.result] + " " + (r.detail || r.result) : (ok ? "" : t("notAvail")) });
-      const btn = el("button", { type: "button", class: "rounded-lg border border-[#d4af37]/50 bg-[#d4af37]/15 px-3 py-1.5 text-xs font-bold text-[#f3d97d] hover:bg-[#d4af37]/25 disabled:opacity-40", text: r ? t("again") : t("start") });
+      const status = el("span", { class: "font-mono-tech text-xs " + (r ? "t-" + r.result : "text-zinc-500"), text: r ? ICON[r.result] + " " + (r.detail || r.result) : (ok ? "" : t("notAvail")) });
+      const btn = el("button", { type: "button", class: "test-btn", text: r ? t("again") : t("start") });
       if (!ok) { btn.disabled = true; if (!r) results[test.key] = undefined; }
       btn.addEventListener("click", () => { body.replaceChildren(); test.run(body); });
       return el("div", { class: "glass rounded-xl p-3.5" },
         el("div", { class: "flex items-start justify-between gap-3" },
-          el("div", { class: "min-w-0" }, el("p", { class: "text-sm font-bold text-white", text: t(test.title) }), el("p", { class: "text-[11px] leading-relaxed text-zinc-400", text: t(test.desc) })),
+          el("div", { class: "min-w-0" }, el("p", { class: "text-sm font-bold text-white", text: t(test.title) }), el("p", { class: "text-xs leading-relaxed text-zinc-400", text: t(test.desc) })),
           btn),
         el("div", { class: "mt-1" }, status), body);
     }
@@ -444,7 +450,7 @@
       askSimple(body, "speaker", "heard", "notHeard", "tone heard", "no sound", () => ctx.close());
     }
     async function testMic(body) {
-      const m = el("div", { class: "meter" }, el("div")), label = el("p", { class: "font-mono-tech text-[11px] text-zinc-400", text: t("listening") }); body.append(m, label);
+      const m = el("div", { class: "meter" }, el("div")), label = el("p", { class: "font-mono-tech text-xs text-zinc-400", text: t("listening") }); body.append(m, label);
       let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { setResult("mic", "skip", "permission not given"); return; }
       const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC(), an = ctx.createAnalyser(); an.fftSize = 512;
       ctx.createMediaStreamSource(stream).connect(an); const buf = new Uint8Array(an.fftSize); let peak = 0; const t0 = performance.now();
@@ -471,7 +477,7 @@
     async function testCharge(body) {
       let b; try { b = await navigator.getBattery(); } catch (e) { setResult("charge", "skip", "not available"); return; }
       if (b.charging) { setResult("charge", "pass", "already charging"); return; }
-      const label = el("p", { class: "font-mono-tech text-[11px] text-zinc-300" }); body.append(label);
+      const label = el("p", { class: "font-mono-tech text-xs text-zinc-300" }); body.append(label);
       let s = 30; label.textContent = t("waitingPlug", { s });
       const done = ok => { clearInterval(iv); b.removeEventListener("chargingchange", on); setResult("charge", ok ? "pass" : "fail", ok ? "started charging" : "no charging in 30s"); };
       const on = () => { if (b.charging) done(true); }; b.addEventListener("chargingchange", on);
@@ -480,7 +486,7 @@
     function testVibra(body) { navigator.vibrate([400, 150, 400]); askSimple(body, "vibra", "vibrated", "noVibra", "vibrated", "no vibration"); }
     async function testMotion(body) {
       if (typeof DeviceMotionEvent.requestPermission === "function") { try { if (await DeviceMotionEvent.requestPermission() !== "granted") { setResult("motion", "skip", "permission not given"); return; } } catch (e) { setResult("motion", "skip", "permission not given"); return; } }
-      const label = el("p", { class: "font-mono-tech text-[11px] text-zinc-300", text: "…" }); body.append(label);
+      const label = el("p", { class: "font-mono-tech text-xs text-zinc-300", text: "…" }); body.append(label);
       let n = 0, min = Infinity, max = -Infinity;
       const on = e => { const a = e.accelerationIncludingGravity || e.acceleration; if (!a || a.x == null) return; n++; const v = a.x + a.y + a.z; min = Math.min(min, v); max = Math.max(max, v); label.textContent = n + " readings"; };
       addEventListener("devicemotion", on);
@@ -496,6 +502,18 @@
       return d;
     }
     let DEVICE = {};
+    // Plain-language summary of what the browser reports (the raw values go with the booking unchanged).
+    function deviceLine(d) {
+      const parts = [];
+      if (d.model) parts.push(d.model);
+      if (d.platform && d.platform.trim()) parts.push(d.platform.trim());
+      if (d.screen) parts.push(t("devScreen") + " " + d.screen);
+      if (d.cores) parts.push(d.cores + " " + t("devCores"));
+      if (d.memory) parts.push(t("devRam") + " ≈ " + String(d.memory).replace("+", ""));
+      if (d.network) parts.push(String(d.network).toUpperCase());
+      if (d.touch_points) parts.push(t("devTouch", { n: d.touch_points }));
+      return parts.join(" · ");
+    }
 
     /* ---------------- booking ---------------- */
     const DEVICES = ["phone", "laptop", "tablet", "other"];
@@ -556,14 +574,14 @@
         const s = cache[o.code], st = s ? s.status : "requested", good = st === "ready" || st === "collected";
         const money = s ? [s.quote != null && s.final_amount == null ? t("quote", { a: rupee(s.quote) }) : "", s.final_amount != null ? t("final", { a: rupee(s.final_amount) }) + (s.paid ? " · " + t("paid") : "") : "",
           s.rewards && s.rewards.order_reward > 0 ? t("earned", { r: s.rewards.order_reward }) : ""].filter(Boolean).join(" · ") : "";
-        return el("div", { class: "rounded-xl border border-[#d4af37]/25 bg-black/30 p-3" },
+        return el("div", { class: "rounded-xl border border-gold/25 bg-black/30 p-3" },
           el("div", { class: "flex items-center justify-between gap-2" },
             el("span", { class: "font-mono-tech text-xl font-bold text-white", text: "#" + o.code }),
-            el("span", { class: "rounded px-2 py-0.5 font-mono-tech text-[10px] font-semibold " + (good ? "bg-emerald-500/20 text-emerald-300" : st === "cancelled" ? "bg-red-500/20 text-red-300" : "bg-[#d4af37]/20 text-[#f3d97d]"), text: t("st_" + st) })),
+            el("span", { class: "rounded px-2 py-0.5 font-mono-tech text-xs font-semibold " + (good ? "bg-emerald-500/20 text-emerald-300" : st === "cancelled" ? "bg-red-500/20 text-red-300" : "bg-gold/20 text-gold-light"), text: t("st_" + st) })),
           s ? el("p", { class: "mt-1 text-xs text-zinc-300", text: [s.brand, s.model].filter(Boolean).join(" ") + (s.issues.length ? " · " + s.issues.map(i => t("is_" + i)).join(", ") : "") }) : null,
-          money ? el("p", { class: "mt-1 font-mono-tech text-[11px] text-[#f3d97d]", text: money }) : null,
-          s && s.note ? el("p", { class: "mt-1 text-[11px] text-zinc-400", text: s.note }) : null,
-          el("button", { type: "button", class: "mt-2 rounded border border-white/15 px-2 py-0.5 font-mono-tech text-[11px] text-zinc-300 hover:bg-white/10", text: t("copyLink"),
+          money ? el("p", { class: "mt-1 font-mono-tech text-xs text-gold-light", text: money }) : null,
+          s && s.note ? el("p", { class: "mt-1 text-xs text-zinc-400", text: s.note }) : null,
+          el("button", { type: "button", class: "ghost-btn mt-2 rounded-lg px-3 font-mono-tech text-xs", text: t("copyLink"),
             onclick: async () => { try { await navigator.clipboard.writeText(link(o)); toast(t("linkCopied")); } catch (e) { prompt("Copy:", link(o)); } } }));
       }));
       const withR = list.map(o => cache[o.code]).find(s => s && s.rewards);
@@ -576,10 +594,10 @@
       document.documentElement.lang = lang;
       $$("[data-i18n]").forEach(n => { n.textContent = t(n.dataset.i18n); });
       $$("[data-i18n-ph]").forEach(n => { n.placeholder = t(n.dataset.i18nPh); });
-      $("#lang-btn").textContent = t("langBtn"); $("#lang-btn").setAttribute("aria-label", lang === "en" ? "മലയാളം" : "English");
+      $("#lang-btn").textContent = t("langBtn"); $("#lang-btn").setAttribute("aria-label", lang === "en" ? "Switch language to Malayalam" : "ഭാഷ ഇംഗ്ലീഷിലേക്ക് മാറ്റുക");
       $("#wa-link").href = "https://wa.me/" + SHOP.whatsapp + "?text=" + encodeURIComponent(t("waMsg"));
       hours(); renderDoctor(); chips(); renderMine();
-      $("#device-info").textContent = Object.entries(DEVICE).filter(([, v]) => v !== "" && v != null).map(([k, v]) => k.replace("_", " ") + ": " + v).join(" · ") || "…";
+      $("#device-info").textContent = deviceLine(DEVICE) || "…";
     }
     $("#lang-btn").addEventListener("click", () => { lang = lang === "en" ? "ml" : "en"; try { localStorage.setItem("tfix-print-lang", lang); } catch (e) {} applyLang(); });
     $("#book-btn").addEventListener("click", book);

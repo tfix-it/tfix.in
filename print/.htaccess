@@ -8,6 +8,10 @@ Options -Indexes
   <FilesMatch "\.(svg|png|jpe?g|woff2|ico)$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
+  # Third-party libraries in assets/vendor never change under the same name: keep them a month.
+  <FilesMatch "\.min\.js$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
 </IfModule>
 
 # Ready alerts: the service worker must always be fresh; the app manifest needs its type.

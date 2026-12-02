@@ -25,11 +25,11 @@ window.CPTools = (() => {
 
     { id: "compress", cat: "Optimise", icon: "compress", title: "Compress PDF", desc: "Make a large PDF smaller." },
     { id: "resize", cat: "Optimise", icon: "resize", title: "Change paper size", desc: "Fit pages to A4, A3, Letter or Legal." },
-    { id: "blankclean", cat: "Optimise", icon: "scan", title: "Remove blank pages", desc: "Find empty pages and remove them." },
-    { id: "scanpdf", cat: "Optimise", icon: "scan", title: "Clean up a scan", desc: "Whiter background, darker text — clearer B&W prints." },
+    { id: "blankclean", cat: "Optimise", icon: "fileX", title: "Remove blank pages", desc: "Find empty pages and remove them." },
+    { id: "scanpdf", cat: "Optimise", icon: "sparkle", title: "Clean up a scan", desc: "Whiter background, darker text — clearer B&W prints." },
 
     { id: "img2pdf", cat: "Convert", icon: "image", title: "Photos to PDF", desc: "Turn photos into one A4 PDF." },
-    { id: "pdf2jpg", cat: "Convert", icon: "image", title: "PDF to JPG", desc: "Save PDF pages as images." },
+    { id: "pdf2jpg", cat: "Convert", icon: "fileImage", title: "PDF to JPG", desc: "Save PDF pages as images." },
     { id: "grayscale", cat: "Convert", icon: "grayscale", title: "Make it B&W", desc: "Turn a colour PDF into black & white." },
 
     { id: "nup", cat: "Print Preparation", icon: "grid", title: "Pages per sheet", desc: "Put 2, 4 or 6 pages on one sheet to save paper." },
@@ -42,8 +42,8 @@ window.CPTools = (() => {
 
     { id: "passport", cat: "Photo Studio", icon: "passport", title: "Passport photos", desc: "35×45 mm and more, many on one sheet, with cut lines." },
     { id: "idcard", cat: "Photo Studio", icon: "idcard", title: "ID card copy", desc: "Front and back on one A4 page, real size." },
-    { id: "photogrid", cat: "Photo Studio", icon: "grid", title: "Photo sheet", desc: "2 to 9 photos on one A4 sheet." },
-    { id: "imgcrop", cat: "Photo Studio", icon: "crop", title: "Crop & resize photo", desc: "Crop, resize and check print quality." },
+    { id: "photogrid", cat: "Photo Studio", icon: "photos", title: "Photo sheet", desc: "2 to 9 photos on one A4 sheet." },
+    { id: "imgcrop", cat: "Photo Studio", icon: "portrait", title: "Crop & resize photo", desc: "Crop, resize and check print quality." },
     { id: "camera", cat: "Photo Studio", icon: "camera", title: "Scan with camera", desc: "Photograph pages and clean them up for printing." }
   ];
 
@@ -181,6 +181,49 @@ window.CPTools = (() => {
   }
 
   /* ================= UI RENDERING ================= */
+  /* Tool names and descriptions come from i18n.js (tool_<id>_t / _d); the English here is the fallback. */
+  const toolTitle = item => { const k = "tool_" + item.id + "_t", v = deps.t(k); return v === k ? item.title : v; };
+  const toolDesc = item => { const k = "tool_" + item.id + "_d", v = deps.t(k); return v === k ? item.desc : v; };
+  const CAT_KEY = { "Organise": "catOrganise", "Optimise": "catOptimise", "Convert": "catConvert", "Print Preparation": "catPrint", "Photo Studio": "catPhoto" };
+
+  /* Malayalam inside a tool: every text node, placeholder, label and option that matches the
+     phrasebook (window.CPI18N_TOOLS_ML) is swapped, including messages added later (errors, results). */
+  const isMl = () => document.documentElement.lang === "ml";
+  function mlText(str) {
+    const book = window.CPI18N_TOOLS_ML;
+    if (!book || !str) return null;
+    const trimmed = str.trim();
+    if (!trimmed) return null;
+    if (Object.prototype.hasOwnProperty.call(book.exact, trimmed)) return str.replace(trimmed, book.exact[trimmed]);
+    for (const [re, out] of book.rules) if (re.test(trimmed)) return str.replace(trimmed, trimmed.replace(re, out));
+    return null;
+  }
+  function translateTree(root) {
+    if (!isMl() || !root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(n => { const v = mlText(n.nodeValue); if (v != null) n.nodeValue = v; });
+    if (root.querySelectorAll) root.querySelectorAll("[placeholder],[aria-label]").forEach(e => {
+      ["placeholder", "aria-label"].forEach(a => { const v = mlText(e.getAttribute(a) || ""); if (v != null) e.setAttribute(a, v); });
+    });
+  }
+  let mlObserver = null;
+  function watchWorkspace(host) {
+    if (mlObserver || !window.MutationObserver) return;
+    mlObserver = new MutationObserver(muts => {
+      if (!isMl()) return;
+      muts.forEach(m => {
+        if (m.type === "characterData") { const v = mlText(m.target.nodeValue); if (v != null) m.target.nodeValue = v; }
+        m.addedNodes && m.addedNodes.forEach(n => {
+          if (n.nodeType === 3) { const v = mlText(n.nodeValue); if (v != null) n.nodeValue = v; }
+          else if (n.nodeType === 1) translateTree(n);
+        });
+      });
+    });
+    mlObserver.observe(host, { childList: true, subtree: true, characterData: true });
+  }
+
   function renderDirectory() {
     const { $, el, icon, t } = deps;
     const cats = [
@@ -205,7 +248,7 @@ window.CPTools = (() => {
     const q = state.search.trim().toLowerCase();
     const list = TOOL_CATALOG.filter(item =>
       (state.cat === "All" || item.cat === state.cat) &&
-      (!q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q))
+      (!q || [item.title, item.desc, item.cat, toolTitle(item), toolDesc(item), t(CAT_KEY[item.cat] || "")].some(x => String(x).toLowerCase().includes(q)))
     );
 
     if (!list.length) {
@@ -230,11 +273,11 @@ window.CPTools = (() => {
       },
         el("div", { class: "tool-card-top" },
           el("div", { class: "tool-icon-box" }, icon(item.icon, 19)),
-          el("span", { class: "badge badge-neutral", text: item.cat })
+          el("span", { class: "badge badge-neutral", text: t(CAT_KEY[item.cat] || "catAll") })
         ),
         el("div", {},
-          el("h3", { class: "tool-title", text: item.title }),
-          el("p", { class: "tool-desc", text: item.desc })
+          el("h3", { class: "tool-title", text: toolTitle(item) }),
+          el("p", { class: "tool-desc", text: toolDesc(item) })
         )
       )
     ));
@@ -401,7 +444,7 @@ window.CPTools = (() => {
           el("div", {}, el("label", { class: "field-label", text: "Source PDF" }), fIn),
           el("div", {}, el("label", { class: "field-label", text: def.id === "extract" ? "Pages to Extract" : "Pages to Delete" }), rangeIn)
         ),
-        el("button", { type: "button", class: "btn btn-primary", style: "margin-top:14px;", text: def.title, onclick: () => exec(async () => {
+        el("button", { type: "button", class: "btn btn-primary", style: "margin-top:14px;", text: toolTitle(def), onclick: () => exec(async () => {
           const f = fIn.files[0]; if (!f) throw new Error("Please select a PDF file.");
           const L = await loadPdfLib();
           const { doc, signed } = await loadPdfAndCheckSig(f, L);
@@ -506,7 +549,7 @@ window.CPTools = (() => {
           el("div", {}, el("label", { class: "field-label", text: "Source PDF" }), fIn),
           def.id === "compress" ? el("div", {}, el("label", { class: "field-label", text: "Compression Profile" }), preset) : null
         ),
-        el("button", { type: "button", class: "btn btn-primary", style: "margin-top:14px;", text: def.title, onclick: () => exec(async () => {
+        el("button", { type: "button", class: "btn btn-primary", style: "margin-top:14px;", text: toolTitle(def), onclick: () => exec(async () => {
           const f = fIn.files[0]; if (!f) throw new Error("Please select a PDF file.");
           const rawBytes = new Uint8Array(await f.arrayBuffer());
           const origLen = rawBytes.length;
@@ -734,7 +777,7 @@ window.CPTools = (() => {
           el("div", {}, el("label", { class: "field-label", text: def.id === "camera" ? "Capture / Choose Document Photos" : "Select JPG / PNG Images" }), inp),
           el("div", {}, el("label", { class: "field-label", text: "Output PDF Name" }), outName)
         ),
-        camArea,
+        ...(camArea ? [camArea] : []),
         el("div", { style: "display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;" },
           el("label", { style: "display:inline-flex;align-items:center;gap:8px;min-height:44px;" }, scanChk, el("span", { text: "Clean B&W contrast filter (Scan look)" })),
           el("label", { style: "display:inline-flex;align-items:center;gap:8px;min-height:44px;" }, marginChk, el("span", { text: "10 mm safe page margin" }))
@@ -921,7 +964,7 @@ window.CPTools = (() => {
           el("div", {}, el("label", { class: "field-label", text: def.id === "numbers" ? "Start Page Number" : "Watermark Text" }), paramIn),
           el("div", {}, el("label", { class: "field-label", text: def.id === "numbers" ? "Placement" : "Opacity" }), posSel)
         ),
-        el("button", { type: "button", class: "btn btn-primary", style: "margin-top:14px;", text: def.title, onclick: () => exec(async () => {
+        el("button", { type: "button", class: "btn btn-primary", style: "margin-top:14px;", text: toolTitle(def), onclick: () => exec(async () => {
           const f = fIn.files[0]; if (!f) throw new Error("Please select a PDF file.");
           const L = await loadPdfLib();
           const { doc, signed } = await loadPdfAndCheckSig(f, L);
@@ -1173,17 +1216,19 @@ window.CPTools = (() => {
         el("div", { style: "display:flex;align-items:center;gap:10px;" },
           el("div", { class: "tool-icon-box" }, icon(def.icon, 20)),
           el("div", {},
-            el("h3", { class: "tool-title", text: def.title }),
-            el("p", { class: "tool-desc", text: def.desc })
+            el("h3", { class: "tool-title", text: toolTitle(def) }),
+            el("p", { class: "tool-desc", text: toolDesc(def) })
           )
         ),
-        el("span", { class: "badge badge-gold", text: "Processed locally in browser" })
+        el("span", { class: "badge badge-blue", text: "Processed locally in browser" })
       ),
       body,
       statusBox,
       sigBox,
       outHost
     );
+    translateTree(host);
+    watchWorkspace(host);
   }
 
   function init(injectedDeps) {
