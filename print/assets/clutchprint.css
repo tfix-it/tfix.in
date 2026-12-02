@@ -1241,8 +1241,8 @@ details.bulk-box[open] > summary.bulk-head { margin-bottom: 12px; }
 /* payment choice (online payment offered by the server) */
 .pay-choice { margin: 14px 0 0; padding: 12px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-md); display: grid; gap: 8px; }
 .pay-choice legend { padding: 0 6px; }
-.pay-opt { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-primary); cursor: pointer; }
-.pay-opt input { accent-color: var(--gold-primary); width: 18px; height: 18px; }
+.pay-opt { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 0; font-size: 14px; color: var(--text-primary); cursor: pointer; }
+.pay-opt input { accent-color: var(--gold-primary); width: 20px; height: 20px; flex-shrink: 0; margin: 0; }
 .pay-opt input:disabled + span { color: var(--text-secondary); text-decoration: line-through; }
 
 /* ---- Brand pass (Dec 2026): black / gold / blue / white, one look on all T FIX® sites ---- */
