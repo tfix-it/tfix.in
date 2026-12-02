@@ -1,7 +1,9 @@
 # What is already known about T FIX® (use as context; confirm anything decisive with the user)
 
 **Brand**: T FIX® CUSAT — a brand focused on technical troubleshooting in hardware and software:
-it provides solutions for its customers (never expand "T" as "Trouble & Tech"). T FIX® is stated by the owner to be a registered
+it provides solutions for its customers (never expand "T" as "Trouble & Tech"). The ▽ T emblem also
+represents the triangle shape of the shop and carries an occult (esoteric) belief of the owner — keep the
+mark unchanged; mention the shop-shape story only if useful, the occult meaning only if the owner asks. T FIX® is stated by the owner to be a registered
 trademark (get the registration number and classes before citing). Gold ▽ identity; brand rules in
 `print/BRAND.md`.
 

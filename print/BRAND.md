@@ -7,6 +7,11 @@ Source: owner's finalized brief. Keep wording exactly as written unless the owne
 - **Brand:** T FIX® CUSAT — T FIX is a registered trademark: **always write T FIX®** (with ®).
 - **What T FIX® means:** technical troubleshooting for hardware and software — we provide solutions for our customers.
   Never expand the "T" as "Trouble and Tech" (or anything else); use "Tech troubleshooting" / "Hardware & software solutions".
+- **The ▽ / T emblem** has two more meanings from the owner:
+  1. it represents the **triangle shape of the shop** itself;
+  2. it carries an **occult (esoteric) belief** that matters to the owner.
+  Keep the inverted-triangle T mark exactly as it is (logo, ▽ lattice background, standee). Don't explain
+  the occult meaning on public pages unless the owner asks for it.
 - **Address:** South Pipeline Road, CUSAT PO, Kalamassery 682022 — "Pipeline Road, Kalamassery".
 - **Hours:** open daily till 9:30 PM (Mon–Sat 8:30 AM–9:30 PM, Sun 9:30 AM–9:30 PM).
 - **URL:** print.tfix.in · main site tfix.in
