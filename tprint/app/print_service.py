@@ -1,6 +1,7 @@
 """One durable print gate shared by Android, web, auto-print and MCP."""
 from pathlib import Path
-from . import db, config, printing
+from uuid import uuid4
+from . import db, config, nup, printing
 
 class PrintBlocked(ValueError):
     pass
@@ -70,14 +71,39 @@ def submit(job_id: int, printer_name: str, actor: str = 'staff', auto: bool = Fa
         conn.execute('INSERT INTO print_dispatches VALUES(?,?,?,?,?,?)',
                      (job_id, printer_name, actor, 'dispatching', db.now(), db.now()))
         conn.execute("UPDATE jobs SET status='printing', auto_printed=?, updated_at=? WHERE id=?", (int(auto), db.now(), job_id))
+    print_path, orientation = str(path), job.get('orientation', 'portrait')
+    duplex_edge, pages_range = job.get('duplex_edge', 'long'), job.get('pages_range', '')
+    pps = int(job.get('pages_per_sheet') or 1)
+    nup_path = None
+    if pps > 1:
+        # SumatraPDF cannot print N pages per sheet: lay the chosen pages out on sheets first and print
+        # that file as an ordinary job (range already applied, sheet already the right way up).
+        nup_path = path.with_name(f'.nup-{job_id}-{uuid4().hex}.pdf')
+        try:
+            layout = nup.make_nup(str(path), str(nup_path), pps, job.get('paper_size', 'A4'), pages_range)
+        except Exception as exc:
+            nup_path.unlink(missing_ok=True)
+            # Nothing reached Windows: release the claim so staff can print it another way.
+            with db.get_conn() as conn:
+                conn.execute('DELETE FROM print_dispatches WHERE job_id=?', (job_id,))
+                conn.execute("UPDATE jobs SET status='queued', auto_printed=?, updated_at=? WHERE id=?",
+                             (job['auto_printed'], db.now(), job_id))
+            raise PrintBlocked(f'Could not put {pps} pages on each sheet ({exc}). Nothing was printed.') from exc
+        print_path, orientation, pages_range = str(nup_path), 'portrait', ''
+        if layout['turned']:
+            # pages are turned a quarter turn on the sheet: swap the flip edge so the back reads the right way up
+            duplex_edge = 'short' if duplex_edge != 'short' else 'long'
     try:
-        printing.print_pdf(str(path), printer_name, bool(job['doubleside']), job['copies'],
-            orientation=job.get('orientation', 'portrait'), duplex_edge=job.get('duplex_edge','long'),
-            pages_range=job.get('pages_range',''), scale_mode=job.get('scale_mode','fit'))
+        printing.print_pdf(print_path, printer_name, bool(job['doubleside']), job['copies'],
+            orientation=orientation, duplex_edge=duplex_edge,
+            pages_range=pages_range, scale_mode=job.get('scale_mode','fit'))
     except Exception as exc:
         with db.get_conn() as conn:
             conn.execute("UPDATE print_dispatches SET state='uncertain', updated_at=? WHERE job_id=?", (db.now(), job_id))
         raise PrintBlocked('Print outcome uncertain. Check Windows queue and physical output before staff recovery.') from exc
+    finally:
+        if nup_path is not None:
+            nup_path.unlink(missing_ok=True)   # SumatraPDF has spooled it by the time it exits
     with db.get_conn() as conn:
         conn.execute("UPDATE print_dispatches SET state='submitted', updated_at=? WHERE job_id=?", (db.now(), job_id))
     return db.get_job(job_id)
