@@ -87,7 +87,7 @@ function db(): PDO
 
 function ensure_schema(PDO $pdo): void
 {
-    $flag = data_dir() . '/.schema-v7';
+    $flag = data_dir() . '/.schema-v8';
     if (is_file($flag)) {
         return;
     }
@@ -310,8 +310,22 @@ function ensure_schema(PDO $pdo): void
         result VARCHAR(60) NOT NULL,
         created_at DATETIME NOT NULL
     )$tail");
+    // v8: customers claim CLUTCH Rewards before paying. reward_paise is held on the order
+    // (reward_state 'held'), becomes a redemption when the order is paid ('used'), or is given back
+    // when the order is cancelled / never paid ('released'). One redemption per order at most.
+    foreach (["ALTER TABLE orders ADD COLUMN reward_paise INT NOT NULL DEFAULT 0",
+              "ALTER TABLE orders ADD COLUMN reward_state VARCHAR(10) NOT NULL DEFAULT ''",
+              'ALTER TABLE reward_redemptions ADD COLUMN order_id INT NULL'] as $sql) {
+        try {
+            $pdo->exec($sql);
+        } catch (PDOException $e) {
+            // column already there
+        }
+    }
     foreach (['CREATE INDEX idx_orders_feed ON orders (status, pay_mode, payment_status)',
-              'CREATE INDEX idx_payments_order ON payments (order_id)'] as $sql) {
+              'CREATE INDEX idx_payments_order ON payments (order_id)',
+              'CREATE INDEX idx_orders_reward ON orders (phone, reward_state)',
+              'CREATE UNIQUE INDEX idx_redeem_order ON reward_redemptions (order_id)'] as $sql) {
         try {
             $pdo->exec($sql);
         } catch (PDOException $e) {
@@ -484,13 +498,18 @@ function rewards_for(string $phone): array
     $st = $pdo->prepare('SELECT COALESCE(SUM(amount), 0) FROM reward_redemptions WHERE phone = ?');
     $st->execute([$phone]);
     $redeemed = (float)$st->fetchColumn();
+    // Claimed on an order that isn't paid yet: not spent, but not available again either.
+    $st = $pdo->prepare("SELECT COALESCE(SUM(reward_paise), 0) FROM orders WHERE phone = ? AND reward_state = 'held'");
+    $st->execute([$phone]);
+    $held = ((int)$st->fetchColumn()) / 100;
     $into = fmod(round($spent, 2), REWARD_STEP);
     return [
         'phone' => masked_phone($phone),
         'spent' => round($spent, 2),
         'earned' => round($earned, 2),
         'redeemed' => round($redeemed, 2),
-        'balance' => round(max(0, $earned - $redeemed), 2),
+        'held' => round($held, 2),
+        'balance' => round(max(0, $earned - $redeemed - $held), 2),
         'step' => REWARD_STEP,
         'per_step' => REWARD_PER_STEP,
         'next_in' => round(REWARD_STEP - $into, 2),
@@ -524,6 +543,9 @@ function credit_order(int $orderId): void
         if ((int)$f['paid'] === 1 && $f['error'] === null && $f['cost'] !== null) {
             $amount += (float)$f['cost'];
         }
+    }
+    if (($o['reward_state'] ?? '') === 'used') {
+        $amount -= ((int)$o['reward_paise']) / 100;   // paid with rewards: not new spend
     }
     $amount = round($amount, 2);
     if ($amount <= 0) {
@@ -1215,6 +1237,11 @@ function payment_record(int $orderId, array $p, string $source): string
                        WHERE id = ? AND payment_status <> 'paid'")
             ->execute([(int)$p['amount'], now(), $pid, now(), $orderId]);
         $pdo->prepare("UPDATE payment_checkouts SET status = 'paid', updated_at = ? WHERE order_id = ?")->execute([now(), $orderId]);
+        // Rewards claimed for this order are now spent. (If the hold had lapsed, the discount was still
+        // given by the checkout amount, so it is taken again here.)
+        $pdo->prepare("UPDATE orders SET reward_state = 'held' WHERE id = ? AND reward_state = 'released' AND reward_paise > 0")
+            ->execute([$orderId]);
+        reward_use_hold($orderId);
         $pdo->commit();
         return 'paid';
     } catch (Throwable $e) {
@@ -1309,7 +1336,169 @@ function public_payment(array $o): array
         'ref' => $o['payment_ref'] ?? null,
         // paid through the earlier add-on (before this payment system): shown as paid, never asked again
         'legacy_ref' => !empty($o['razorpay_payment_id']) ? (string)$o['razorpay_payment_id'] : null,
+        'reward' => public_reward($o),   // CLUTCH Rewards claimed on this order (paise; state held|used)
         'online' => payments_open_for_request(),
         'test' => payments_mode() === 'test',
     ];
+}
+
+/* ---------------- Claiming CLUTCH Rewards before paying ---------------- */
+/*
+ * Proof without SMS: the customer's phone holds the private link (code + token) of an earlier order with
+ * the same mobile number that was paid or collected. Typing someone else's number is not enough.
+ * Rewards claimed on an order are HELD (not spendable twice) until the order is paid, then USED
+ * (a redemption + ledger entry). A cancelled order, or one not paid within REWARD_HOLD_DAYS, gives them back.
+ */
+const REWARD_HOLD_DAYS = 3;
+const REWARD_PAID_STATUSES = ['paid', 'printing', 'ready', 'collected'];
+
+/** Serialise claims per mobile number (MySQL named lock; SQLite already serialises writers). */
+function rewards_lock(string $phone): void
+{
+    if (is_mysql()) {
+        db()->query("SELECT GET_LOCK(" . db()->quote('clutch-rw-' . $phone) . ", 10)");
+    }
+}
+function rewards_unlock(string $phone): void
+{
+    if (is_mysql()) {
+        db()->query("SELECT RELEASE_LOCK(" . db()->quote('clutch-rw-' . $phone) . ")");
+    }
+}
+
+/** True when an order counts as paid for rewards purposes. */
+function order_is_paid(array $o): bool
+{
+    return order_online_paid($o) || in_array($o['status'], REWARD_PAID_STATUSES, true);
+}
+
+/** Give back rewards held on cancelled orders and on orders not paid within REWARD_HOLD_DAYS. */
+function rewards_release_stale(string $phone): void
+{
+    $cut = gmdate('Y-m-d H:i:s', time() - REWARD_HOLD_DAYS * 86400);
+    db()->prepare("UPDATE orders SET reward_state = 'released', updated_at = ? WHERE phone = ? AND reward_state = 'held'
+                   AND (status = 'cancelled' OR (created_at < ? AND payment_status <> 'paid'
+                        AND status NOT IN ('paid', 'printing', 'ready', 'collected')))")
+        ->execute([now(), $phone, $cut]);
+}
+
+/**
+ * $proofs: [{code, token}, ...] from the customer's phone. True when one of them is an earlier paid /
+ * collected order of $phone (never the order being paid for).
+ */
+function rewards_proof_ok(string $phone, $proofs, ?int $excludeOrderId = null): bool
+{
+    if (!is_array($proofs)) {
+        return false;
+    }
+    $st = db()->prepare('SELECT * FROM orders WHERE code = ?');
+    foreach (array_slice($proofs, 0, 20) as $p) {
+        $code = strtoupper((string)($p['code'] ?? ''));
+        $token = (string)($p['token'] ?? '');
+        if (!preg_match('/^CP-\d{3,9}$/', $code) || !preg_match('/^[a-f0-9]{32}$/', $token)) {
+            continue;
+        }
+        $st->execute([$code]);
+        $o = $st->fetch();
+        if ($o && hash_equals($o['token_hash'], hash('sha256', $token)) && $o['phone'] === $phone
+            && (int)$o['id'] !== (int)$excludeOrderId && $o['status'] !== 'cancelled' && order_is_paid($o)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** How much of $duePaise the customer's available rewards cover. Online payments keep at least ₹1 to pay. */
+function reward_claim_paise(string $phone, int $duePaise, bool $online): int
+{
+    $avail = (int)round(rewards_for($phone)['balance'] * 100);
+    $use = max(0, min($avail, $duePaise));
+    $rest = $duePaise - $use;
+    if ($online && $rest > 0 && $rest < 100) {   // Razorpay's minimum is ₹1: pay ₹1, or pay nothing at all
+        $use = max(0, $duePaise - 100);
+    }
+    return $use;
+}
+
+/**
+ * The order is paid: its held rewards become a redemption (once). Call inside a transaction.
+ * $capPaise limits it to what the order finally cost (counter orders).
+ */
+function reward_use_hold(int $orderId, ?int $capPaise = null): void
+{
+    $pdo = db();
+    $o = order_by_id($orderId, true);
+    if (!$o || $o['reward_state'] !== 'held' || (int)$o['reward_paise'] <= 0) {
+        return;
+    }
+    $paise = (int)$o['reward_paise'];
+    if ($capPaise !== null) {
+        $paise = max(0, min($paise, $capPaise));
+    }
+    $upd = $pdo->prepare("UPDATE orders SET reward_state = 'used', reward_paise = ?, updated_at = ? WHERE id = ? AND reward_state = 'held'");
+    $upd->execute([$paise, now(), $orderId]);
+    if ($upd->rowCount() !== 1 || $paise <= 0) {
+        return;
+    }
+    $amount = round($paise / 100, 2);
+    $note = 'Used on ' . $o['code'];
+    $pdo->prepare('INSERT INTO reward_redemptions (phone, amount, note, created_at, order_id) VALUES (?, ?, ?, ?, ?)')
+        ->execute([$o['phone'], $amount, $note, now(), $orderId]);
+    ledger_append($o['phone'], 'redeem', $orderId, $amount, -$amount, $note);
+}
+
+/** Give back the rewards held on one order (cancelled, or the customer changed their mind). */
+function reward_release(int $orderId): void
+{
+    db()->prepare("UPDATE orders SET reward_state = 'released', updated_at = ? WHERE id = ? AND reward_state = 'held'")
+        ->execute([now(), $orderId]);
+}
+
+/**
+ * Staff cancelled an order that was already paid (partly or fully) with rewards: the customer gets those
+ * rewards back — a negative redemption plus a 'return' entry in the tamper-evident log (totals still match).
+ * Money paid online is refunded by staff in the Razorpay Dashboard as before.
+ */
+function reward_return_on_cancel(int $orderId): void
+{
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $o = order_by_id($orderId, true);
+        $upd = $pdo->prepare("UPDATE orders SET reward_state = 'returned', updated_at = ? WHERE id = ? AND reward_state = 'used' AND status = 'cancelled'");
+        $upd->execute([now(), $orderId]);
+        if ($o && $upd->rowCount() === 1 && (int)$o['reward_paise'] > 0) {
+            $amount = round(((int)$o['reward_paise']) / 100, 2);
+            $note = 'Returned: ' . $o['code'] . ' cancelled';
+            $pdo->prepare('INSERT INTO reward_redemptions (phone, amount, note, created_at, order_id) VALUES (?, ?, ?, ?, NULL)')
+                ->execute([$o['phone'], -$amount, $note, now()]);
+            ledger_append($o['phone'], 'return', $orderId, -$amount, $amount, $note);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('[tprint rewards] return ' . $orderId . ': ' . get_class($e));
+    }
+}
+
+/** Order total in paise the rewards apply to: online = server quote; counter = the shop's confirmed price. */
+function order_reward_base_paise(array $o): ?int
+{
+    if ($o['pay_mode'] === 'prepaid') {
+        return $o['amount_due_paise'] !== null ? (int)$o['amount_due_paise'] + (int)$o['reward_paise'] : null;
+    }
+    return $o['confirmed_total'] !== null ? (int)round((float)$o['confirmed_total'] * 100) : null;
+}
+
+/** Reward fields for the customer's page and the shop PC. */
+function public_reward(array $o): array
+{
+    $state = (string)($o['reward_state'] ?? '');
+    $paise = in_array($state, ['held', 'used'], true) ? (int)($o['reward_paise'] ?? 0) : 0;
+    if ($paise > 0 && ($o['pay_mode'] ?? '') === 'counter' && $o['confirmed_total'] !== null) {
+        $paise = min($paise, (int)round((float)$o['confirmed_total'] * 100));
+    }
+    return ['paise' => $paise, 'state' => $paise > 0 ? $state : ''];
 }

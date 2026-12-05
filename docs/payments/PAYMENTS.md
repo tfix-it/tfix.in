@@ -126,3 +126,21 @@ orders already paid stay paid and still print).
 Copy the updated `tprint/app/cloud_sync.py` and `tprint/app/print_service.py` to `C:\TPrint\app\`
 (back up the old two files first), then restart T Print. Without this update, paid online orders still
 arrive but wait for staff to mark them paid, like counter orders.
+
+## 8. CLUTCH Rewards claimed before paying
+
+- **Online order:** in Checkout the customer ticks "Use ₹X of my rewards". The server takes the rewards
+  off the amount (Razorpay charges only the rest, at least ₹1) — or, if the rewards cover everything,
+  the order is paid at once and goes straight to the shop PC ("PAID WITH REWARDS").
+- **Pay-at-counter order:** once the shop has confirmed the price, the order page shows "Use my CLUTCH
+  Rewards" before the UPI/counter payment. The job label in T Print shows "REWARDS −₹Y": charge only the
+  rest. If the rewards cover the whole price, T Print marks the job paid by itself.
+- **Who can use them:** only a phone that holds the private link of an earlier **paid** order of the same
+  mobile number. Typing someone's number is not enough. Others use rewards at the counter as before
+  (T Print admin → Rewards → Use).
+- **Held, then used:** claimed rewards are held on the order (not usable twice, also not at the counter),
+  become "used" when the order is paid, and come back if the order is cancelled or not paid within
+  3 days. Cancelling an order already paid with rewards gives them back (a "return" entry in the log).
+- Rewards are earned only on what the customer actually spent (not on the part paid with rewards).
+- The shop PC needs the updated `cloud_sync.py` and `print_service.py` for the labels and the automatic
+  "paid with rewards".

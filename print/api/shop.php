@@ -14,6 +14,7 @@
  *   GET  ?action=rewards&phone=N      CLUTCH Rewards balance + recent history for a mobile number
  *   POST ?action=redeem  (JSON)       {phone, amount, note} use rewards at the counter (staff)
  *   GET  ?action=ledger_verify        check the tamper-evident rewards log (hash chain)
+ *   GET  ?action=reward_claims        open orders where the customer claimed CLUTCH Rewards online
  *   POST ?action=cancel  (JSON)       {order_ids:[...]} or {all_open:true} cancel unfinished orders (staff)
  *   GET  ?action=repairs[&all=1]      repair bookings from repair.tfix.in (open ones by default)
  *   POST ?action=repair_update (JSON) {repair_id, status, quote, final_amount, paid, note}; collected+paid -> rewards
@@ -101,6 +102,7 @@ switch ($action) {
                     'status' => $o['payment_status'],
                     'paid_paise' => $o['paid_paise'] !== null ? (int)$o['paid_paise'] : null,
                     'ref' => $o['payment_ref'],
+                    'reward' => public_reward($o),   // CLUTCH Rewards claimed (paise) — shown on the job label
                 ],
             ];
         }
@@ -209,6 +211,22 @@ switch ($action) {
             if ($costs) {
                 $setTotal->execute([$oid, $oid]);
             }
+            // Paid at the shop: rewards the customer claimed for this order are now spent.
+            if (in_array($status, REWARD_PAID_STATUSES, true) && $row['reward_state'] === 'held') {
+                $pdo->beginTransaction();
+                try {
+                    $fresh = order_by_id($oid);
+                    $cap = ($fresh['pay_mode'] === 'counter' && $fresh['confirmed_total'] !== null)
+                        ? (int)round((float)$fresh['confirmed_total'] * 100) : null;
+                    reward_use_hold($oid, $cap);
+                    $pdo->commit();
+                } catch (Throwable $e) {
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
+                    error_log('[tprint rewards] use hold ' . $oid . ': ' . get_class($e));
+                }
+            }
             if ($status === 'collected') {
                 credit_order($oid);
                 @unlink(data_dir() . '/green-stats.json');   // green counter refreshes
@@ -218,6 +236,19 @@ switch ($action) {
         $paidIds = array_map('intval', $pdo->query("SELECT id FROM orders WHERE (payment_status = 'paid'
             OR (razorpay_payment_id IS NOT NULL AND razorpay_payment_id <> '')) AND status NOT IN ('collected', 'cancelled')")->fetchAll(PDO::FETCH_COLUMN));
         send_json(200, ['ok' => true, 'updated' => $n, 'online_paid_ids' => $paidIds]);
+
+    case 'reward_claims':
+        // Shop PC: open orders on which the customer claimed CLUTCH Rewards (to show on the job label;
+        // covers_all = the rewards pay the whole confirmed price, so the job can be marked paid).
+        require_method('GET');
+        $rows = $pdo->query("SELECT * FROM orders WHERE reward_paise > 0 AND reward_state IN ('held', 'used')
+                             AND status NOT IN ('cancelled', 'collected') ORDER BY id DESC LIMIT 200")->fetchAll();
+        send_json(200, ['claims' => array_map(function ($o) {
+            $r = public_reward($o);
+            $base = order_reward_base_paise($o);
+            return ['order_id' => (int)$o['id'], 'code' => $o['code'], 'mode' => $o['pay_mode'], 'reward_paise' => $r['paise'],
+                    'state' => $r['state'], 'covers_all' => $o['pay_mode'] === 'counter' && $base !== null && $base > 0 && $r['paise'] >= $base];
+        }, $rows)]);
 
     case 'paid_orders':
         // Kept from the earlier add-on: open orders that were paid online.
@@ -251,6 +282,8 @@ switch ($action) {
             $was = $cur->fetchColumn();
             if ($was !== false && !in_array($was, ['collected', 'cancelled'], true)) {
                 $set->execute([now(), $oid]);
+                reward_release($oid);           // rewards held for a cancelled order go back to the customer
+                reward_return_on_cancel($oid);  // ...and so do rewards it was already paid with
                 foreach (order_files($oid) as $f) {
                     delete_stored_file($f);
                 }

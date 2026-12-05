@@ -98,3 +98,13 @@ SELECT event, result, COUNT(*) FROM payment_events GROUP BY event, result;
 -- ---------------------------------------------------------------- rollback note
 -- Do NOT drop these columns or tables on rollback: they hold the payment record of real
 -- orders. Rolling back the PHP files is enough — the old code ignores the extra columns.
+
+-- ---------------------------------------------------------------- v8: claiming CLUTCH Rewards before paying
+-- Also applied automatically by ensure_schema() (flag .schema-v8). Additive only.
+ALTER TABLE orders ADD COLUMN reward_paise INT NOT NULL DEFAULT 0;            -- rewards claimed on this order
+ALTER TABLE orders ADD COLUMN reward_state VARCHAR(10) NOT NULL DEFAULT '';   -- '' | held | used | released | returned
+ALTER TABLE reward_redemptions ADD COLUMN order_id INT NULL;                  -- the order the rewards were used on
+CREATE INDEX idx_orders_reward ON orders (phone, reward_state);
+CREATE UNIQUE INDEX idx_redeem_order ON reward_redemptions (order_id);
+-- check: rewards claimed online
+SELECT code, pay_mode, payment_status, reward_paise, reward_state FROM orders WHERE reward_paise > 0 ORDER BY id DESC LIMIT 20;

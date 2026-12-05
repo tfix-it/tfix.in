@@ -31,9 +31,10 @@ def confirm_payment(job_id: int, paid: bool):
                      (job_id, int(paid), 'staff_manual', db.now()))
     return db.get_job(job_id)
 
-def record_online_payment(job_id: int, ref: str):
-    """The website verified this order's online payment (Razorpay webhook / server-side check):
-    mark the job paid, audited as an online payment. Idempotent; never un-pays a job."""
+def record_online_payment(job_id: int, ref: str, source: str = 'razorpay'):
+    """The website verified this order's payment — online (Razorpay webhook / server-side check) or
+    with the customer's CLUTCH Rewards (source='rewards'): mark the job paid, audited with its source.
+    Idempotent; never un-pays a job."""
     with db.get_conn() as conn:
         conn.execute('BEGIN IMMEDIATE')
         job = conn.execute('SELECT * FROM jobs WHERE id=?', (job_id,)).fetchone()
@@ -43,7 +44,7 @@ def record_online_payment(job_id: int, ref: str):
             return db.get_job(job_id)
         conn.execute('UPDATE jobs SET paid=1, updated_at=? WHERE id=?', (db.now(), job_id))
         conn.execute('INSERT INTO payment_audit(job_id,paid,actor,created_at) VALUES(?,?,?,?)',
-                     (job_id, 1, ('online:razorpay:' + str(ref or ''))[:80], db.now()))
+                     (job_id, 1, ('online:' + source + ':' + str(ref or ''))[:80], db.now()))
     return db.get_job(job_id)
 
 def submit(job_id: int, printer_name: str, actor: str = 'staff', auto: bool = False):

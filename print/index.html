@@ -26,8 +26,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Malayalam:wght@400;600;800&display=swap">
-  <link rel="stylesheet" href="assets/tokens.css?v=20261205">
-  <link rel="stylesheet" href="assets/clutchprint.css?v=20261205">
+  <link rel="stylesheet" href="assets/tokens.css?v=20261206">
+  <link rel="stylesheet" href="assets/clutchprint.css?v=20261206">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -364,6 +364,16 @@
                   <p id="pay-choice-note" class="file-meta" style="margin-top:6px;"></p>
                 </fieldset>
 
+                <!-- CLUTCH Rewards: claim before paying (balance shown only to a phone that ordered before) -->
+                <div id="rw-claim" class="rw-claim" hidden aria-live="polite">
+                  <div class="rw-claim-head">
+                    <span class="badge badge-gold">CLUTCH Rewards</span>
+                    <strong id="rw-claim-bal"></strong>
+                  </div>
+                  <label id="rw-claim-opt" class="pay-opt" hidden><input type="checkbox" id="rw-claim-use"> <span id="rw-claim-text"></span></label>
+                  <p id="rw-claim-note" class="file-meta"></p>
+                </div>
+
                 <div style="margin-top:14px;">
                   <button id="send-btn" type="button" class="btn btn-primary" style="width:100%;" data-i18n="sendBtn">Submit Print Order</button>
                 </div>
@@ -552,9 +562,9 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
-  <script src="assets/icons.js?v=20261205"></script>
-  <script src="assets/i18n.js?v=20261205"></script>
-  <script src="assets/pdf-tools.js?v=20261205"></script>
-  <script src="assets/app.js?v=20261205"></script>
+  <script src="assets/icons.js?v=20261206"></script>
+  <script src="assets/i18n.js?v=20261206"></script>
+  <script src="assets/pdf-tools.js?v=20261206"></script>
+  <script src="assets/app.js?v=20261206"></script>
 </body>
 </html>

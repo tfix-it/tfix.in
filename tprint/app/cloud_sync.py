@@ -25,6 +25,7 @@ Configure with environment variables (see START_HERE.md):
 import asyncio
 import json
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -132,6 +133,10 @@ class CloudClient:
         """Update a repair: status, quote, final_amount, paid, note. Collected + paid earns rewards."""
         return self._json("POST", "repair_update", body={"repair_id": repair_id, **fields})
 
+    def reward_claims(self) -> list:
+        """Open orders where the customer claimed CLUTCH Rewards on the website."""
+        return self._json("GET", "reward_claims").get("claims", [])
+
     def redeem(self, phone: str, amount: float, note: str = "") -> dict:
         """Use a customer's rewards at the counter; returns {used, balance}."""
         return self._json("POST", "redeem", body={"phone": phone, "amount": amount, "note": note})
@@ -151,8 +156,13 @@ def _job_label(order: dict, original_name: str) -> str:
     group = order.get("group") or None
     tag = f" · GROUP {group['code']} {group['title'][:40]}" if isinstance(group, dict) and group.get("code") else ""
     paid = _online_payment(order)
-    if paid:
+    if paid and paid.get("paid_paise"):
         tag += f" · PAID ONLINE ₹{paid['paid_paise'] / 100:g}"
+    elif paid:
+        tag += " · PAID WITH REWARDS"
+    reward = _reward_paise(order)
+    if reward:
+        tag += _reward_tag(reward)
     label = f"[{order['code']} · {order['name']}{tag}] {original_name}"
     if order.get("notes"):
         label += f" — Note: {order['notes'][:150]}"
@@ -215,11 +225,34 @@ def _create_job_from_file(order: dict, f: dict, content: bytes) -> int:
 
 
 def _online_payment(order: dict):
-    """The verified online payment of a prepaid order, or None (counter orders, legacy orders)."""
+    """The verified payment of a prepaid order — online, CLUTCH Rewards (ref REWARDS), or both —
+    or None (counter orders, legacy orders)."""
     p = order.get("payment") or {}
-    if isinstance(p, dict) and p.get("mode") == "prepaid" and p.get("status") == "paid" and p.get("paid_paise"):
+    if isinstance(p, dict) and p.get("mode") == "prepaid" and p.get("status") == "paid" \
+            and (p.get("paid_paise") or p.get("ref") == "REWARDS"):
         return p
     return None
+
+
+def _reward_paise(order: dict) -> int:
+    r = (order.get("payment") or {}).get("reward") or {}
+    return int(r.get("paise") or 0) if isinstance(r, dict) and r.get("state") in ("held", "used") else 0
+
+
+REWARD_TAG_RE = re.compile(r" · REWARDS −₹[0-9.]+")
+
+
+def _reward_tag(paise: int) -> str:
+    return f" · REWARDS −₹{paise / 100:g}"
+
+
+def _set_reward_tag(label: str, paise: int) -> str:
+    """Put (or replace, or remove) the rewards note inside the [CP-… · name · …] part of a job label."""
+    label = REWARD_TAG_RE.sub("", label)
+    if paise > 0 and label.startswith("[") and "]" in label:
+        i = label.index("]")
+        label = label[:i] + _reward_tag(paise) + label[i:]
+    return label
 
 
 def _apply_online_payment(order: dict, job_id) -> None:
@@ -230,7 +263,10 @@ def _apply_online_payment(order: dict, job_id) -> None:
         return
     from . import print_service
     from .routes_customer import maybe_auto_print
-    job = print_service.record_online_payment(int(job_id), paid.get("ref") or "")
+    if paid.get("ref") == "REWARDS":
+        job = print_service.record_online_payment(int(job_id), order.get("code") or "", source="rewards")
+    else:
+        job = print_service.record_online_payment(int(job_id), paid.get("ref") or "")
     maybe_auto_print(job)
 
 
@@ -350,7 +386,41 @@ def sync_once(client: CloudClient) -> list:
         except CloudError as e:
             print(f"[cloud] order {order.get('code')}: {e} — will retry")
     push_statuses(client)
+    try:
+        apply_reward_claims(client)
+    except CloudError as e:
+        print(f"[cloud] rewards claims: {e} — will retry")
     return created
+
+
+def apply_reward_claims(client: CloudClient) -> int:
+    """Rewards a customer claimed on the website after their order came in (pay-at-counter orders):
+    show them on the job labels so staff charge only the rest, and mark the jobs paid when the
+    rewards cover the whole confirmed price. Returns how many jobs changed."""
+    claims = {int(c["order_id"]): c for c in client.reward_claims()}
+    with db.get_conn() as conn:
+        rows = conn.execute(
+            "SELECT i.cloud_order_id, i.job_id, o.order_code FROM cloud_imports i "
+            "JOIN cloud_orders o ON o.cloud_order_id = i.cloud_order_id "
+            "WHERE o.done=0 AND i.job_id IS NOT NULL"
+        ).fetchall()
+    changed = 0
+    for r in rows:
+        job = db.get_job(r["job_id"])
+        if not job:
+            continue
+        c = claims.get(int(r["cloud_order_id"]))
+        paise = int(c["reward_paise"]) if c else 0
+        label = _set_reward_tag(job["original_filename"] or "", paise)
+        if label != job["original_filename"]:
+            db.update_job(job["id"], original_filename=label)
+            changed += 1
+        if c and c.get("covers_all") and c.get("mode") == "counter" and not job["paid"]:
+            from . import print_service
+            from .routes_customer import maybe_auto_print
+            maybe_auto_print(print_service.record_online_payment(int(job["id"]), r["order_code"] or "", source="rewards"))
+            changed += 1
+    return changed
 
 
 # ---------------------------------------------------------------- loop

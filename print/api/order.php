@@ -4,6 +4,8 @@
  *
  * multipart/form-data:
  *   name, phone, notes, est_total, pay_mode ('counter' default | 'prepaid' = pay online now)
+ *   use_rewards=1 + reward_proofs (JSON [{code, token}] of earlier orders on this phone): pay part or all
+ *   of an online order with CLUTCH Rewards (see rewards_proof_ok in lib.php)
  *   (phone = mandatory; it is the customer's CLUTCH Rewards ID — no password)
  *   files[]   — up to MAX_FILES_PER_ORDER files (pdf, jpg, png, docx, pptx, ppt)
  *   options   — JSON array, one object per file, same order as files[]:
@@ -146,21 +148,36 @@ if ($totalBytes > MAX_ORDER_BYTES) {
     fail(413, 'The files are too large together (max ' . (MAX_ORDER_BYTES / 1048576) . ' MB per order).');
 }
 $amountPaise = null;
+$rewardPaise = 0;
+$useRewards = $prepaid && !empty($_POST['use_rewards']);
 if ($prepaid) {
     $amountPaise = order_quote_paise(array_map(fn($it) => $it + ['range' => $it['range']], $items), $phone);
     if ($amountPaise === null || $amountPaise < 100) {
         fail(409, 'This order can\'t be paid online. Choose “Pay at the counter”.');
     }
-    $estTotal = $amountPaise / 100;   // what the customer sees is exactly what they will pay
+    if ($useRewards && !rewards_proof_ok($phone, json_decode((string)($_POST['reward_proofs'] ?? ''), true))) {
+        fail(403, 'To use CLUTCH Rewards, order from the phone you used before — or use them at the counter.');
+    }
 }
 
 // --- store ---
 $uploads = data_dir() . '/uploads/';
 $moved = [];
 $token = bin2hex(random_bytes(16));
+if ($useRewards) {
+    rewards_lock($phone);   // one claim at a time per mobile number
+}
 try {
     $pdo->beginTransaction();
     $now = now();
+    if ($useRewards) {
+        rewards_release_stale($phone);
+        $rewardPaise = reward_claim_paise($phone, $amountPaise, true);
+        $amountPaise -= $rewardPaise;   // what is left to pay online (0 = fully paid with rewards)
+    }
+    if ($prepaid) {
+        $estTotal = $amountPaise / 100;   // what the customer sees is exactly what they will pay
+    }
     $code = null;
     for ($try = 0; $try < 5 && $code === null; $try++) {
         $candidate = random_code();
@@ -173,16 +190,22 @@ try {
     if ($code === null) {
         throw new RuntimeException('code');
     }
+    $paidByRewards = $prepaid && $rewardPaise > 0 && $amountPaise === 0;
     $pdo->prepare('INSERT INTO orders (code, token_hash, phone, name, notes, status, est_total, created_at, updated_at,
-                   pay_mode, amount_due_paise, currency, payment_status)
-                   VALUES (?, ?, ?, ?, ?, \'pending\', ?, ?, ?, ?, ?, \'INR\', ?)')
+                   pay_mode, amount_due_paise, currency, payment_status, reward_paise, reward_state, paid_paise, paid_at, payment_ref)
+                   VALUES (?, ?, ?, ?, ?, \'pending\', ?, ?, ?, ?, ?, \'INR\', ?, ?, ?, ?, ?, ?)')
         ->execute([$code, hash('sha256', $token), $phone, $name, $notes, $estTotal, $now, $now,
-            $prepaid ? 'prepaid' : 'counter', $amountPaise, $prepaid ? 'unpaid' : 'none']);
+            $prepaid ? 'prepaid' : 'counter', $amountPaise, $paidByRewards ? 'paid' : ($prepaid ? 'unpaid' : 'none'),
+            $rewardPaise, $rewardPaise > 0 ? 'held' : '', $paidByRewards ? 0 : null, $paidByRewards ? $now : null,
+            $paidByRewards ? 'REWARDS' : null]);
     $orderId = (int)$pdo->lastInsertId();
     // Pickup token shown to the customer and staff: #CP-104, #CP-105, ...
     // (short enough to say at the counter; status lookups still need the secret token)
     $code = 'CP-' . ($orderId + 100);
     $pdo->prepare('UPDATE orders SET code = ?, group_id = ? WHERE id = ?')->execute([$code, $groupId, $orderId]);
+    if ($paidByRewards) {
+        reward_use_hold($orderId);   // nothing left to pay: the rewards are spent now and the order goes to the shop
+    }
 
     $ins = $pdo->prepare('INSERT INTO order_files (order_id, original_name, ext, stored_name, size_bytes, color, doubleside,
         duplex_edge, paper_size, orientation, pages_per_sheet, copies, pages_range, est_pages, blank_skipped)
@@ -199,9 +222,15 @@ try {
     }
     $pdo->prepare('INSERT INTO rate_events (ip, created_at) VALUES (?, ?)')->execute([$ip, $now]);
     $pdo->commit();
+    if ($useRewards) {
+        rewards_unlock($phone);
+    }
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
+    }
+    if ($useRewards) {
+        rewards_unlock($phone);
     }
     foreach ($moved as $m) {
         @unlink($m);
@@ -211,4 +240,5 @@ try {
 }
 
 send_json(201, ['code' => $code, 'token' => $token, 'status' => 'pending',
-    'pay_mode' => $prepaid ? 'prepaid' : 'counter', 'amount_paise' => $amountPaise]);
+    'pay_mode' => $prepaid ? 'prepaid' : 'counter', 'amount_paise' => $amountPaise,
+    'reward_paise' => $rewardPaise, 'paid_by_rewards' => $prepaid && $rewardPaise > 0 && $amountPaise === 0]);

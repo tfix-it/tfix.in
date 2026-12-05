@@ -161,7 +161,7 @@ def test_order_while_closed_then_import_pay_print(site, tmp_path):
     # CLUTCH Rewards: ₹54 of prints so far -> no ₹5 yet, ₹46 to go
     hist = done['rewards'].pop('history')
     assert [(h['kind'], h['amount'], h['points']) for h in hist] == [('credit', 54, 0)]   # spend is logged too
-    assert done['rewards'] == {'phone': '98******10', 'spent': 54, 'earned': 0, 'redeemed': 0, 'balance': 0,
+    assert done['rewards'] == {'phone': '98******10', 'spent': 54, 'earned': 0, 'redeemed': 0, 'held': 0, 'balance': 0,
                                'step': 100, 'per_step': 5, 'next_in': 46, 'order_reward': 0}
 
 
@@ -379,7 +379,7 @@ def test_rewards_given_before_the_log_are_backfilled(site, tmp_path):
     db_path = site.data / 'db.sqlite'
     with sqlite3.connect(db_path) as con:                      # pretend the log is new
         con.execute('DELETE FROM reward_ledger')
-    (site.data / '.schema-v7').unlink()
+    (site.data / '.schema-v8').unlink()
     info = client(site).rewards('9876543210')
     assert info['ledger']['ok'] and info['ledger']['entries'] == 1
     assert info['history'][0]['points'] == 10 and info['history'][0]['balance'] == 10

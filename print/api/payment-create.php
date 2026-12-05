@@ -61,6 +61,14 @@ if ($action === 'counter') {
 if (!payments_open_for_request()) {
     fail(409, 'Online payment is not available right now. You can pay at the counter.');
 }
+// Rewards claimed on this order are held for REWARD_HOLD_DAYS; after that the discounted checkout closes.
+if ($o['reward_state'] === 'held') {
+    rewards_release_stale($o['phone']);
+    $o = order_by_id((int)$o['id']);
+}
+if ($o['reward_state'] === 'released' && (int)$o['reward_paise'] > 0 && $o['payment_status'] !== 'paid') {
+    fail(409, 'This order waited too long, so the rewards on it were given back. Please send the order again.');
+}
 if ($o['payment_status'] === 'paid') {
     send_json(200, ['paid' => true, 'payment' => public_payment($o)]);
 }

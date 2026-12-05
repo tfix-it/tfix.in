@@ -699,15 +699,25 @@
     );
   }
 
+  // Same rule as the server and T Print: the B&W minimum applies to a number's first order of the (UTC) day.
+  // This phone remembers its own orders, so a second order today is estimated without it.
+  function firstOrderToday() {
+    const me = loadMe(), phone = validPhone($("#cust-phone").value);
+    if (!me || !phone || me.phone !== phone) return true;
+    const dayStart = Date.parse(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
+    return !loadLocalOrders().some(o => (o.at || 0) >= dayStart);
+  }
+
   function computeSummary() {
     let total = 0, totalPages = 0, totalSheets = 0, unknown = 0, anyMin = false;
+    const minToday = firstOrderToday();
     const rows = files.map((f, i) => {
       const p = selectedPages(f);
       if (p == null) {
         unknown++;
         return { name: f.name, pages: null, cost: null, minApplied: false };
       }
-      const q = tprintCost(p, f.color, f.doubleside, f.copies, f.paper_size, f.pages_per_sheet, i === 0);
+      const q = tprintCost(p, f.color, f.doubleside, f.copies, f.paper_size, f.pages_per_sheet, minToday && i === 0);
       q.minP = RATES[f.paper_size].bw.min;
       total += q.total;
       totalPages += p * f.copies;
@@ -746,6 +756,7 @@
     $("#file-list").replaceChildren(...files.map((f, i) => renderFileCard(f, i)));
     renderSummary();
     renderPayChoice();
+    renderRewardsClaim();
   }
 
   function updateStepper() {
@@ -784,8 +795,12 @@
     fd.append("notes", $("#cust-notes").value.trim());
     if (joinGroup) fd.append("group", joinGroup.code);
     if (!sum.unknown) fd.append("est_total", String(sum.total));
-    const wantOnline = payOnline && canPrepay() && ($('input[name="pay-mode"]:checked') || {}).value === "prepaid";
+    const wantOnline = wantOnlinePay();
     fd.append("pay_mode", wantOnline ? "prepaid" : "counter");
+    if (wantOnline && !$("#rw-claim").hidden && !$("#rw-claim-opt").hidden && $("#rw-claim-use").checked) {
+      fd.append("use_rewards", "1");
+      fd.append("reward_proofs", JSON.stringify(rwProofs()));
+    }
     fd.append("options", JSON.stringify(files.map(f => ({
       color: f.color,
       doubleside: f.doubleside,
@@ -847,7 +862,9 @@
       $("#cust-notes").value = "";
       renderFiles();
       toast(t("orderPlaced", { code: "#" + data.code }));
-      refreshOrders().then(() => { if (data.pay_mode === "prepaid") startCheckout(placed); });
+      rwCheck.at = 0;
+      if (data.paid_by_rewards) toast(t("paidRewardsToast", { code: "#" + data.code }));
+      refreshOrders().then(() => { if (data.pay_mode === "prepaid" && !data.paid_by_rewards) startCheckout(placed); });
       $("#order-pass").scrollIntoView({ behavior: "smooth", block: "center" });
     };
     xhr.send(fd);
@@ -863,7 +880,7 @@
     if (!payOnline) return;
     if (!box.dataset.wired) {
       box.dataset.wired = "1";
-      box.addEventListener("change", () => { payChoiceByUser = true; });
+      box.addEventListener("change", () => { payChoiceByUser = true; renderRewardsClaim(); });
     }
     const ok = canPrepay();
     const on = $('input[name="pay-mode"][value="prepaid"]'), off = $('input[name="pay-mode"][value="counter"]');
@@ -872,6 +889,94 @@
     else if (!payChoiceByUser && ok) on.checked = true;
     $("#pay-choice-note").textContent = files.length && !ok ? t("payOnlineNA") : "";
     $("#pay-test-badge").hidden = !payTest;
+  }
+
+  /* ============ CLUTCH Rewards: claim before paying ============ */
+  // The balance is shown only to a phone that holds the private link of an earlier paid order of the same
+  // number (the server checks this); otherwise the customer is told how to use rewards at the counter.
+  let rwCheck = { phone: "", verified: false, balance: 0, at: 0 };
+  let rwUseByUser = null;
+  let rwTimer = null;
+  const rwProofs = () => loadLocalOrders().filter(x => x.token).slice(0, 20).map(x => ({ code: x.code, token: x.token }));
+  async function rewardsApi(body) {
+    const r = await fetch(API + "rewards.php", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return { status: r.status, data: await r.json().catch(() => ({})) };
+  }
+  let rwPending = "";
+  async function checkRewards(phone, force) {
+    if (!phone || rwPending === phone) return;
+    if (!force && rwCheck.phone === phone && Date.now() - rwCheck.at < 60000) return;
+    rwPending = phone;
+    const proofs = rwProofs();
+    let next = { phone, verified: false, balance: 0, at: Date.now() };
+    if (proofs.length) {
+      try {
+        const { status, data } = await rewardsApi({ action: "check", phone, proofs });
+        if (status === 200 && data.verified) next = { phone, verified: true, balance: Number(data.balance || 0), at: Date.now() };
+      } catch { next.at = 0; }
+    }
+    rwCheck = next;
+    rwPending = "";
+    renderRewardsClaim();
+    renderPass();
+  }
+  const scheduleRewardsCheck = () => { clearTimeout(rwTimer); rwTimer = setTimeout(() => checkRewards(validPhone($("#cust-phone").value)), 450); };
+  function rewardUsePaise(totalPaise, online) {   // same rule as reward_claim_paise() on the server
+    let use = Math.max(0, Math.min(Math.round(rwCheck.balance * 100), totalPaise));
+    const rest = totalPaise - use;
+    if (online && rest > 0 && rest < 100) use = Math.max(0, totalPaise - 100);
+    return use;
+  }
+  const wantOnlinePay = () => payOnline && canPrepay() && ($('input[name="pay-mode"]:checked') || {}).value === "prepaid";
+  function renderRewardsClaim() {
+    const box = $("#rw-claim");
+    if (!box) return;
+    const phone = validPhone($("#cust-phone").value);
+    if (!phone || !files.length) { box.hidden = true; return; }
+    box.hidden = false;
+    const opt = $("#rw-claim-opt"), cb = $("#rw-claim-use"), note = $("#rw-claim-note");
+    const off = msg => { opt.hidden = true; cb.checked = false; note.textContent = msg; };
+    if (!rwCheck.verified || rwCheck.phone !== phone) { $("#rw-claim-bal").textContent = ""; return off(t("rwClaimProve")); }
+    $("#rw-claim-bal").textContent = rupee(rwCheck.balance);
+    if (rwCheck.balance <= 0) return off(t("rwClaimNone"));
+    if (!wantOnlinePay()) return off(t("rwClaimCounter"));
+    const total = Math.round(computeSummary().total * 100);
+    const use = rewardUsePaise(total, true);
+    if (use <= 0) return off(t("rwClaimMin"));
+    opt.hidden = false;
+    cb.checked = rwUseByUser !== false;
+    $("#rw-claim-text").textContent = t("rwClaimUse", { u: rupee(use / 100) });
+    note.textContent = !cb.checked ? "" : total - use <= 0 ? t("rwClaimFree") : t("rwClaimPay", { p: rupee((total - use) / 100) });
+  }
+  // Order page, pay-at-counter order with a confirmed price: use rewards before paying the rest.
+  function rewardsPassBox(o, rw, net) {
+    const me = loadMe();
+    if (me && me.phone && rwCheck.phone !== me.phone) checkRewards(me.phone);
+    if (rw.paise > 0) {
+      return el("div", { class: "rw-claim" },
+        el("div", { class: "rw-claim-head" }, el("span", { class: "badge badge-gold", text: "CLUTCH Rewards" }), el("strong", { text: "−" + rupee(rw.paise / 100) })),
+        el("p", { class: "file-meta", text: net > 0 ? t("rwPassApplied", { r: rupee(rw.paise / 100), p: rupee(net) }) : t("rwPassFree", { r: rupee(rw.paise / 100) }) }),
+        rw.state === "held" ? el("button", { type: "button", class: "btn btn-ghost", text: t("rwPassUndo"), onclick: () => rewardsOnOrder(o, "release") }) : null);
+    }
+    if (rwCheck.verified && me && rwCheck.phone === me.phone && rwCheck.balance > 0) {
+      return el("div", { class: "rw-claim" },
+        el("div", { class: "rw-claim-head" }, el("span", { class: "badge badge-gold", text: "CLUTCH Rewards" }), el("strong", { text: rupee(rwCheck.balance) })),
+        el("button", { type: "button", class: "btn btn-primary", style: "width:100%;", text: t("rwPassUse"), onclick: e => { e.currentTarget.disabled = true; rewardsOnOrder(o, "apply"); } }));
+    }
+    return null;
+  }
+  async function rewardsOnOrder(o, action) {
+    try {
+      const { status, data } = await rewardsApi({ action, code: o.code, token: o.token, proofs: rwProofs() });
+      if (status === 200 && data.payment) {
+        if (orderCache[o.code]) orderCache[o.code].payment = data.payment;
+        toast(t(action === "apply" ? "rwApplied" : "rwReleased"));
+      } else toast(data.error || t("rwApplyFail"));
+    } catch { toast(t("rwApplyFail")); }
+    rwCheck.at = 0;
+    const me = loadMe();
+    if (me && me.phone) checkRewards(me.phone, true);
+    await refreshOrders();
   }
 
   /* ============ Order Pass, Payment & Rewards ============ */
@@ -999,8 +1104,17 @@
       : s && s.confirmed_total != null ? s.confirmed_total : s && s.est_total;
     const confirmed = prepaid || !!(s && s.confirmed_total != null);
     const amtText = amount != null ? rupee(amount) : "";
-    $("#pass-total").textContent = amount != null ? amtText + (confirmed ? "" : " " + t("estTag")) : t("atShopPrice");
-    $("#pass-status").textContent = t(pKey, { amt: amtText }) + (s && s.group ? " · Group: " + s.group.title : "");
+    const rw = pay.reward || { paise: 0, state: "" };
+    const rwRs = (rw.paise || 0) / 100;
+    const netCounter = !prepaid && amount != null ? Math.max(0, Math.round((amount - rwRs) * 100) / 100) : null;
+    $("#pass-total").textContent = amount == null ? t("atShopPrice")
+      : !prepaid && rwRs > 0 ? rupee(netCounter) + " · " + t("rwLine", { r: rupee(rwRs) })
+      : prepaid && rwRs > 0 ? amtText + " · " + t("rwLine", { r: rupee(rwRs) })
+      : amtText + (confirmed ? "" : " " + t("estTag"));
+    const statusText = !prepaid && rwRs > 0 && st === "received"
+      ? (netCounter > 0 ? t("pReceived", { amt: rupee(netCounter) }) : t("pRewardsCovered"))
+      : t(pKey, { amt: amtText });
+    $("#pass-status").textContent = statusText + (s && s.group ? " · Group: " + s.group.title : "");
 
     $("#pass-file-list").replaceChildren(...((s && s.files) || []).map(f =>
       el("li", { style: "display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--border-default);" },
@@ -1015,8 +1129,11 @@
     if (prepaid) {
       const testBadge = pay.test ? el("span", { class: "badge badge-warn", text: t("payTestBadge") }) : null;
       if (pay.status === "paid") {
+        const paidText = pay.ref === "REWARDS" ? t("paidRewards", { r: rupee(rwRs) })
+          : rwRs > 0 ? t("paidOnlineRw", { amt: rupee((pay.paid_paise || pay.amount_paise) / 100), r: rupee(rwRs) }) + (pay.ref ? " · " + pay.ref : "")
+          : t("paidOnline", { amt: rupee((pay.paid_paise || pay.amount_paise) / 100) }) + (pay.ref ? " · " + pay.ref : "");
         payBox.replaceChildren(el("div", { class: "alert-banner alert-ok", style: "margin-top:12px;" },
-          el("span", { text: t("paidOnline", { amt: rupee((pay.paid_paise || pay.amount_paise) / 100) }) + (pay.ref ? " · " + pay.ref : "") }), testBadge));
+          el("span", { text: paidText }), testBadge));
       } else if (st === "cancelled") {
         payBox.replaceChildren();
       } else if (pay.status === "pending") {
@@ -1026,6 +1143,7 @@
       } else {
         const canPay = pay.online && o.token;
         payBox.replaceChildren(el("div", { class: "bulk-box" }, testBadge, note,
+          rwRs > 0 ? el("div", { class: "rw-line" }, el("span", { text: "CLUTCH Rewards" }), el("strong", { text: "−" + rupee(rwRs) })) : null,
           canPay ? el("button", { type: "button", id: "rzp-pay-btn", class: "btn btn-primary", style: "width:100%;margin:8px 0;",
             disabled: ui.busy ? "" : null, text: ui.busy ? t("rzpCreating") : t("payNowBtn", { amt: amtText }),
             onclick: () => startCheckout(o) }) : el("p", { class: "file-meta", text: t("rzpCreateFail") }),
@@ -1038,10 +1156,18 @@
       payBox.replaceChildren(el("div", { class: "alert-banner alert-ok", style: "margin-top:12px;" },
         el("span", { text: t("paidOnline", { amt: amtText }) + " · " + pay.legacy_ref })));
     } else if (o.token && st === "received" && confirmed && amount != null && Number(amount) >= 1) {
-      // Pay-at-counter orders: UPI to the shop once the shop confirmed the price (staff verify it).
+      // Pay-at-counter orders: claim CLUTCH Rewards first, then UPI the rest to the shop (staff verify it).
+      const rwBox = rewardsPassBox(o, rw, netCounter);
+      if (netCounter <= 0) {
+        payBox.replaceChildren(el("div", { class: "bulk-box" }, rwBox));
+        renderAlertBox(o, st);
+        renderRewards(s);
+        updateStepper();
+        return;
+      }
       const mobile = window.matchMedia("(pointer: coarse)").matches;
-      payBox.replaceChildren(el("div", { class: "bulk-box" },
-        mobile ? el("a", { class: "btn btn-secondary", style: "width:100%;margin-bottom:10px;", href: upiLink(o, amount), text: t("upiPayBtn", { amt: rupee(amount) }) }) : null,
+      payBox.replaceChildren(el("div", { class: "bulk-box" }, rwBox,
+        mobile ? el("a", { class: "btn btn-secondary", style: "width:100%;margin-bottom:10px;", href: upiLink(o, netCounter), text: t("upiPayBtn", { amt: rupee(netCounter) }) }) : null,
         el("details", { open: !mobile },
           el("summary", { style: "cursor:pointer;font-weight:600;", text: t("upiShowQr") }),
           el("img", { class: "upi-qr-img", src: "assets/gpay-qr.png", alt: "Counter payment QR for UPI " + SHOP.upi.id, width: "492", height: "492", loading: "lazy" })
@@ -1078,7 +1204,9 @@
     $("#rw-hist-wrap").hidden = !hist.length;
     $("#rw-hist").replaceChildren(...hist.map(h =>
       el("li", { style: "display:flex;justify-content:space-between;gap:8px;padding:4px 0;" },
-        el("span", { text: (h.kind === "credit" ? t("rwCredit", { code: h.code || "", amt: h.amount }) : t("rwUsed")) }),
+        el("span", { text: h.kind === "credit" ? t("rwCredit", { code: h.code || "", amt: h.amount })
+          : h.kind === "return" ? t("rwReturnedOn", { code: h.code || "" })
+          : h.code ? t("rwUsedOn", { code: h.code }) : t("rwUsed") }),
         el("strong", { text: (h.points > 0 ? "+" : "−") + rupee(Math.abs(h.points)) })
       )
     ));
@@ -1160,7 +1288,7 @@
     if (!title) { errEl.textContent = t("grpNeedTitle"); errEl.hidden = false; $("#grp-title").focus(); return; }
     $("#grp-name").value = $("#cust-name").value = rawName;
     $("#grp-phone").value = $("#cust-phone").value = phone;
-    saveMe(rawName, phone);
+    saveMe({ name: rawName, phone });
     const btn = $("#grp-create"); btn.disabled = true;
     try {
       const r = await fetch(API + "group.php?action=create", {
@@ -1393,6 +1521,10 @@
     };
     syncPair("#cust-name", "#grp-name");
     syncPair("#cust-phone", "#grp-phone");
+    $("#cust-phone").addEventListener("input", () => { renderSummary(); renderRewardsClaim(); scheduleRewardsCheck(); });
+    $("#grp-phone").addEventListener("input", scheduleRewardsCheck);
+    $("#rw-claim-use").addEventListener("change", e => { rwUseByUser = e.target.checked; renderRewardsClaim(); });
+    if (me && me.phone) checkRewards(me.phone);
 
     /* Location & review links */
     $("#map-link").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(SHOP.mapQuery);

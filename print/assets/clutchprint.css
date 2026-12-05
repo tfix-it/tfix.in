@@ -1282,3 +1282,10 @@ a.stepper-item:hover { border-color: var(--blue-border); }
 p, li, .hero-subheadline { text-wrap: pretty; }
 /* Malayalam joins letters: no extra letter-spacing on labels and badges */
 html[lang="ml"] .section-kicker, html[lang="ml"] .badge, html[lang="ml"] .status-label, html[lang="ml"] .eyebrow-badge, html[lang="ml"] .stepper-num, html[lang="ml"] .file-meta, html[lang="ml"] .dropzone-meta { letter-spacing: normal; }
+/* CLUTCH Rewards claim (checkout + order page) */
+.rw-claim { margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid var(--gold-border); background: linear-gradient(160deg, rgba(var(--gold-rgb), 0.10), rgba(var(--gold-rgb), 0.02)); display: grid; gap: 6px; }
+.rw-claim-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.rw-claim-head strong { font-family: var(--font-mono); color: var(--gold-primary); font-size: 15px; }
+.rw-claim .file-meta { margin: 0; }
+.rw-claim .file-meta:empty { display: none; }
+.rw-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--gold-hover); }
