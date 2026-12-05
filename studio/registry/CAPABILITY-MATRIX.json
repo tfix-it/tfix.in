@@ -1,0 +1,2106 @@
+{
+ "schema": 1,
+ "product": "CLUTCHPRINT AI Document Studio",
+ "brand": "T FIX®",
+ "updated": "2026-12-05",
+ "statusMeanings": {
+  "PASS": "Built and verified by automated tests in this repository (see evidence). Only PASS tools are shown in the studio.",
+  "FAIL": "Built but a required check fails. Hidden.",
+  "BLOCKED": "Cannot be built on the current infrastructure or without an approval/decision. Reason given.",
+  "UNVERIFIED": "Exists (usually the old live tool) but not re-verified to this standard.",
+  "DEFERRED": "Planned for a later phase. Not built."
+ },
+ "tiers": {
+  "free": {
+   "maxFileMB": 100,
+   "maxFiles": 20,
+   "maxPages": 500,
+   "maxTotalMB": 300
+  },
+  "pro": {
+   "maxFileMB": 500,
+   "maxFiles": 200,
+   "maxPages": 5000,
+   "maxTotalMB": 2048
+  },
+  "deviceAdjust": "Devices reporting ≤2 GB memory: 60 MB per file, 150 MB total. ≤4 GB: 400 MB total. (studio/engine/core.js limitsFor)",
+  "note": "Engineering targets, not public promises. Pro is not sold yet (membership DEFERRED); every PASS tool is free."
+ },
+ "studios": [
+  {
+   "id": "pdf-master",
+   "name": {
+    "en": "PDF Master",
+    "ml": "PDF മാസ്റ്റർ"
+   },
+   "summary": "Organise, split, merge, number and clean PDFs."
+  },
+  {
+   "id": "conversion",
+   "name": {
+    "en": "Conversion Studio",
+    "ml": "ഫയൽ മാറ്റം സ്റ്റുഡിയോ"
+   },
+   "summary": "Office, image, web and e-book formats to and from PDF."
+  },
+  {
+   "id": "editor",
+   "name": {
+    "en": "PDF Editor",
+    "ml": "PDF എഡിറ്റർ"
+   },
+   "summary": "Workspace for annotating, adding content and filling forms."
+  },
+  {
+   "id": "ocr-scanner",
+   "name": {
+    "en": "Scanner & OCR",
+    "ml": "സ്കാനർ & OCR"
+   },
+   "summary": "Camera scanning, clean-up and searchable text."
+  },
+  {
+   "id": "intelligence",
+   "name": {
+    "en": "Document Intelligence",
+    "ml": "ഡോക്യുമെന്റ് ഇന്റലിജൻസ്"
+   },
+   "summary": "Checks and suggestions computed on the device."
+  },
+  {
+   "id": "print-production",
+   "name": {
+    "en": "Print Production",
+    "ml": "പ്രിന്റ് പ്രൊഡക്ഷൻ"
+   },
+   "summary": "Imposition, marks and preflight for the shop."
+  },
+  {
+   "id": "photo",
+   "name": {
+    "en": "Photo Studio",
+    "ml": "ഫോട്ടോ സ്റ്റുഡിയോ"
+   },
+   "summary": "Photo sizes, grids and contact sheets."
+  },
+  {
+   "id": "academic",
+   "name": {
+    "en": "Academic Studio",
+    "ml": "അക്കാദമിക് സ്റ്റുഡിയോ"
+   },
+   "summary": "Assignments, notes, theses."
+  },
+  {
+   "id": "business",
+   "name": {
+    "en": "Business Studio",
+    "ml": "ബിസിനസ് സ്റ്റുഡിയോ"
+   },
+   "summary": "Invoices, quotations, reports, bulk documents."
+  },
+  {
+   "id": "identity",
+   "name": {
+    "en": "ID Document Studio",
+    "ml": "ഐഡി ഡോക്യുമെന്റ് സ്റ്റുഡിയോ"
+   },
+   "summary": "ID cards and passport-size layouts."
+  },
+  {
+   "id": "legal",
+   "name": {
+    "en": "Legal Studio",
+    "ml": "ലീഗൽ സ്റ്റുഡിയോ"
+   },
+   "summary": "Bates numbering, evidence indexes, comparison."
+  },
+  {
+   "id": "engineering",
+   "name": {
+    "en": "Engineering Studio",
+    "ml": "എഞ്ചിനീയറിംഗ് സ്റ്റുഡിയോ"
+   },
+   "summary": "Calibrated drawings and large-format output."
+  },
+  {
+   "id": "sign",
+   "name": {
+    "en": "Sign Studio",
+    "ml": "സൈൻ സ്റ്റുഡിയോ"
+   },
+   "summary": "Visual signatures and certificate-based signing."
+  },
+  {
+   "id": "privacy",
+   "name": {
+    "en": "Privacy Shield & Compliance Lab",
+    "ml": "പ്രൈവസി ഷീൽഡ് & കംപ്ലയൻസ് ലാബ്"
+   },
+   "summary": "Hidden-data removal, encryption, redaction, validation."
+  },
+  {
+   "id": "hub-flow",
+   "name": {
+    "en": "Document Hub & Flow",
+    "ml": "ഡോക്യുമെന്റ് ഹബ് & ഫ്ലോ"
+   },
+   "summary": "Saved sequences of operations and batch runs."
+  },
+  {
+   "id": "developer-api",
+   "name": {
+    "en": "Developer API",
+    "ml": "ഡെവലപ്പർ API"
+   },
+   "summary": "Programmatic access to the engine."
+  }
+ ],
+ "tools": [
+  {
+   "id": "pdf.merge",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Merge PDFs",
+    "ml": "PDF-കൾ ഒന്നിച്ചു ചേർക്കുക"
+   },
+   "purpose": {
+    "en": "Join 2–200 PDFs into one, in the order listed.",
+    "ml": "2 മുതൽ 200 വരെ PDF-കൾ, നൽകിയ ക്രമത്തിൽ ഒറ്റ ഫയലാക്കുക."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 2,
+    "max": 200
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [
+    {
+     "name": "outputName",
+     "type": "text",
+     "label": {
+      "en": "File name",
+      "ml": "ഫയലിന്റെ പേര്"
+     },
+     "default": "merged",
+     "advanced": true
+    }
+   ],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_INPUT",
+    "BAD_PDF",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_FILES",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Builds a new document from the selected pages: bookmarks, form fields, the accessibility (tag) tree and named destinations of the source are not carried over, and the tool says so when the source had them."
+   ],
+   "acceptance": [
+    "Pages appear in file order then page order.",
+    "Every page keeps its physical size.",
+    "Warns when bookmarks/forms/tags are not carried over."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_merge_keeps_order_and_page_sizes_and_warns_about_bookmarks",
+    "BENCHMARK: merge 2x and 9x 500 pages"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.interleave",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Combine fronts and backs",
+    "ml": "മുൻ-പിൻ പേജുകൾ ഇടകലർത്തുക"
+   },
+   "purpose": {
+    "en": "Interleave a scan of the front sides with a scan of the back sides (1A, 1B, 2A, 2B …).",
+    "ml": "മുൻവശം സ്കാൻ ചെയ്തതും പിൻവശം സ്കാൻ ചെയ്തതും ശരിയായ ക്രമത്തിൽ ചേർക്കുക (1A, 1B, 2A, 2B …)."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 2,
+    "max": 2
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [
+    {
+     "name": "reverseSecond",
+     "type": "bool",
+     "label": {
+      "en": "Back sides were scanned last page first",
+      "ml": "പിൻഭാഗം അവസാന പേജ് മുതൽ സ്കാൻ ചെയ്തു"
+     },
+     "default": true
+    }
+   ],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_INPUT",
+    "BAD_PDF",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Builds a new document from the selected pages: bookmarks, form fields, the accessibility (tag) tree and named destinations of the source are not carried over, and the tool says so when the source had them."
+   ],
+   "acceptance": [
+    "Order F1, B1, F2, B2 … (B reversed when asked).",
+    "Uneven counts append the remainder and are reported."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_interleave_fronts_and_reversed_backs"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.split",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Split PDF",
+    "ml": "PDF വിഭജിക്കുക"
+   },
+   "purpose": {
+    "en": "Split into parts: every N pages, custom groups, or odd/even.",
+    "ml": "ഓരോ N പേജിലും, ഇഷ്ടമുള്ള ഗ്രൂപ്പുകളായി, അല്ലെങ്കിൽ ഒറ്റ/ഇരട്ട പേജുകളായി ഭാഗിക്കുക."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "pdf (one per part, up to 500)"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [
+    {
+     "name": "mode",
+     "type": "select",
+     "label": {
+      "en": "Split by",
+      "ml": "എങ്ങനെ വിഭജിക്കണം"
+     },
+     "default": "every",
+     "options": [
+      {
+       "value": "every",
+       "label": {
+        "en": "Every N pages",
+        "ml": "ഓരോ N പേജിലും"
+       }
+      },
+      {
+       "value": "groups",
+       "label": {
+        "en": "Custom groups",
+        "ml": "ഇഷ്ടമുള്ള ഗ്രൂപ്പുകൾ"
+       }
+      },
+      {
+       "value": "oddeven",
+       "label": {
+        "en": "Odd and even pages",
+        "ml": "ഒറ്റ, ഇരട്ട പേജുകൾ"
+       }
+      }
+     ]
+    },
+    {
+     "name": "every",
+     "type": "int",
+     "label": {
+      "en": "Pages per file",
+      "ml": "ഓരോ ഫയലിലും പേജുകൾ"
+     },
+     "default": 1,
+     "min": 1,
+     "max": 5000,
+     "showIf": {
+      "mode": "every"
+     }
+    },
+    {
+     "name": "groups",
+     "type": "groups",
+     "label": {
+      "en": "Groups",
+      "ml": "ഗ്രൂപ്പുകൾ"
+     },
+     "default": "1-2; 3-",
+     "showIf": {
+      "mode": "groups"
+     },
+     "help": {
+      "en": "Separate files with ; e.g. 1-3; 4-6; 7-",
+      "ml": "ഫയലുകൾ ; ഇട്ട് വേർതിരിക്കുക, ഉദാ: 1-3; 4-6; 7-"
+     }
+    }
+   ],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_INPUT",
+    "BAD_PDF",
+    "BAD_RANGE",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Builds a new document from the selected pages: bookmarks, form fields, the accessibility (tag) tree and named destinations of the source are not carried over, and the tool says so when the source had them."
+   ],
+   "acceptance": [
+    "Each part has exactly the pages asked for, in order.",
+    "Files named name-part-01.pdf … or name-odd/-even.pdf."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_split_every_groups_and_odd_even"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.extract",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Extract pages",
+    "ml": "പേജുകൾ വേർതിരിച്ചെടുക്കുക"
+   },
+   "purpose": {
+    "en": "Make a new PDF from chosen pages, in the order typed.",
+    "ml": "തിരഞ്ഞെടുത്ത പേജുകൾ, ടൈപ്പ് ചെയ്ത ക്രമത്തിൽ, പുതിയ PDF ആക്കുക."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [
+    {
+     "name": "pages",
+     "type": "pages",
+     "label": {
+      "en": "Pages",
+      "ml": "പേജുകൾ"
+     },
+     "default": "1",
+     "help": {
+      "en": "e.g. 1-3, 5, 8-, odd, even, last. Empty = all pages.",
+      "ml": "ഉദാ: 1-3, 5, 8-, odd, even, last. ശൂന്യം = എല്ലാ പേജും."
+     }
+    }
+   ],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_PDF",
+    "BAD_RANGE",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Builds a new document from the selected pages: bookmarks, form fields, the accessibility (tag) tree and named destinations of the source are not carried over, and the tool says so when the source had them."
+   ],
+   "acceptance": [
+    "Output pages = selection, in typed order.",
+    "Out-of-range input is refused (BAD_RANGE), never clipped."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_extract_delete_reorder_reverse_duplicate",
+    "studio/tests/test_engine.py::test_reorder_must_list_every_page_once_and_delete_cannot_empty",
+    "studio/tests/ranges.test.js"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.delete",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Delete pages",
+    "ml": "പേജുകൾ നീക്കം ചെയ്യുക"
+   },
+   "purpose": {
+    "en": "Remove chosen pages.",
+    "ml": "തിരഞ്ഞെടുത്ത പേജുകൾ ഒഴിവാക്കുക."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [
+    {
+     "name": "pages",
+     "type": "pages",
+     "label": {
+      "en": "Pages to delete",
+      "ml": "നീക്കേണ്ട പേജുകൾ"
+     },
+     "default": "",
+     "help": {
+      "en": "e.g. 1-3, 5, 8-, odd, even, last. Empty = all pages.",
+      "ml": "ഉദാ: 1-3, 5, 8-, odd, even, last. ശൂന്യം = എല്ലാ പേജും."
+     }
+    }
+   ],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_PDF",
+    "BAD_RANGE",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Builds a new document from the selected pages: bookmarks, form fields, the accessibility (tag) tree and named destinations of the source are not carried over, and the tool says so when the source had them."
+   ],
+   "acceptance": [
+    "Remaining pages keep their order.",
+    "Deleting every page is refused."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_extract_delete_reorder_reverse_duplicate",
+    "studio/tests/test_engine.py::test_reorder_must_list_every_page_once_and_delete_cannot_empty"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.reorder",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Reorder pages",
+    "ml": "പേജ് ക്രമം മാറ്റുക"
+   },
+   "purpose": {
+    "en": "Put pages in a new order (each page listed exactly once).",
+    "ml": "പേജുകൾ പുതിയ ക്രമത്തിലാക്കുക (ഓരോ പേജും ഒരു തവണ)."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [
+    {
+     "name": "order",
+     "type": "pages",
+     "label": {
+      "en": "New order",
+      "ml": "പുതിയ ക്രമം"
+     },
+     "default": "",
+     "help": {
+      "en": "e.g. 3,1,2,4-",
+      "ml": "ഉദാ: 3,1,2,4-"
+     }
+    }
+   ],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_PDF",
+    "BAD_RANGE",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Builds a new document from the selected pages: bookmarks, form fields, the accessibility (tag) tree and named destinations of the source are not carried over, and the tool says so when the source had them."
+   ],
+   "acceptance": [
+    "Output order = typed order.",
+    "Missing or repeated pages are refused."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_extract_delete_reorder_reverse_duplicate",
+    "studio/tests/test_engine.py::test_reorder_must_list_every_page_once_and_delete_cannot_empty"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.reverse",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Reverse page order",
+    "ml": "പേജ് ക്രമം തിരിക്കുക"
+   },
+   "purpose": {
+    "en": "Last page first.",
+    "ml": "അവസാന പേജ് ആദ്യം."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_PDF",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Builds a new document from the selected pages: bookmarks, form fields, the accessibility (tag) tree and named destinations of the source are not carried over, and the tool says so when the source had them."
+   ],
+   "acceptance": [
+    "Output is the exact reverse."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_extract_delete_reorder_reverse_duplicate"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.duplicate",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Duplicate pages",
+    "ml": "പേജുകൾ പകർത്തുക"
+   },
+   "purpose": {
+    "en": "Repeat chosen pages right after themselves (1–50 copies).",
+    "ml": "തിരഞ്ഞെടുത്ത പേജുകളുടെ പകർപ്പ് അതിന് തൊട്ടുപിന്നാലെ ചേർക്കുക (1–50)."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [
+    {
+     "name": "pages",
+     "type": "pages",
+     "label": {
+      "en": "Pages",
+      "ml": "പേജുകൾ"
+     },
+     "default": "1",
+     "help": {
+      "en": "e.g. 1-3, 5, 8-, odd, even, last. Empty = all pages.",
+      "ml": "ഉദാ: 1-3, 5, 8-, odd, even, last. ശൂന്യം = എല്ലാ പേജും."
+     }
+    },
+    {
+     "name": "copies",
+     "type": "int",
+     "label": {
+      "en": "Extra copies",
+      "ml": "അധിക പകർപ്പുകൾ"
+     },
+     "default": 1,
+     "min": 1,
+     "max": 50
+    }
+   ],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_INPUT",
+    "BAD_PDF",
+    "BAD_RANGE",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Builds a new document from the selected pages: bookmarks, form fields, the accessibility (tag) tree and named destinations of the source are not carried over, and the tool says so when the source had them."
+   ],
+   "acceptance": [
+    "Each selected page is followed by the requested copies."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_extract_delete_reorder_reverse_duplicate"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.rotate",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Rotate pages",
+    "ml": "പേജുകൾ തിരിക്കുക"
+   },
+   "purpose": {
+    "en": "Turn chosen pages by 90, 180 or 270 degrees (adds to the current rotation).",
+    "ml": "തിരഞ്ഞെടുത്ത പേജുകൾ 90, 180, 270 ഡിഗ്രി തിരിക്കുക."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [
+    {
+     "name": "pages",
+     "type": "pages",
+     "label": {
+      "en": "Pages",
+      "ml": "പേജുകൾ"
+     },
+     "default": "",
+     "help": {
+      "en": "e.g. 1-3, 5, 8-, odd, even, last. Empty = all pages.",
+      "ml": "ഉദാ: 1-3, 5, 8-, odd, even, last. ശൂന്യം = എല്ലാ പേജും."
+     }
+    },
+    {
+     "name": "angle",
+     "type": "select",
+     "label": {
+      "en": "Turn",
+      "ml": "തിരിക്കേണ്ട കോൺ"
+     },
+     "default": "90",
+     "options": [
+      {
+       "value": "90",
+       "label": {
+        "en": "90° clockwise",
+        "ml": "90° വലത്തേക്ക്"
+       }
+      },
+      {
+       "value": "180",
+       "label": {
+        "en": "180°",
+        "ml": "180°"
+       }
+      },
+      {
+       "value": "270",
+       "label": {
+        "en": "90° anticlockwise",
+        "ml": "90° ഇടത്തേക്ക്"
+       }
+      }
+     ]
+    }
+   ],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_INPUT",
+    "BAD_PDF",
+    "BAD_RANGE",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Edits the original document in place: bookmarks, links, forms, annotations and tags are kept."
+   ],
+   "acceptance": [
+    "Rotation is cumulative and lossless.",
+    "Bookmarks, links and form fields kept."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_rotate_in_place_keeps_bookmarks_links_and_forms"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.insert_blank",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Insert blank pages",
+    "ml": "ശൂന്യ പേജ് ചേർക്കുക"
+   },
+   "purpose": {
+    "en": "Add 1–100 blank pages at a position.",
+    "ml": "ഇഷ്ടമുള്ള സ്ഥാനത്ത് 1–100 ശൂന്യ പേജുകൾ ചേർക്കുക."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [
+    {
+     "name": "after",
+     "type": "int",
+     "label": {
+      "en": "After page (0 = at the start)",
+      "ml": "ഏത് പേജിന് ശേഷം (0 = തുടക്കത്തിൽ)"
+     },
+     "default": 0,
+     "min": 0,
+     "max": 5000
+    },
+    {
+     "name": "count",
+     "type": "int",
+     "label": {
+      "en": "How many",
+      "ml": "എത്ര എണ്ണം"
+     },
+     "default": 1,
+     "min": 1,
+     "max": 100
+    },
+    {
+     "name": "size",
+     "type": "select",
+     "label": {
+      "en": "Size",
+      "ml": "വലുപ്പം"
+     },
+     "default": "same",
+     "advanced": true,
+     "options": [
+      {
+       "value": "same",
+       "label": {
+        "en": "Same as the page before",
+        "ml": "മുമ്പത്തെ പേജിന്റെ അതേ"
+       }
+      },
+      {
+       "value": "A4",
+       "label": {
+        "en": "A4",
+        "ml": "A4"
+       }
+      },
+      {
+       "value": "A3",
+       "label": {
+        "en": "A3",
+        "ml": "A3"
+       }
+      },
+      {
+       "value": "Letter",
+       "label": {
+        "en": "Letter",
+        "ml": "Letter"
+       }
+      },
+      {
+       "value": "Legal",
+       "label": {
+        "en": "Legal",
+        "ml": "Legal"
+       }
+      }
+     ]
+    }
+   ],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_INPUT",
+    "BAD_PDF",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Edits the original document in place: bookmarks, links, forms, annotations and tags are kept."
+   ],
+   "acceptance": [
+    "Blank pages match the neighbour size and orientation unless a size is chosen."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_insert_blank_pages_match_the_neighbour_size"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.page_numbers",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Add page numbers",
+    "ml": "പേജ് നമ്പറുകൾ ചേർക്കുക"
+   },
+   "purpose": {
+    "en": "Print page numbers, upright as the reader sees each page (rotated pages too).",
+    "ml": "പേജ് നമ്പറുകൾ ഇടുക — തിരിച്ച പേജുകളിലും വായിക്കുന്ന ദിശയിൽ നേരെ."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [
+    {
+     "name": "position",
+     "type": "select",
+     "label": {
+      "en": "Position",
+      "ml": "സ്ഥാനം"
+     },
+     "default": "bottom-center",
+     "options": [
+      {
+       "value": "bottom-center",
+       "label": {
+        "en": "Bottom centre",
+        "ml": "താഴെ നടുവിൽ"
+       }
+      },
+      {
+       "value": "bottom-right",
+       "label": {
+        "en": "Bottom right",
+        "ml": "താഴെ വലത്"
+       }
+      },
+      {
+       "value": "bottom-left",
+       "label": {
+        "en": "Bottom left",
+        "ml": "താഴെ ഇടത്"
+       }
+      },
+      {
+       "value": "top-center",
+       "label": {
+        "en": "Top centre",
+        "ml": "മുകളിൽ നടുവിൽ"
+       }
+      },
+      {
+       "value": "top-right",
+       "label": {
+        "en": "Top right",
+        "ml": "മുകളിൽ വലത്"
+       }
+      },
+      {
+       "value": "top-left",
+       "label": {
+        "en": "Top left",
+        "ml": "മുകളിൽ ഇടത്"
+       }
+      }
+     ]
+    },
+    {
+     "name": "format",
+     "type": "text",
+     "label": {
+      "en": "Format",
+      "ml": "രൂപം"
+     },
+     "default": "{n}",
+     "help": {
+      "en": "{n} = number, {total} = last number. e.g. Page {n} of {total}",
+      "ml": "{n} = നമ്പർ, {total} = അവസാന നമ്പർ"
+     }
+    },
+    {
+     "name": "skipFirst",
+     "type": "bool",
+     "label": {
+      "en": "No number on the first page (cover)",
+      "ml": "ആദ്യ പേജിൽ (കവർ) നമ്പർ വേണ്ട"
+     },
+     "default": false
+    },
+    {
+     "name": "start",
+     "type": "int",
+     "label": {
+      "en": "Start at",
+      "ml": "തുടങ്ങുന്ന നമ്പർ"
+     },
+     "default": 1,
+     "min": 0,
+     "max": 100000,
+     "advanced": true
+    },
+    {
+     "name": "fontSize",
+     "type": "number",
+     "label": {
+      "en": "Size (pt)",
+      "ml": "വലുപ്പം (pt)"
+     },
+     "default": 10,
+     "min": 6,
+     "max": 48,
+     "advanced": true
+    },
+    {
+     "name": "marginMm",
+     "type": "number",
+     "label": {
+      "en": "Distance from edge (mm)",
+      "ml": "അരികിൽ നിന്നുള്ള ദൂരം (mm)"
+     },
+     "default": 10,
+     "min": 3,
+     "max": 50,
+     "advanced": true
+    },
+    {
+     "name": "pages",
+     "type": "pages",
+     "label": {
+      "en": "Pages to number",
+      "ml": "നമ്പർ ഇടേണ്ട പേജുകൾ"
+     },
+     "default": "",
+     "help": {
+      "en": "e.g. 1-3, 5, 8-, odd, even, last. Empty = all pages.",
+      "ml": "ഉദാ: 1-3, 5, 8-, odd, even, last. ശൂന്യം = എല്ലാ പേജും."
+     },
+     "advanced": true
+    }
+   ],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_INPUT",
+    "BAD_PDF",
+    "BAD_RANGE",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Edits the original document in place: bookmarks, links, forms, annotations and tags are kept.",
+    "Uses the standard Helvetica font (not embedded); Malayalam numerals need an embedded font (DEFERRED)."
+   ],
+   "acceptance": [
+    "Number is centred/aligned on the page as displayed, for 0/90/180/270 rotations.",
+    "{total} equals the last number printed.",
+    "Latin digits and symbols only; other scripts refused with a clear message."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_page_numbers_sit_bottom_centre_as_the_reader_sees_the_page",
+    "studio/tests/test_engine.py::test_stamping_pages_that_share_resources_adds_one_font_not_one_per_page"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.watermark_text",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Text watermark",
+    "ml": "വാട്ടർമാർക്ക് ചേർക്കുക"
+   },
+   "purpose": {
+    "en": "Stamp a diagonal text mark across pages.",
+    "ml": "പേജുകളിൽ ചരിഞ്ഞ വാട്ടർമാർക്ക് എഴുത്ത് ചേർക്കുക."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [
+    {
+     "name": "text",
+     "type": "text",
+     "label": {
+      "en": "Text",
+      "ml": "വാചകം"
+     },
+     "default": "COPY",
+     "maxLength": 60
+    },
+    {
+     "name": "opacity",
+     "type": "number",
+     "label": {
+      "en": "Opacity",
+      "ml": "തെളിച്ചം"
+     },
+     "default": 0.2,
+     "min": 0.05,
+     "max": 1,
+     "step": 0.05,
+     "advanced": true
+    },
+    {
+     "name": "angle",
+     "type": "number",
+     "label": {
+      "en": "Angle (°)",
+      "ml": "കോൺ (°)"
+     },
+     "default": 45,
+     "min": -90,
+     "max": 90,
+     "advanced": true
+    },
+    {
+     "name": "pages",
+     "type": "pages",
+     "label": {
+      "en": "Pages",
+      "ml": "പേജുകൾ"
+     },
+     "default": "",
+     "help": {
+      "en": "e.g. 1-3, 5, 8-, odd, even, last. Empty = all pages.",
+      "ml": "ഉദാ: 1-3, 5, 8-, odd, even, last. ശൂന്യം = എല്ലാ പേജും."
+     },
+     "advanced": true
+    }
+   ],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_INPUT",
+    "BAD_PDF",
+    "BAD_RANGE",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Edits the original document in place: bookmarks, links, forms, annotations and tags are kept.",
+    "A visual mark only: removable with editing software. Latin text only for now (Malayalam needs an embedded font — DEFERRED)."
+   ],
+   "acceptance": [
+    "Mark is centred on every selected page as displayed.",
+    "One shared font and transparency object, however many pages.",
+    "States that a watermark is a visual mark and removable."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_watermark_and_its_limits",
+    "studio/tests/test_engine.py::test_stamping_pages_that_share_resources_adds_one_font_not_one_per_page"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.metadata_strip",
+   "studio": "privacy",
+   "status": "PASS",
+   "name": {
+    "en": "Remove hidden information",
+    "ml": "മറഞ്ഞ വിവരങ്ങൾ നീക്കുക"
+   },
+   "purpose": {
+    "en": "Delete the document information (author, title, software…), XMP metadata and app-private data, and write a fresh file with no earlier revisions.",
+    "ml": "എഴുതിയ ആൾ, തലക്കെട്ട്, സോഫ്റ്റ്‌വെയർ തുടങ്ങിയ മറഞ്ഞ വിവരങ്ങളും പഴയ പതിപ്പുകളും നീക്കി പുതിയ ഫയൽ ഉണ്ടാക്കുക."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_PDF",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Page content (text, images, comments) is not changed: this is not redaction.",
+    "Attachments and JavaScript are not removed yet (sanitisation DEFERRED)."
+   ],
+   "acceptance": [
+    "Old author/title/XMP strings absent from the output bytes, including compressed objects.",
+    "Pages unchanged.",
+    "Report lists what was removed."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_metadata_removal_leaves_no_trace_in_the_bytes"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.optimise_lossless",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Optimise (no quality loss)",
+    "ml": "ഗുണം കുറയാതെ ചുരുക്കുക"
+   },
+   "purpose": {
+    "en": "Re-save with compressed object streams and without unused objects. Never makes the file bigger.",
+    "ml": "ഗുണനിലവാരം കുറയാതെ വീണ്ടും പാക്ക് ചെയ്യുക. ഫയൽ ഒരിക്കലും വലുതാകില്ല."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "pdf"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_PDF",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Images are not recompressed (that is lossy compression, a separate tool — DEFERRED). Savings are usually small for already-optimised files."
+   ],
+   "acceptance": [
+    "Output ≤ input size; identical pages and text.",
+    "Returns the original when it cannot be made smaller."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_lossless_optimise_never_grows_the_file_or_changes_pages"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.inspect",
+   "studio": "pdf-master",
+   "status": "PASS",
+   "name": {
+    "en": "Document details",
+    "ml": "PDF വിവരങ്ങൾ പരിശോധിക്കുക"
+   },
+   "purpose": {
+    "en": "Show PDF version, page count, page sizes in mm, rotation, mixed sizes, bookmarks, forms, tags and metadata presence.",
+    "ml": "PDF പതിപ്പ്, പേജ് എണ്ണം, പേജ് വലുപ്പം (mm), ബുക്ക്മാർക്ക്, ഫോം തുടങ്ങിയ വിവരങ്ങൾ കാണുക."
+   },
+   "inputs": {
+    "formats": [
+     "pdf"
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "outputs": [
+    "report"
+   ],
+   "engine": "pdf-lib 1.17.1 (MIT) in a Web Worker, on the device",
+   "params": [],
+   "advanced": [],
+   "privacy": "local-only",
+   "membership": "free",
+   "security": [
+    "Processed on the device: the document is not uploaded.",
+    "Runs in a dedicated Web Worker; Cancel terminates it.",
+    "Encrypted PDFs are refused, never decrypted or cracked.",
+    "File size, file count, page count and page size limits enforced before work starts."
+   ],
+   "errors": [
+    "BAD_PDF",
+    "CANCELLED",
+    "ENCRYPTED",
+    "FAILED",
+    "PAGE_TOO_BIG",
+    "TOO_LARGE",
+    "TOO_MANY_PAGES"
+   ],
+   "fidelity": [
+    "Read-only."
+   ],
+   "acceptance": [
+    "Page sizes reported in mm to 0.1 mm.",
+    "Flags mixed sizes, bookmarks, forms, tags."
+   ],
+   "evidence": [
+    "studio/tests/test_engine.py::test_inspect_reports_structure"
+   ],
+   "resources": null,
+   "maxTested": null
+  },
+  {
+   "id": "pdf.crop",
+   "studio": "pdf-master",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Crop pages (crop/trim box)",
+    "ml": "Crop pages (crop/trim box)"
+   },
+   "reason": "Phase D. Box-only, lossless.",
+   "phase": "D",
+   "candidateEngine": "pdf-lib",
+   "legacyLiveTool": "crop"
+  },
+  {
+   "id": "pdf.resize",
+   "studio": "pdf-master",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Resize pages to a paper size",
+    "ml": "Resize pages to a paper size"
+   },
+   "reason": "Phase D. Scale content onto A4/A3 etc. via form XObjects.",
+   "phase": "D",
+   "candidateEngine": "pdf-lib",
+   "legacyLiveTool": "resize"
+  },
+  {
+   "id": "pdf.margins",
+   "studio": "pdf-master",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "Add margins",
+    "ml": "Add margins"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard.",
+   "legacyLiveTool": "margins"
+  },
+  {
+   "id": "pdf.compress_lossy",
+   "studio": "pdf-master",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Compress (smaller, some quality loss)",
+    "ml": "Compress (smaller, some quality loss)"
+   },
+   "reason": "Phase D. Must recompress images only (keep text as text), offer resolution/quality/colour controls and never promise an exact target size. The live version turns pages into pictures: text is no longer searchable or selectable, and it does not say so.",
+   "phase": "D",
+   "candidateEngine": "pdf-lib + canvas image re-encode",
+   "legacyLiveTool": "compress"
+  },
+  {
+   "id": "pdf.repair",
+   "studio": "pdf-master",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Repair damaged PDF",
+    "ml": "Repair damaged PDF"
+   },
+   "reason": "Needs qpdf (WebAssembly build). Licence Apache-2.0: compatible, review pending.",
+   "phase": "D",
+   "candidateEngine": "qpdf-wasm"
+  },
+  {
+   "id": "pdf.bookmarks",
+   "studio": "pdf-master",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Edit bookmarks / split by bookmark",
+    "ml": "Edit bookmarks / split by bookmark"
+   },
+   "reason": "Phase D. Carry outlines through rebuild operations first.",
+   "phase": "D",
+   "candidateEngine": "pdf-lib"
+  },
+  {
+   "id": "pdf.attachments",
+   "studio": "pdf-master",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Manage attachments",
+    "ml": "Manage attachments"
+   },
+   "reason": "Phase D.",
+   "phase": "D",
+   "candidateEngine": "pdf-lib"
+  },
+  {
+   "id": "pdf.grayscale",
+   "studio": "pdf-master",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "Grayscale PDF",
+    "ml": "Grayscale PDF"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard. The live version turns pages into pictures: text is no longer searchable or selectable, and it does not say so.",
+   "legacyLiveTool": "grayscale"
+  },
+  {
+   "id": "pdf.cover",
+   "studio": "pdf-master",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "Add a cover page",
+    "ml": "Add a cover page"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard.",
+   "legacyLiveTool": "cover"
+  },
+  {
+   "id": "convert.office_to_pdf",
+   "studio": "conversion",
+   "status": "BLOCKED",
+   "name": {
+    "en": "Word / Excel / PowerPoint / ODF to PDF",
+    "ml": "Word / Excel / PowerPoint / ODF to PDF"
+   },
+   "reason": "Needs LibreOffice (MPL-2.0). Hostinger shared hosting cannot run it (no long-running executables). Needs a separate worker server, which is paid infrastructure and needs your approval. Today the shop PC converts at the counter.",
+   "phase": "G",
+   "candidateEngine": "LibreOffice headless (server)"
+  },
+  {
+   "id": "convert.pdf_to_office",
+   "studio": "conversion",
+   "status": "BLOCKED",
+   "name": {
+    "en": "PDF to Word / Excel / PowerPoint",
+    "ml": "PDF to Word / Excel / PowerPoint"
+   },
+   "reason": "No suitable permissively licensed engine verified. Raster pages must never be presented as editable content.",
+   "phase": "G"
+  },
+  {
+   "id": "convert.images_to_pdf",
+   "studio": "conversion",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "Images to PDF",
+    "ml": "Images to PDF"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard.",
+   "legacyLiveTool": "img2pdf"
+  },
+  {
+   "id": "convert.pdf_to_images",
+   "studio": "conversion",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "PDF to JPG",
+    "ml": "PDF to JPG"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard.",
+   "legacyLiveTool": "pdf2jpg"
+  },
+  {
+   "id": "convert.pdf_to_text",
+   "studio": "conversion",
+   "status": "DEFERRED",
+   "name": {
+    "en": "PDF to text / JSON",
+    "ml": "PDF to text / JSON"
+   },
+   "reason": "Phase G, using PDF.js text extraction (Apache-2.0).",
+   "phase": "G",
+   "candidateEngine": "PDF.js"
+  },
+  {
+   "id": "convert.html_md_to_pdf",
+   "studio": "conversion",
+   "status": "DEFERRED",
+   "name": {
+    "en": "HTML / Markdown to PDF",
+    "ml": "HTML / Markdown to PDF"
+   },
+   "reason": "Phase G.",
+   "phase": "G"
+  },
+  {
+   "id": "convert.epub_svg_cad",
+   "studio": "conversion",
+   "status": "DEFERRED",
+   "name": {
+    "en": "EPUB, SVG and CAD to PDF",
+    "ml": "EPUB, SVG and CAD to PDF"
+   },
+   "reason": "Phase G/H; CAD formats need a licensed engine review.",
+   "phase": "G"
+  },
+  {
+   "id": "editor.workspace",
+   "studio": "editor",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Full editor (tabs, thumbnails, zoom, annotate, forms, undo)",
+    "ml": "Full editor (tabs, thumbnails, zoom, annotate, forms, undo)"
+   },
+   "reason": "Phase G. Overlay text will be labelled as an overlay, not as editing of original text.",
+   "phase": "G",
+   "candidateEngine": "PDF.js + pdf-lib"
+  },
+  {
+   "id": "editor.form_fill_flatten",
+   "studio": "editor",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Fill and flatten forms",
+    "ml": "Fill and flatten forms"
+   },
+   "reason": "Phase G. XFA forms will be refused safely.",
+   "phase": "G",
+   "candidateEngine": "pdf-lib"
+  },
+  {
+   "id": "ocr.scan",
+   "studio": "ocr-scanner",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "Phone scan to PDF",
+    "ml": "Phone scan to PDF"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard. The live version turns pages into pictures: text is no longer searchable or selectable, and it does not say so. (expected for a scan, but no OCR text layer yet).",
+   "legacyLiveTool": "scanpdf"
+  },
+  {
+   "id": "ocr.camera",
+   "studio": "ocr-scanner",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "Camera capture",
+    "ml": "Camera capture"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard.",
+   "legacyLiveTool": "camera"
+  },
+  {
+   "id": "ocr.recognise",
+   "studio": "ocr-scanner",
+   "status": "DEFERRED",
+   "name": {
+    "en": "OCR: searchable PDF (English, Malayalam, Hindi, Tamil)",
+    "ml": "OCR: searchable PDF (English, Malayalam, Hindi, Tamil)"
+   },
+   "reason": "Phase G with tesseract.js (Apache-2.0). Malayalam accuracy must be measured before release; results will show confidence and never claim perfect accuracy.",
+   "phase": "G",
+   "candidateEngine": "tesseract.js"
+  },
+  {
+   "id": "ocr.perspective",
+   "studio": "ocr-scanner",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Edge detection, perspective and deskew",
+    "ml": "Edge detection, perspective and deskew"
+   },
+   "reason": "Phase G with OpenCV.js (Apache-2.0).",
+   "phase": "G",
+   "candidateEngine": "OpenCV.js"
+  },
+  {
+   "id": "intel.blank_pages",
+   "studio": "intelligence",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "Find and remove blank pages",
+    "ml": "Find and remove blank pages"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard. The live version turns pages into pictures: text is no longer searchable or selectable, and it does not say so.",
+   "legacyLiveTool": "blankclean"
+  },
+  {
+   "id": "intel.duplicates_orientation",
+   "studio": "intelligence",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Duplicate, upside-down and skewed page checks",
+    "ml": "Duplicate, upside-down and skewed page checks"
+   },
+   "reason": "Phase E, rendered with PDF.js on the device.",
+   "phase": "E",
+   "candidateEngine": "PDF.js"
+  },
+  {
+   "id": "intel.print_readiness",
+   "studio": "intelligence",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Print-readiness score and paper-saving tips",
+    "ml": "Print-readiness score and paper-saving tips"
+   },
+   "reason": "Phase E; must use the real T Print price rules.",
+   "phase": "E"
+  },
+  {
+   "id": "intel.ai_qa",
+   "studio": "intelligence",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Summaries and questions about a document (AI)",
+    "ml": "Summaries and questions about a document (AI)"
+   },
+   "reason": "Optional; only with informed consent before any upload to an AI service; answers must cite pages.",
+   "phase": "G"
+  },
+  {
+   "id": "print.nup",
+   "studio": "print-production",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "N-up (2/4 per sheet)",
+    "ml": "N-up (2/4 per sheet)"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard.",
+   "legacyLiveTool": "nup"
+  },
+  {
+   "id": "print.booklet",
+   "studio": "print-production",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "Booklet",
+    "ml": "Booklet"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard.",
+   "legacyLiveTool": "booklet"
+  },
+  {
+   "id": "print.imposition",
+   "studio": "print-production",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Imposition: cut-and-stack, business cards, poster tiling, creep, marks",
+    "ml": "Imposition: cut-and-stack, business cards, poster tiling, creep, marks"
+   },
+   "reason": "Phase E, vector (no rasterising), with visual preview.",
+   "phase": "E",
+   "candidateEngine": "pdf-lib"
+  },
+  {
+   "id": "print.preflight",
+   "studio": "print-production",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Preflight: fonts, image resolution, colour, boxes",
+    "ml": "Preflight: fonts, image resolution, colour, boxes"
+   },
+   "reason": "Phase E.",
+   "phase": "E",
+   "candidateEngine": "PDF.js + pdf-lib"
+  },
+  {
+   "id": "print.pdfx_validate",
+   "studio": "print-production",
+   "status": "BLOCKED",
+   "name": {
+    "en": "PDF/X validation",
+    "ml": "PDF/X validation"
+   },
+   "reason": "No independent open-source PDF/X validator verified (veraPDF covers PDF/A and PDF/UA). Will never claim compliance from a header field.",
+   "phase": "I"
+  },
+  {
+   "id": "print.send_to_order",
+   "studio": "print-production",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Send result to a CLUTCHPRINT print order",
+    "ml": "Send result to a CLUTCHPRINT print order"
+   },
+   "reason": "Needs a change to print.tfix.in (live site) — waiting for your approval. Payment-before-printing stays as is.",
+   "phase": "E"
+  },
+  {
+   "id": "photo.grid",
+   "studio": "photo",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "Photo grid / contact sheet",
+    "ml": "Photo grid / contact sheet"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard.",
+   "legacyLiveTool": "photogrid"
+  },
+  {
+   "id": "photo.crop",
+   "studio": "photo",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "Photo crop",
+    "ml": "Photo crop"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard.",
+   "legacyLiveTool": "imgcrop"
+  },
+  {
+   "id": "id.passport",
+   "studio": "identity",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "Passport-size photos",
+    "ml": "Passport-size photos"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard.",
+   "legacyLiveTool": "passport"
+  },
+  {
+   "id": "id.card",
+   "studio": "identity",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "ID card front and back on one page",
+    "ml": "ID card front and back on one page"
+   },
+   "reason": "Live on print.tfix.in in the old single-file tool page (pdf-tools.js); not yet ported to the new engine or re-verified to this standard.",
+   "legacyLiveTool": "idcard"
+  },
+  {
+   "id": "academic.workflows",
+   "studio": "academic",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Assignment formatting, notes, thesis tools",
+    "ml": "Assignment formatting, notes, thesis tools"
+   },
+   "reason": "Phase H, built from engine operations + Flow.",
+   "phase": "H"
+  },
+  {
+   "id": "business.workflows",
+   "studio": "business",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Invoices, quotations, bulk documents",
+    "ml": "Invoices, quotations, bulk documents"
+   },
+   "reason": "Phase H.",
+   "phase": "H"
+  },
+  {
+   "id": "legal.bates",
+   "studio": "legal",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Bates numbering and evidence index",
+    "ml": "Bates numbering and evidence index"
+   },
+   "reason": "Phase H; reuses the page-number stamper.",
+   "phase": "H",
+   "candidateEngine": "pdf-lib"
+  },
+  {
+   "id": "legal.compare",
+   "studio": "legal",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Document comparison",
+    "ml": "Document comparison"
+   },
+   "reason": "Phase H.",
+   "phase": "H"
+  },
+  {
+   "id": "engineering.calibrated",
+   "studio": "engineering",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Calibrated drawing output and large format",
+    "ml": "Calibrated drawing output and large format"
+   },
+   "reason": "Phase H.",
+   "phase": "H"
+  },
+  {
+   "id": "sign.visual",
+   "studio": "sign",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Visual signature (image/drawn)",
+    "ml": "Visual signature (image/drawn)"
+   },
+   "reason": "Phase H. Will be labelled as a visual signature, not a digital signature.",
+   "phase": "H",
+   "candidateEngine": "pdf-lib"
+  },
+  {
+   "id": "sign.digital",
+   "studio": "sign",
+   "status": "BLOCKED",
+   "name": {
+    "en": "Certificate-based digital signature (PAdES)",
+    "ml": "Certificate-based digital signature (PAdES)"
+   },
+   "reason": "Needs certificate handling and an independent validator; no engine reviewed yet.",
+   "phase": "I"
+  },
+  {
+   "id": "privacy.encrypt",
+   "studio": "privacy",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Password-protect (AES-256)",
+    "ml": "Password-protect (AES-256)"
+   },
+   "reason": "pdf-lib cannot encrypt. Needs qpdf WebAssembly (Apache-2.0) — licence compatible, integration and review pending.",
+   "phase": "I",
+   "candidateEngine": "qpdf-wasm"
+  },
+  {
+   "id": "privacy.unlock",
+   "studio": "privacy",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Remove a password you know",
+    "ml": "Remove a password you know"
+   },
+   "reason": "Same engine as encryption. Only with the correct password — no cracking.",
+   "phase": "I",
+   "candidateEngine": "qpdf-wasm"
+  },
+  {
+   "id": "privacy.redact",
+   "studio": "privacy",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Permanent redaction",
+    "ml": "Permanent redaction"
+   },
+   "reason": "Phase I. Must remove the underlying text/images and earlier revisions and be verified by extraction; a black box overlay is not redaction.",
+   "phase": "I"
+  },
+  {
+   "id": "privacy.sanitise",
+   "studio": "privacy",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Remove JavaScript, attachments and active content",
+    "ml": "Remove JavaScript, attachments and active content"
+   },
+   "reason": "Phase I.",
+   "phase": "I",
+   "candidateEngine": "pdf-lib"
+  },
+  {
+   "id": "privacy.pdfa_validate",
+   "studio": "privacy",
+   "status": "DEFERRED",
+   "name": {
+    "en": "PDF/A and PDF/UA validation",
+    "ml": "PDF/A and PDF/UA validation"
+   },
+   "reason": "veraPDF (GPL-3/MPL-2 dual) as a separate server tool: needs a server that can run Java — BLOCKED on shared hosting until verified.",
+   "phase": "I",
+   "candidateEngine": "veraPDF"
+  },
+  {
+   "id": "flow.sequences",
+   "studio": "hub-flow",
+   "status": "DEFERRED",
+   "name": {
+    "en": "CLUTCHPRINT Flow (saved sequences, batch)",
+    "ml": "CLUTCHPRINT Flow (saved sequences, batch)"
+   },
+   "reason": "Phase G. The engine registry already gives every operation one interface to chain.",
+   "phase": "G"
+  },
+  {
+   "id": "api.public",
+   "studio": "developer-api",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Developer API",
+    "ml": "Developer API"
+   },
+   "reason": "Needs server processing capacity that shared hosting does not provide; no paid infrastructure without approval.",
+   "phase": "J"
+  }
+ ],
+ "features": [
+  {
+   "id": "ui.workspace",
+   "status": "PASS",
+   "name": {
+    "en": "Studio workspace: tool directory, search, studios, file picker, progress, cancel, download, send to another tool",
+    "ml": ""
+   },
+   "evidence": [
+    "studio/tests/ui.test.js"
+   ]
+  },
+  {
+   "id": "ui.languages",
+   "status": "PASS",
+   "name": {
+    "en": "English and Malayalam",
+    "ml": ""
+   },
+   "evidence": [
+    "studio/tests/ui.test.js (malayalam test)"
+   ]
+  },
+  {
+   "id": "engine.worker",
+   "status": "PASS",
+   "name": {
+    "en": "Processing in a Web Worker with cancel and progress",
+    "ml": ""
+   },
+   "evidence": [
+    "studio/tests/ui.test.js"
+   ]
+  },
+  {
+   "id": "engine.limits",
+   "status": "PASS",
+   "name": {
+    "en": "Free/Pro limits, adjusted down on low-memory devices",
+    "ml": ""
+   },
+   "evidence": [
+    "studio/tests/test_engine.py::test_encrypted_damaged_and_oversized_inputs_are_refused_safely"
+   ]
+  },
+  {
+   "id": "membership.annual",
+   "status": "DEFERRED",
+   "name": {
+    "en": "Annual membership (₹199 founding / ₹299)",
+    "ml": ""
+   },
+   "reason": "Phase F: design in SUBSCRIPTION-SPECIFICATIONS.md. Needs secure sign-in first (no OTP in this phase)."
+  },
+  {
+   "id": "device.benchmarks",
+   "status": "UNVERIFIED",
+   "name": {
+    "en": "Benchmarks on Android phones and Windows PCs",
+    "ml": ""
+   },
+   "reason": "Measured on the build machine only; real-device runs need the devices."
+  },
+  {
+   "id": "ui.recents_favourites",
+   "status": "PASS",
+   "name": {
+    "en": "Recent and favourite tools (stored on this device only)",
+    "ml": ""
+   },
+   "evidence": [
+    "studio/tests/ui.test.js"
+   ]
+  }
+ ]
+}

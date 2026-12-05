@@ -1,0 +1,396 @@
+{
+ "machine": {
+  "node": "v22.23.5",
+  "cpu": "x86_64",
+  "cores": 4,
+  "python": "3.13.18"
+ },
+ "docs": {
+  "t10": 7266,
+  "t500": 343073,
+  "t2000": 1379651,
+  "img40": 32610535
+ },
+ "cases": [
+  {
+   "tool": "pdf.inspect",
+   "ok": true,
+   "ms": 6.97863,
+   "rssMb": 47,
+   "code": null,
+   "outBytes": 0,
+   "doc": "t10",
+   "inBytes": 7266
+  },
+  {
+   "tool": "pdf.rotate",
+   "ok": true,
+   "ms": 14.974831,
+   "rssMb": 48,
+   "code": null,
+   "outBytes": 5838,
+   "doc": "t10",
+   "inBytes": 7266
+  },
+  {
+   "tool": "pdf.reverse",
+   "ok": true,
+   "ms": 20.450512,
+   "rssMb": 47,
+   "code": null,
+   "outBytes": 5875,
+   "doc": "t10",
+   "inBytes": 7266
+  },
+  {
+   "tool": "pdf.extract",
+   "ok": true,
+   "ms": 15.169226,
+   "rssMb": 48,
+   "code": null,
+   "outBytes": 3265,
+   "doc": "t10",
+   "inBytes": 7266
+  },
+  {
+   "tool": "pdf.split",
+   "ok": true,
+   "ms": 21.89422,
+   "rssMb": 48,
+   "code": null,
+   "outBytes": 5875,
+   "doc": "t10",
+   "inBytes": 7266
+  },
+  {
+   "tool": "pdf.page_numbers",
+   "ok": true,
+   "ms": 38.798,
+   "rssMb": 56,
+   "code": null,
+   "outBytes": 7629,
+   "doc": "t10",
+   "inBytes": 7266
+  },
+  {
+   "tool": "pdf.watermark_text",
+   "ok": true,
+   "ms": 34.975953,
+   "rssMb": 56,
+   "code": null,
+   "outBytes": 8107,
+   "doc": "t10",
+   "inBytes": 7266
+  },
+  {
+   "tool": "pdf.metadata_strip",
+   "ok": true,
+   "ms": 14.798739,
+   "rssMb": 48,
+   "code": null,
+   "outBytes": 5811,
+   "doc": "t10",
+   "inBytes": 7266
+  },
+  {
+   "tool": "pdf.optimise_lossless",
+   "ok": true,
+   "ms": 15.813159,
+   "rssMb": 47,
+   "code": null,
+   "outBytes": 5840,
+   "doc": "t10",
+   "inBytes": 7266
+  },
+  {
+   "tool": "pdf.inspect",
+   "ok": true,
+   "ms": 76.744796,
+   "rssMb": 57,
+   "code": null,
+   "outBytes": 0,
+   "doc": "t500",
+   "inBytes": 343073
+  },
+  {
+   "tool": "pdf.rotate",
+   "ok": true,
+   "ms": 170.311488,
+   "rssMb": 61,
+   "code": null,
+   "outBytes": 265982,
+   "doc": "t500",
+   "inBytes": 343073
+  },
+  {
+   "tool": "pdf.reverse",
+   "ok": true,
+   "ms": 202.861044,
+   "rssMb": 64,
+   "code": null,
+   "outBytes": 265942,
+   "doc": "t500",
+   "inBytes": 343073
+  },
+  {
+   "tool": "pdf.extract",
+   "ok": true,
+   "ms": 136.47458,
+   "rssMb": 62,
+   "code": null,
+   "outBytes": 133035,
+   "doc": "t500",
+   "inBytes": 343073
+  },
+  {
+   "tool": "pdf.split",
+   "ok": true,
+   "ms": 204.361501,
+   "rssMb": 66,
+   "code": null,
+   "outBytes": 295130,
+   "doc": "t500",
+   "inBytes": 343073
+  },
+  {
+   "tool": "pdf.page_numbers",
+   "ok": true,
+   "ms": 286.982138,
+   "rssMb": 95,
+   "code": null,
+   "outBytes": 347165,
+   "doc": "t500",
+   "inBytes": 343073
+  },
+  {
+   "tool": "pdf.watermark_text",
+   "ok": true,
+   "ms": 298.54906,
+   "rssMb": 96,
+   "code": null,
+   "outBytes": 368835,
+   "doc": "t500",
+   "inBytes": 343073
+  },
+  {
+   "tool": "pdf.metadata_strip",
+   "ok": true,
+   "ms": 163.157292,
+   "rssMb": 61,
+   "code": null,
+   "outBytes": 265872,
+   "doc": "t500",
+   "inBytes": 343073
+  },
+  {
+   "tool": "pdf.optimise_lossless",
+   "ok": true,
+   "ms": 160.234082,
+   "rssMb": 62,
+   "code": null,
+   "outBytes": 265904,
+   "doc": "t500",
+   "inBytes": 343073
+  },
+  {
+   "tool": "pdf.inspect",
+   "ok": true,
+   "ms": 200.241312,
+   "rssMb": 74,
+   "code": null,
+   "outBytes": 0,
+   "doc": "t2000",
+   "inBytes": 1379651
+  },
+  {
+   "tool": "pdf.rotate",
+   "ok": true,
+   "ms": 537.075982,
+   "rssMb": 83,
+   "code": null,
+   "outBytes": 1067596,
+   "doc": "t2000",
+   "inBytes": 1379651
+  },
+  {
+   "tool": "pdf.reverse",
+   "ok": true,
+   "ms": 693.880611,
+   "rssMb": 103,
+   "code": null,
+   "outBytes": 1067431,
+   "doc": "t2000",
+   "inBytes": 1379651
+  },
+  {
+   "tool": "pdf.extract",
+   "ok": true,
+   "ms": 422.138554,
+   "rssMb": 85,
+   "code": null,
+   "outBytes": 533421,
+   "doc": "t2000",
+   "inBytes": 1379651
+  },
+  {
+   "tool": "pdf.split",
+   "ok": true,
+   "ms": 652.824029,
+   "rssMb": 114,
+   "code": null,
+   "outBytes": 1182897,
+   "doc": "t2000",
+   "inBytes": 1379651
+  },
+  {
+   "tool": "pdf.page_numbers",
+   "ok": true,
+   "ms": 940.147248,
+   "rssMb": 156,
+   "code": null,
+   "outBytes": 1393547,
+   "doc": "t2000",
+   "inBytes": 1379651
+  },
+  {
+   "tool": "pdf.watermark_text",
+   "ok": true,
+   "ms": 951.463181,
+   "rssMb": 157,
+   "code": null,
+   "outBytes": 1477230,
+   "doc": "t2000",
+   "inBytes": 1379651
+  },
+  {
+   "tool": "pdf.metadata_strip",
+   "ok": true,
+   "ms": 507.157843,
+   "rssMb": 84,
+   "code": null,
+   "outBytes": 1067422,
+   "doc": "t2000",
+   "inBytes": 1379651
+  },
+  {
+   "tool": "pdf.optimise_lossless",
+   "ok": true,
+   "ms": 476.216187,
+   "rssMb": 83,
+   "code": null,
+   "outBytes": 1067459,
+   "doc": "t2000",
+   "inBytes": 1379651
+  },
+  {
+   "tool": "pdf.inspect",
+   "ok": true,
+   "ms": 38.850731,
+   "rssMb": 110,
+   "code": null,
+   "outBytes": 0,
+   "doc": "img40",
+   "inBytes": 32610535
+  },
+  {
+   "tool": "pdf.rotate",
+   "ok": true,
+   "ms": 129.652854,
+   "rssMb": 143,
+   "code": null,
+   "outBytes": 32602936,
+   "doc": "img40",
+   "inBytes": 32610535
+  },
+  {
+   "tool": "pdf.reverse",
+   "ok": true,
+   "ms": 213.599825,
+   "rssMb": 175,
+   "code": null,
+   "outBytes": 32602991,
+   "doc": "img40",
+   "inBytes": 32610535
+  },
+  {
+   "tool": "pdf.extract",
+   "ok": true,
+   "ms": 108.64842,
+   "rssMb": 142,
+   "code": null,
+   "outBytes": 16303008,
+   "doc": "img40",
+   "inBytes": 32610535
+  },
+  {
+   "tool": "pdf.split",
+   "ok": true,
+   "ms": 161.158817,
+   "rssMb": 176,
+   "code": null,
+   "outBytes": 32612628,
+   "doc": "img40",
+   "inBytes": 32610535
+  },
+  {
+   "tool": "pdf.page_numbers",
+   "ok": true,
+   "ms": 204.845302,
+   "rssMb": 159,
+   "code": null,
+   "outBytes": 32609657,
+   "doc": "img40",
+   "inBytes": 32610535
+  },
+  {
+   "tool": "pdf.watermark_text",
+   "ok": true,
+   "ms": 160.120005,
+   "rssMb": 159,
+   "code": null,
+   "outBytes": 32611484,
+   "doc": "img40",
+   "inBytes": 32610535
+  },
+  {
+   "tool": "pdf.metadata_strip",
+   "ok": true,
+   "ms": 173.930767,
+   "rssMb": 144,
+   "code": null,
+   "outBytes": 32602914,
+   "doc": "img40",
+   "inBytes": 32610535
+  },
+  {
+   "tool": "pdf.optimise_lossless",
+   "ok": true,
+   "ms": 134.126712,
+   "rssMb": 144,
+   "code": null,
+   "outBytes": 32602948,
+   "doc": "img40",
+   "inBytes": 32610535
+  },
+  {
+   "tool": "pdf.merge",
+   "ok": true,
+   "ms": 350.359915,
+   "rssMb": 81,
+   "code": null,
+   "outBytes": 532207,
+   "doc": "2x t500",
+   "inBytes": 686146
+  },
+  {
+   "tool": "pdf.merge",
+   "ok": false,
+   "ms": 1043.864418,
+   "rssMb": 126,
+   "code": "TOO_MANY_PAGES",
+   "outBytes": 0,
+   "doc": "20x t500",
+   "inBytes": 6861460
+  }
+ ]
+}
