@@ -166,8 +166,8 @@
     "ml": "PDF-കൾ ഒന്നിച്ചു ചേർക്കുക"
    },
    "purpose": {
-    "en": "Join 2–200 PDFs into one, in the order listed.",
-    "ml": "2 മുതൽ 200 വരെ PDF-കൾ, നൽകിയ ക്രമത്തിൽ ഒറ്റ ഫയലാക്കുക."
+    "en": "Join several PDFs into one, in the order you set.",
+    "ml": "പല PDF-കൾ, നിങ്ങൾ നൽകുന്ന ക്രമത്തിൽ, ഒറ്റ ഫയലാക്കുക."
    },
    "inputs": {
     "formats": [
@@ -224,8 +224,16 @@
     "studio/tests/test_engine.py::test_merge_keeps_order_and_page_sizes_and_warns_about_bookmarks",
     "BENCHMARK: merge 2x and 9x 500 pages"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 139,
+    "msAtMaxPages": 1514,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 4500,
+    "inputMB": 2.9,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.interleave",
@@ -290,8 +298,16 @@
    "evidence": [
     "studio/tests/test_engine.py::test_interleave_fronts_and_reversed_backs"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 134,
+    "msAtMaxPages": 1418,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 4000,
+    "inputMB": 2.6,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.split",
@@ -410,8 +426,16 @@
    "evidence": [
     "studio/tests/test_engine.py::test_split_every_groups_and_odd_even"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 176,
+    "msAtMaxPages": 667,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.extract",
@@ -482,8 +506,16 @@
     "studio/tests/test_engine.py::test_reorder_must_list_every_page_once_and_delete_cannot_empty",
     "studio/tests/ranges.test.js"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 143,
+    "msAtMaxPages": 408,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.delete",
@@ -553,8 +585,16 @@
     "studio/tests/test_engine.py::test_extract_delete_reorder_reverse_duplicate",
     "studio/tests/test_engine.py::test_reorder_must_list_every_page_once_and_delete_cannot_empty"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 144,
+    "msAtMaxPages": 431,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.reorder",
@@ -624,8 +664,16 @@
     "studio/tests/test_engine.py::test_extract_delete_reorder_reverse_duplicate",
     "studio/tests/test_engine.py::test_reorder_must_list_every_page_once_and_delete_cannot_empty"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 176,
+    "msAtMaxPages": 608,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.reverse",
@@ -678,8 +726,16 @@
    "evidence": [
     "studio/tests/test_engine.py::test_extract_delete_reorder_reverse_duplicate"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 174,
+    "msAtMaxPages": 626,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.duplicate",
@@ -759,8 +815,16 @@
    "evidence": [
     "studio/tests/test_engine.py::test_extract_delete_reorder_reverse_duplicate"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 175,
+    "msAtMaxPages": 639,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.rotate",
@@ -862,8 +926,16 @@
    "evidence": [
     "studio/tests/test_engine.py::test_rotate_in_place_keeps_bookmarks_links_and_forms"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 144,
+    "msAtMaxPages": 506,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.insert_blank",
@@ -987,8 +1059,16 @@
    "evidence": [
     "studio/tests/test_engine.py::test_insert_blank_pages_match_the_neighbour_size"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 143,
+    "msAtMaxPages": 482,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.page_numbers",
@@ -1173,8 +1253,16 @@
     "studio/tests/test_engine.py::test_page_numbers_sit_bottom_centre_as_the_reader_sees_the_page",
     "studio/tests/test_engine.py::test_stamping_pages_that_share_resources_adds_one_font_not_one_per_page"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 160,
+    "msAtMaxPages": 934,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.watermark_text",
@@ -1283,8 +1371,16 @@
     "studio/tests/test_engine.py::test_watermark_and_its_limits",
     "studio/tests/test_engine.py::test_stamping_pages_that_share_resources_adds_one_font_not_one_per_page"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 159,
+    "msAtMaxPages": 900,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.metadata_strip",
@@ -1340,8 +1436,16 @@
    "evidence": [
     "studio/tests/test_engine.py::test_metadata_removal_leaves_no_trace_in_the_bytes"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 144,
+    "msAtMaxPages": 470,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.optimise_lossless",
@@ -1395,8 +1499,16 @@
    "evidence": [
     "studio/tests/test_engine.py::test_lossless_optimise_never_grows_the_file_or_changes_pages"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 144,
+    "msAtMaxPages": 470,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.inspect",
@@ -1450,8 +1562,16 @@
    "evidence": [
     "studio/tests/test_engine.py::test_inspect_reports_structure"
    ],
-   "resources": null,
-   "maxTested": null
+   "resources": {
+    "peakMemoryMB": 109,
+    "msAtMaxPages": 173,
+    "note": "Whole-process memory of Node on the build machine; browser tab memory will differ."
+   },
+   "maxTested": {
+    "pages": 2000,
+    "inputMB": 31.1,
+    "source": "studio/docs/benchmark-results.json (Node, build machine; phones UNVERIFIED)"
+   }
   },
   {
    "id": "pdf.crop",

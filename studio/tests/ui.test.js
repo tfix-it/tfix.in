@@ -11,6 +11,9 @@ const ROOT = path.resolve(__dirname, "../..");
 const SHOTS = process.env.SHOTS || "";
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
 let server, base, browser;
+// the Content-Security-Policy the live server sends for /studio/ (studio/.htaccess), applied here too
+const CSP = fs.readFileSync(path.join(ROOT, "studio/.htaccess"), "utf8").match(/Content-Security-Policy "([^"]+)"/)[1]
+  .replace(/; upgrade-insecure-requests/, "");   // the test server is plain http on 127.0.0.1
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "studio-ui-"));
 
 async function pdf(name, pages, opts = {}) {
@@ -35,7 +38,9 @@ test.before(async () => {
     else if (u.startsWith("/assets/")) file = path.join(ROOT, "print/assets", u.slice(8));
     if (file && file.endsWith(path.sep)) file += "index.html";
     if (!file || !file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end("nf"); }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+    const headers = { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" };
+    if (u.startsWith("/studio/")) headers["Content-Security-Policy"] = CSP;
+    res.writeHead(200, headers);
     fs.createReadStream(file).pipe(res);
   });
   await new Promise(r => server.listen(0, "127.0.0.1", r));
@@ -51,11 +56,14 @@ async function open(opts = {}) {
   page.on("pageerror", e => errors.push(String(e)));
   page.on("console", m => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });   // failed loads: see requestfailed
   page.on("requestfailed", r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) errors.push("failed " + r.url()); });
+  page.on("console", m => { if (/Content Security Policy/i.test(m.text())) errors.push("CSP: " + m.text()); });
+  const requests = [];
+  ctx.on("request", r => requests.push({ url: r.url(), method: r.method() }));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());   // offline test machine
   if (opts.route) await opts.route(page);
   await page.goto(base + (opts.hash || ""));
   await page.waitForSelector(opts.hash ? "#tool-h:not(:empty)" : ".card");
-  return { ctx, page, errors };
+  return { ctx, page, errors, requests };
 }
 const noHScroll = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 async function runAndDownload(page, names) {
@@ -89,7 +97,7 @@ test("directory shows exactly the verified tools; the roadmap is listed separate
 
 test("merge: order set by the user, result checked independently, then sent to another tool", async () => {
   const a = await pdf("alpha.pdf", 2, { label: "A" }), b = await pdf("beta.pdf", 3, { label: "B", size: [842, 595] });
-  const { ctx, page, errors } = await open({ hash: "#pdf.merge" });
+  const { ctx, page, errors, requests } = await open({ hash: "#pdf.merge" });
   await page.setInputFiles("#files", [a, b]);
   assert.strictEqual(await page.$$eval("#file-list li", l => l.length), 2);
   await page.click("#file-list li:nth-child(2) button[aria-label^='Move up']");   // beta first
@@ -98,7 +106,12 @@ test("merge: order set by the user, result checked independently, then sent to a
   assert.strictEqual(doc.getPageCount(), 5);
   assert.deepStrictEqual(doc.getPages().map(p => p.getWidth()), [842, 842, 842, 595, 595]);   // beta's landscape pages first
   assert.match(await page.textContent("#report"), /Pages\s*5/);
-  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, "studio-merge-result.png"), fullPage: true });
+  // nothing was sent anywhere: every request went to this site (or the font CDN), and none carried data
+  const origin = new URL(base).origin;
+  const away = requests.filter(r => !r.url.startsWith(origin) && !/^(blob|data):/.test(r.url) && !/fonts\.(googleapis|gstatic)\.com/.test(r.url));
+  assert.deepStrictEqual(away, []);
+  assert.deepStrictEqual(requests.filter(r => r.method !== "GET"), []);
+  if (SHOTS) { await page.$eval(".top", e => { e.style.position = "absolute"; e.style.left = "0"; e.style.right = "0"; }); await page.screenshot({ path: path.join(SHOTS, "studio-merge-result.png"), fullPage: true }); }   // sticky header would float mid-image
   // send to another tool: reverse the merged file
   await page.selectOption("#next-tool", "pdf.reverse");
   await page.click("#next-go");
@@ -151,20 +164,22 @@ test("clear messages for bad page numbers, protected and damaged files", async (
 
 test("cancel stops the job at once and the tool works again afterwards", async () => {
   const f = await pdf("doc.pdf", 4);
-  let slow = true;
-  const { ctx, page, errors } = await open({ hash: "#pdf.reverse", route: async p => p.route(/engine\/pdf-master\.js/, async r => {
-    if (slow) await new Promise(res => setTimeout(res, 4000));   // hold the worker in its start-up
-    r.continue().catch(() => {});
+  let held = null, seen = 0, gotHeld;   // the first worker's script request is held: the job is still starting at Cancel
+  const isHeld = new Promise(res => { gotHeld = res; });
+  const { ctx, page, errors } = await open({ hash: "#pdf.reverse", route: async p => p.route(/engine\/pdf-master\.js/, r => {
+    if (seen++ === 0) { held = r; gotHeld(); }
+    else r.fulfill({ path: path.join(ROOT, "studio/engine/pdf-master.js"), contentType: "text/javascript", headers: { "Content-Security-Policy": CSP } });
   }) });
   await page.setInputFiles("#files", f);
   await page.click("#run");
   await page.waitForSelector("#progress:not([hidden])");
   assert.ok(await page.isDisabled("#run"));
+  await isHeld;
   await page.click("#cancel");
   assert.match(await page.textContent("#error"), /Stopped/);
   assert.ok(await page.isHidden("#progress"));
   assert.ok(await page.isEnabled("#run"));
-  slow = false;
+  await held.abort().catch(() => {});                          // what a cancelled load does in real life
   const [out] = await runAndDownload(page);
   assert.strictEqual(await pageCount(out), 4);
   assert.deepStrictEqual(errors.filter(e => !/\/studio\/engine\//.test(e)), []);   // the cancelled worker's own script loads are aborted
@@ -197,7 +212,7 @@ test("malayalam: interface and tool names switch, and nothing overflows a 360 px
   const [out] = await runAndDownload(page);
   assert.strictEqual(await pageCount(out), 2);
   assert.ok(await noHScroll(page));
-  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, "studio-tool-ml-phone.png"), fullPage: true });
+  if (SHOTS) { await page.$eval(".top", e => { e.style.position = "absolute"; e.style.left = "0"; e.style.right = "0"; }); await page.screenshot({ path: path.join(SHOTS, "studio-tool-ml-phone.png"), fullPage: true }); }
   await page.reload();                                         // language remembered on this device
   await page.waitForSelector("#tool-h:not(:empty)");
   assert.strictEqual(await page.getAttribute("html", "lang"), "ml");
@@ -213,5 +228,32 @@ test("favourites and recent tools appear on the directory", async () => {
   await page.click("#back");
   await page.waitForSelector("#quick:not([hidden])");
   assert.deepStrictEqual(await page.$$eval("#quick-grid .card", c => c.map(x => x.dataset.tool)), ["pdf.rotate"]);
+  await ctx.close();
+});
+
+test("a worker whose engine fails to download is started once more, then the job completes", async () => {
+  const f = await pdf("doc.pdf", 3);
+  let failures = 0;
+  const { ctx, page, errors } = await open({ hash: "#pdf.reverse", route: async p => p.route(/engine\/pdf-master\.js/, r => {
+    if (failures++ === 0) r.fulfill({ status: 503, body: "busy" }); else r.continue();
+  }) });
+  await page.setInputFiles("#files", f);
+  const [out] = await runAndDownload(page);
+  assert.strictEqual(await pageCount(out), 3);
+  assert.strictEqual(failures, 2);
+  assert.ok(await page.isHidden("#error"));
+  await ctx.close();
+});
+
+test("merge accepts at most the free tier's 20 files per job and says so", async () => {
+  const one = await pdf("one.pdf", 1);
+  const many = Array.from({ length: 21 }, (_, i) => { const f = path.join(tmp, `f${i}.pdf`); fs.copyFileSync(one, f); return f; });
+  const { ctx, page } = await open({ hash: "#pdf.merge" });
+  await page.setInputFiles("#files", many);
+  assert.strictEqual(await page.$$eval("#file-list li", l => l.length), 20);
+  assert.match(await page.textContent("#error"), /at most 20 files/);
+  assert.match(await page.textContent("#files-rule"), /2 to 20 PDFs/);
+  const [out] = await runAndDownload(page);
+  assert.strictEqual(await pageCount(out), 20);
   await ctx.close();
 });

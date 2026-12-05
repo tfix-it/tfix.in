@@ -9,6 +9,7 @@ const asked = new URL(self.location.href).searchParams.get("vendor") || "../../a
 const vendor = new URL(asked, self.location.href);
 if (vendor.origin !== self.location.origin) throw new Error("vendor scripts must come from this site");
 importScripts(new URL("pdf-lib.min.js", vendor).href, "core.js", "ranges.js", "pdf-master.js");
+self.postMessage({ type: "ready" });   // the engine loaded; a failure before this is a start-up failure the page may retry
 
 self.onmessage = async e => {
   const { jobId, toolId, files, params, tier, deviceMemory } = e.data || {};

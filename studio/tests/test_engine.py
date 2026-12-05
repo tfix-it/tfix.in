@@ -272,3 +272,9 @@ def test_every_tool_in_the_registry_is_backed_by_the_engine():
             assert t['evidence'] and t['name']['en'] and t['name']['ml'] and t['purpose']['en'] and t['purpose']['ml'] and t['inputs'] and 'membership' in t
             for prm in t['params']:
                 assert prm['label']['en'] and prm['label']['ml'], (t['id'], prm['name'])
+
+
+def test_tool_specifications_are_generated_from_the_current_registry():
+    import subprocess as sp, sys
+    assert sp.run([sys.executable, str(HERE.parent / 'tools' / 'gen_specs.py'), '--check']).returncode == 0, \
+        'run: python studio/tools/gen_specs.py'

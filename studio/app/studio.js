@@ -34,6 +34,8 @@
     for (const c of kids.flat()) if (c != null) n.append(c);
     return n;
   };
+  // files per job: the tool's own maximum, capped by the tier (free until membership exists)
+  const maxIn = tool => Math.min(tool.inputs.max, (REG && REG.tiers.free.maxFiles) || tool.inputs.max);
   const fmtBytes = b => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB";
   const fmtMs = ms => ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(1) + " s";
 
@@ -113,10 +115,10 @@
     $("#fav").setAttribute("aria-pressed", String(isFav));
     $("#fav").lastElementChild.textContent = isFav ? t("unfav") : t("fav");
     $("#fav").firstElementChild.textContent = isFav ? "★" : "☆";
-    const multi = tool.inputs.max > 1;
+    const multi = maxIn(tool) > 1;
     $("#files").multiple = multi;
     $("#pick").firstElementChild.textContent = inputs.length && multi ? t("addMore") : multi ? t("pickMany") : t("pick");
-    $("#files-rule").textContent = tool.id === "pdf.interleave" ? t("filesTwo") : multi ? t("filesRange", { min: tool.inputs.min, max: tool.inputs.max }) : t("filesOne");
+    $("#files-rule").textContent = tool.id === "pdf.interleave" ? t("filesTwo") : multi ? t("filesRange", { min: tool.inputs.min, max: maxIn(tool) }) : t("filesOne");
     renderFiles();
     renderParams(tool);
     updateRun();
@@ -135,8 +137,8 @@
     for (const f of list) {
       const isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
       if (!isPdf) { showError(t("notPdf", { name: f.name })); continue; }
-      if (tool.inputs.max === 1) inputs = [];
-      if (inputs.length >= tool.inputs.max) { showError(t("tooManyFiles", { max: tool.inputs.max })); break; }
+      if (maxIn(tool) === 1) inputs = [];
+      if (inputs.length >= maxIn(tool)) { showError(t("tooManyFiles", { max: maxIn(tool) })); break; }
       inputs.push({ name: f.name, size: f.size, blob: f });
     }
     clearResult();
@@ -149,7 +151,7 @@
   drop.addEventListener("drop", e => addFiles([...(e.dataTransfer.files || [])]));
 
   function renderFiles() {
-    const multi = current.inputs.max > 1;
+    const multi = maxIn(current) > 1;
     $("#file-list").replaceChildren(...inputs.map((f, i) => el("li", { class: "file" },
       el("span", { class: "file-name", text: f.name }),
       el("span", { class: "file-size", text: fmtBytes(f.size) }),
@@ -197,7 +199,7 @@
 
   function updateRun() {
     const n = inputs.length, tool = current;
-    const ok = n >= tool.inputs.min && n <= tool.inputs.max;
+    const ok = n >= tool.inputs.min && n <= maxIn(tool);
     $("#run").disabled = !ok || !!worker;
     $("#drop-hint").textContent = ok ? t("dropHint") : tool.inputs.min > 1 ? t("needFiles", { min: tool.inputs.min }) : t("needFile");
   }
@@ -210,20 +212,34 @@
     hideError(); clearResult();
     const params = Object.assign({}, values[tool.id] || {});
     for (const p of tool.params) if (p.type === "select" && p.name === "size" && params.size === "same") delete params.size;
-    const files = await Promise.all(inputs.map(async f => ({ name: f.name, bytes: new Uint8Array(await f.blob.arrayBuffer()) })));
-    const inBytes = files.reduce((a, f) => a + f.bytes.length, 0);
     const started = performance.now();
-    worker = new Worker(WORKER.href);
     setProgress(0, true);
+    start(tool, params, started, 1);
+  }
+  /* One worker per job. If the worker dies before its engine has loaded (a script failed to download, e.g. on a
+     poor connection), start once more with fresh copies of the files; errors after that are reported. */
+  async function start(tool, params, started, attempt) {
+    const job = worker = new Worker(WORKER.href);
     updateRun();
-    worker.onmessage = e => {
+    const files = await Promise.all(inputs.map(async f => ({ name: f.name, bytes: new Uint8Array(await f.blob.arrayBuffer()) })));
+    if (worker !== job) return;                                  // cancelled while the files were being read
+    const inBytes = files.reduce((a, f) => a + f.bytes.length, 0);
+    let ready = false;
+    job.onmessage = e => {
       const m = e.data;
-      if (m.type === "progress") setProgress(m.fraction);
+      if (m.type === "ready") ready = true;
+      else if (m.type === "progress") setProgress(m.fraction);
       else if (m.type === "done") { finish(); showResult(tool, m, inBytes, performance.now() - started); }
       else if (m.type === "error") { finish(); showError(t("err_" + m.code), m.message); }
     };
-    worker.onerror = e => { e.preventDefault(); finish(); showError(t("err_FAILED"), e.message); };
-    worker.postMessage({ jobId: Date.now(), toolId: tool.id, files, params, tier: "free", deviceMemory: navigator.deviceMemory || null },
+    job.onerror = e => {
+      e.preventDefault();
+      if (worker !== job) return;
+      stopWorker();
+      if (!ready && attempt === 1) return start(tool, params, started, 2);
+      finish(); showError(t("err_FAILED"), e.message);
+    };
+    job.postMessage({ jobId: Date.now(), toolId: tool.id, files, params, tier: "free", deviceMemory: navigator.deviceMemory || null },
       files.map(f => f.bytes.buffer));
   }
   function finish() { stopWorker(); $("#progress").hidden = true; updateRun(); }
@@ -288,7 +304,7 @@
   $("#next-go").addEventListener("click", () => {
     const tool = TOOLS.find(x => x.id === $("#next-tool").value);
     if (!tool) return;
-    const carry = results.slice(0, tool.inputs.max).map(f => ({ name: f.name, size: f.blob.size, blob: f.blob }));
+    const carry = results.slice(0, maxIn(tool)).map(f => ({ name: f.name, size: f.blob.size, blob: f.blob }));
     stopWorker();
     inputs = carry;
     location.hash = tool.id;   // route() renders the tool; inputs stay
