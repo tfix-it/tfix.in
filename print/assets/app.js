@@ -532,37 +532,202 @@
     return /^[6-9]\d{9}$/.test(d) ? d : null;
   }
 
-  async function openPreviewModal(f) {
-    const modal = $("#preview-modal"), title = $("#preview-title"), body = $("#preview-body");
-    title.textContent = f.name + " · " + formatSize(f.file.size);
-    body.replaceChildren(el("p", { class: "text-secondary", text: "Loading local preview…" }));
-    modal.hidden = false;
+  /* ============ Print preview: every sheet as the shop will print it ============ */
+  // Same layout as T Print's app/nup.py (what the shop PC prints): portrait A4/A3 sheet, 14 pt margin, 6 pt gap,
+  // columns x rows by pages per sheet. When the pages fit better turned (portrait pages 2 or 6 per sheet) the
+  // printed sheet is read sideways, so it is shown that way here: landscape, pages upright, page 1 top-left.
+  // 1 per sheet: the page is fitted to the paper in the chosen orientation (SumatraPDF "fit").
+  const PAPER_PT = { A4: [595.28, 841.89], A3: [841.89, 1190.55] };
+  const NUP_GRID = { 2: [1, 2], 4: [2, 2], 6: [2, 3], 9: [3, 3], 16: [4, 4] };
+  const NUP_MARGIN = 14, NUP_GAP = 6, FIT_MARGIN = 12;
+  const PP_FIRST = 8;          // sides drawn at once per file; the rest on "Show all"
 
-    try {
-      if (f.ext === "jpg" || f.ext === "jpeg" || f.ext === "png") {
-        const u = URL.createObjectURL(f.file);
-        const im = el("img", { src: u, alt: f.name, style: "max-height:65vh;margin:0 auto;border-radius:8px;" });
-        im.onload = () => URL.revokeObjectURL(u);
-        body.replaceChildren(im);
-      } else if (f.ext === "pdf") {
-        const pdfjs = await loadPdfJs();
-        const doc = await pdfjs.getDocument({ data: await f.file.arrayBuffer() }).promise;
-        const page = await doc.getPage(1);
-        const v = page.getViewport({ scale: 1.25 });
+  function gridCells(W, H, cols, rows, margin, gap) {
+    const cw = (W - 2 * margin - (cols - 1) * gap) / cols, ch = (H - 2 * margin - (rows - 1) * gap) / rows, out = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out.push({ x: margin + c * (cw + gap), y: margin + r * (ch + gap), w: cw, h: ch });
+    return out;
+  }
+  const fitScale = (pw, ph, c) => Math.min(c.w / pw, c.h / ph);
+
+  // Sheet as seen by the customer: {w, h, cells (reading order), turned}
+  function sheetLayout(f, pw, ph) {
+    const [W, H] = PAPER_PT[f.paper_size] || PAPER_PT.A4;
+    const pps = NUP_GRID[f.pages_per_sheet] ? f.pages_per_sheet : 1;
+    if (pps === 1) {
+      const land = f.orientation === "landscape", w = land ? H : W, h = land ? W : H;
+      return { w, h, cells: gridCells(w, h, 1, 1, FIT_MARGIN, 0), turned: false };
+    }
+    const [cols, rows] = NUP_GRID[pps];
+    const cell = gridCells(W, H, cols, rows, NUP_MARGIN, NUP_GAP)[0];
+    const turned = fitScale(ph, pw, cell) > fitScale(pw, ph, cell) * 1.01;
+    return turned
+      ? { w: H, h: W, cells: gridCells(H, W, rows, cols, NUP_MARGIN, NUP_GAP), turned: true }
+      : { w: W, h: H, cells: gridCells(W, H, cols, rows, NUP_MARGIN, NUP_GAP), turned: false };
+  }
+
+  function printedPages(f) {             // page numbers that will print, in order
+    if (f.pages == null) return null;
+    if (!f.range) return Array.from({ length: f.pages }, (_, i) => i + 1);
+    return parseRange(f.range, f.pages);
+  }
+  function printCounts(f) {
+    const list = printedPages(f);
+    if (!list) return null;
+    const pps = NUP_GRID[f.pages_per_sheet] ? f.pages_per_sheet : 1;
+    const sides = Math.ceil(list.length / pps);
+    return { list, pps, sides, sheets: f.doubleside ? Math.ceil(sides / 2) : sides };
+  }
+
+  function greyscale(ctx, w, h) {
+    const img = ctx.getImageData(0, 0, w, h), d = img.data;
+    for (let k = 0; k < d.length; k += 4) { const y = 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]; d[k] = d[k + 1] = d[k + 2] = y; }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  let ppSession = 0;               // a newer preview (or closing) stops older renders
+  const ppDocs = [];
+  function closePrintPreview() {
+    ppSession++;
+    ppDocs.splice(0).forEach(d => { try { d.destroy(); } catch {} });
+    $("#preview-modal").hidden = true;
+    $("#preview-modal .modal-dialog").classList.remove("modal-wide");
+  }
+
+  // source.draw(pageNo, ctx, x, y, w, h) paints one page into a box; source.size(pageNo) -> [w, h] in points
+  async function pdfSource(f) {
+    const pdfjs = await loadPdfJs();
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.file.arrayBuffer()) }).promise;
+    ppDocs.push(doc);
+    const sizes = {};
+    return {
+      async size(n) { if (!sizes[n]) { const pg = await doc.getPage(n), v = pg.getViewport({ scale: 1 }); sizes[n] = [v.width, v.height]; } return sizes[n]; },
+      async draw(n, ctx, x, y, w, h) {
+        const pg = await doc.getPage(n), v0 = pg.getViewport({ scale: 1 });
+        const v = pg.getViewport({ scale: w / v0.width });
         const c = document.createElement("canvas");
-        c.width = Math.round(v.width); c.height = Math.round(v.height);
-        c.style.margin = "0 auto";
-        await page.render({ canvasContext: c.getContext("2d"), viewport: v }).promise;
-        page.cleanup(); doc.destroy();
-        body.replaceChildren(
-          el("p", { class: "file-meta", style: "margin-bottom:8px;", text: "Page 1 preview (" + (f.pages || "?") + " total pages)" }),
-          c
-        );
-      } else {
-        body.replaceChildren(el("p", { class: "text-secondary", text: "Preview unavailable for Office formats in browser. File integrity verified and ready for print server conversion." }));
+        c.width = Math.max(1, Math.round(v.width)); c.height = Math.max(1, Math.round(v.height));
+        const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height);
+        await pg.render({ canvasContext: cx, viewport: v }).promise;
+        pg.cleanup();
+        ctx.drawImage(c, x, y, w, h);
+      }
+    };
+  }
+  async function imageSource(f) {
+    const u = URL.createObjectURL(f.file);
+    const im = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = u; });
+    return {
+      async size() { return [im.naturalWidth, im.naturalHeight]; },
+      async draw(n, ctx, x, y, w, h) { ctx.drawImage(im, x, y, w, h); },
+      done() { URL.revokeObjectURL(u); }
+    };
+  }
+
+  async function drawSide(src, f, layout, pages, cssW) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), k = cssW * dpr / layout.w;
+    const c = el("canvas", { class: "pp-sheet", role: "img" });
+    c.width = Math.round(layout.w * k); c.height = Math.round(layout.h * k);
+    c.style.aspectRatio = layout.w + " / " + layout.h;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < pages.length; i++) {
+      const [pw, ph] = await src.size(pages[i]), cell = layout.cells[i];
+      const s = fitScale(pw, ph, cell), w = pw * s, h = ph * s;
+      await src.draw(pages[i], ctx, (cell.x + (cell.w - w) / 2) * k, (cell.y + (cell.h - h) / 2) * k, w * k, h * k);
+    }
+    if (!f.color) greyscale(ctx, c.width, c.height);
+    return c;
+  }
+
+  const totalsText = (sides, sheets) => sheets === 1 && sides <= 2 ? t(sides === 1 ? "ppTotals1" : "ppTotals2") : t("ppTotals", { sides, sheets });
+
+  function settingsLine(f, counts) {
+    const parts = [f.color ? t("ppColour") : t("ppBw"), f.doubleside ? t("ppBothSides") : t("ppOneSide"),
+      t("ppPerSheet", { n: counts ? counts.pps : (f.pages_per_sheet || 1) }), f.paper_size,
+      f.range ? t("ppSomePages", { r: f.range }) : t("ppAllPages")];
+    if (f.copies > 1) parts.push(t("ppCopyN", { n: f.copies }));
+    return parts.join(" · ");
+  }
+
+  async function renderFilePreview(f, box, session) {
+    const counts = printCounts(f);
+    const head = el("div", { class: "pp-file-head" },
+      el("strong", { class: "pp-file-name", text: f.name }),
+      el("span", { class: "file-meta", text: settingsLine(f, counts) }));
+    box.replaceChildren(head);
+    const isImg = ["jpg", "jpeg", "png"].includes(f.ext);
+    if (!isImg && f.ext !== "pdf") { box.append(el("p", { class: "pp-note", text: t("ppOffice") })); return; }
+    if (!isImg && f.counting) { box.append(el("p", { class: "pp-note", text: t("ppCounting") })); return; }
+    if (!isImg && (!counts || !counts.list.length)) { box.append(el("p", { class: "pp-note pp-warn", text: t("ppBadRange") })); return; }
+    const list = isImg ? [1] : counts.list;
+    const pps = NUP_GRID[f.pages_per_sheet] ? f.pages_per_sheet : 1;
+    const sides = Math.ceil(list.length / pps), sheets = f.doubleside ? Math.ceil(sides / 2) : sides;
+    head.append(el("span", { class: "pp-count", text: totalsText(sides, sheets) + (f.copies > 1 ? " · " + t("ppPerCopy") : "") }));
+    const grid = el("div", { class: "pp-grid" }), more = el("div");
+    box.append(grid, more);
+    let src;
+    try {
+      src = isImg ? await imageSource(f) : await pdfSource(f);
+      const [pw, ph] = await src.size(list[0]);
+      const layout = sheetLayout(f, pw, ph);
+      if (layout.turned) box.insertBefore(el("p", { class: "pp-note", text: t("ppSideways") }), grid);
+      if (!f.color && f.scan && f.scan.colour && f.scan.colour.length) box.insertBefore(el("p", { class: "pp-note", text: t("ppGreyNote") }), grid);
+      const land = layout.w > layout.h;
+      if (land) grid.classList.add("pp-grid-land");
+      const cssW = land ? 440 : 280;      // drawn at about the size shown, so it stays sharp
+      const drawRange = async (from, to) => {
+        for (let sIdx = from; sIdx < to; sIdx++) {
+          if (session !== ppSession) return;
+          const pages = list.slice(sIdx * pps, sIdx * pps + pps);
+          const sheetNo = f.doubleside ? Math.floor(sIdx / 2) + 1 : sIdx + 1;
+          const label = t("ppSheet", { n: sheetNo }) + (f.doubleside ? " · " + (sIdx % 2 ? t("ppBack") : t("ppFront")) : "");
+          const pagesTxt = t("ppPages", { p: pages.join(", ") });
+          const c = await drawSide(src, f, layout, pages, cssW);
+          if (session !== ppSession) return;
+          c.setAttribute("aria-label", label + ": " + pagesTxt);
+          grid.append(el("figure", { class: "pp-side" }, c,
+            el("figcaption", {}, el("strong", { text: label }), el("span", { text: pagesTxt }))));
+        }
+      };
+      await drawRange(0, Math.min(sides, PP_FIRST));
+      if (sides > PP_FIRST && session === ppSession) {
+        const b = el("button", { type: "button", class: "btn btn-ghost pp-more", text: t("ppMore", { n: sheets }) });
+        b.addEventListener("click", async () => { b.disabled = true; await drawRange(PP_FIRST, sides); b.remove(); });
+        more.append(b);
       }
     } catch {
-      body.replaceChildren(el("p", { class: "text-secondary", text: "Local preview could not render this document offline. Upload submission remains unaffected." }));
+      if (session === ppSession) box.append(el("p", { class: "pp-note pp-warn", text: t("ppFail") }));
+    } finally {
+      if (src && src.done) src.done();
+    }
+  }
+
+  // Print preview for some files (the eye button) or the whole order (the button next to Send/Pay).
+  async function openPrintPreview(list) {
+    const session = ++ppSession;
+    ppDocs.splice(0).forEach(d => { try { d.destroy(); } catch {} });
+    const modal = $("#preview-modal"), body = $("#preview-body");
+    $("#preview-modal .modal-dialog").classList.add("modal-wide");
+    $("#preview-title").textContent = t("ppTitle");
+    modal.hidden = false;
+    if (!list.length) { body.replaceChildren(el("p", { class: "pp-note", text: t("ppEmpty") })); return; }
+    let sides = 0, sheets = 0, known = true;
+    list.forEach(f => {
+      const c = ["jpg", "jpeg", "png"].includes(f.ext) ? { sides: 1, sheets: 1 } : printCounts(f);
+      if (!c) { known = false; return; }
+      sides += c.sides * f.copies; sheets += c.sheets * f.copies;
+    });
+    const boxes = list.map(() => el("section", { class: "pp-file" }, el("p", { class: "pp-note", text: t("ppLoading") })));
+    const ok = el("button", { type: "button", class: "btn btn-primary", text: t("ppOk") });
+    ok.addEventListener("click", () => { closePrintPreview(); const b = $("#send-btn"); if (b) { b.scrollIntoView({ behavior: "smooth", block: "center" }); b.focus({ preventScroll: true }); } });
+    body.replaceChildren(
+      el("p", { class: "pp-lede" }, el("span", { text: t("ppLede") + " " }),
+        el("strong", { text: totalsText(sides, sheets) + (known ? "" : " +") })),
+      ...boxes,
+      el("div", { class: "pp-foot" }, el("p", { class: "file-meta", text: t("ppNote") }), ok));
+    for (let i = 0; i < list.length; i++) {
+      if (session !== ppSession) return;
+      await renderFilePreview(list[i], boxes[i], session);
     }
   }
 
@@ -678,7 +843,7 @@
         ),
         el("div", { class: "file-actions" },
           statusBadge,
-          el("button", { type: "button", class: "icon-btn", "aria-label": t("previewBtn") + " " + f.name, title: t("previewBtn"), onclick: () => openPreviewModal(f) }, icon("eye", 16)),
+          el("button", { type: "button", class: "icon-btn", "aria-label": t("previewBtn") + " " + f.name, title: t("previewBtn"), onclick: () => openPrintPreview([f]) }, icon("eye", 16)),
           el("button", { type: "button", class: "icon-btn", disabled: idx === 0, "aria-label": t("moveUpBtn"), title: t("moveUpBtn"), onclick: () => { const tmp = files[idx - 1]; files[idx - 1] = f; files[idx] = tmp; renderFiles(); } }, icon("up", 16)),
           el("button", { type: "button", class: "icon-btn", disabled: idx === files.length - 1, "aria-label": t("moveDownBtn"), title: t("moveDownBtn"), onclick: () => { const tmp = files[idx + 1]; files[idx + 1] = f; files[idx] = tmp; renderFiles(); } }, icon("down", 16)),
           el("button", { type: "button", class: "icon-btn", "aria-label": t("removeBtn") + " " + f.name, title: t("removeBtn"), onclick: () => { files = files.filter(x => x.id !== f.id); renderFiles(); } }, icon("trash", 16))
@@ -745,6 +910,7 @@
     ));
     $("#summary-note").textContent = t("sumMinNote", { a4: RATES.A4.bw.min, a3: RATES.A3.bw.min }) + (s.unknown ? " " + t("sumUnknownNote") : "");
     $("#clear-all-btn").disabled = files.length === 0;
+    $("#print-preview-btn").hidden = files.length === 0;
     const sendBtn = $("#send-btn");
     if (uploadState !== "uploading") {
       sendBtn.textContent = uploadState === "failed" ? t("retryBtn") : t("sendBtn");
@@ -1436,7 +1602,7 @@
     });
     document.addEventListener("keydown", e => {
       if (e.key !== "Escape") return;
-      if (!$("#preview-modal").hidden) { $("#preview-modal").hidden = true; return; }
+      if (!$("#preview-modal").hidden) { closePrintPreview(); return; }
       if (!drawer.hidden) { setMenu(false); menuBtn.focus(); }
     });
 
@@ -1465,8 +1631,9 @@
     });
 
     /* Preview Modal Close */
-    $("#preview-close").addEventListener("click", () => { $("#preview-modal").hidden = true; });
-    $("#preview-modal").addEventListener("click", e => { if (e.target.id === "preview-modal") e.target.hidden = true; });
+    $("#preview-close").addEventListener("click", closePrintPreview);
+    $("#preview-modal").addEventListener("click", e => { if (e.target.id === "preview-modal") closePrintPreview(); });
+    $("#print-preview-btn").addEventListener("click", () => openPrintPreview(files.slice()));
 
     /* Settings for all files: a change applies at once to every file (live price), except a
        setting that was changed on that file by hand. "Apply to all" also resets those. */
@@ -1594,6 +1761,8 @@
   window.CPTestHooks = {
     tprintCost,
     parseRange,
+    sheetLayout,
+    printCounts,
     validPhone,
     getRates: () => RATES,
     getUpiConfig: () => SHOP.upi,

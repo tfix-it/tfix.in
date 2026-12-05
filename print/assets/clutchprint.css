@@ -1290,3 +1290,32 @@ html[lang="ml"] .section-kicker, html[lang="ml"] .badge, html[lang="ml"] .status
 .rw-claim .file-meta:empty { display: none; }
 .rw-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--gold-hover); }
 html[lang="ml"] { letter-spacing: 0 !important; }
+
+/* Print preview: every sheet as the shop prints it (app.js openPrintPreview) */
+.pp-open { width: 100%; margin-bottom: 10px; }
+.modal-dialog.modal-wide { max-width: 980px; }
+.pp-lede { margin: 0 0 14px; color: var(--text-secondary); }
+.pp-lede strong { color: var(--gold-primary); }
+.pp-file { border-top: 1px solid var(--border-default); padding: 14px 0 6px; }
+.pp-file-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 10px; }
+.pp-file-name { overflow-wrap: anywhere; }
+.pp-count { margin-left: auto; font-size: 13px; color: var(--gold-primary); font-weight: 600; }
+.pp-note { margin: 0 0 10px; font-size: 13px; color: var(--text-secondary); }
+.pp-warn { color: var(--semantic-warning, #E0B25A); }
+.pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; align-items: end; }
+.pp-side { margin: 0; display: grid; gap: 6px; }
+.pp-grid-land { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.pp-sheet { display: block; width: 100%; height: auto; background: #fff; border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06), 0 6px 18px rgba(0, 0, 0, .45); }
+.pp-side figcaption { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 12px; color: var(--text-secondary); }
+.pp-side figcaption strong { color: var(--text-primary); }
+.pp-more { margin-top: 12px; }
+.pp-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  border-top: 1px solid var(--border-default); margin-top: 14px; padding-top: 14px; }
+.pp-foot .file-meta { margin: 0; flex: 1 1 240px; }
+@media (max-width: 480px) {
+  .pp-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .pp-grid-land { grid-template-columns: 1fr; }
+  .pp-count { margin-left: 0; }
+  .pp-foot .btn { width: 100%; }
+}
