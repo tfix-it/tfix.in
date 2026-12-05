@@ -1,7 +1,12 @@
 # Document Studio — deployment and rollback
 
-**Not deployed.** Deploying needs your approval. The studio adds a new folder only; it changes no
+**Deployed 2026-12-05** with the owner's approval (commit `4309721`): 13 files uploaded to
+`public_html/print/studio/`, CDN cache cleared. The studio adds a new folder only; it changed no
 existing file, database, or the T Print PC.
+
+Verified live: page and engine load; tests/docs return 404, `.txt` 403; the `Content-Security-Policy`
+header is sent; a real merge (2 + 3 pages → 5) ran in Chromium on a 360 px phone and a desktop with no
+request to any other site and no POST; `https://print.tfix.in/` still returns 200.
 
 ## What goes live
 

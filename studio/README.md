@@ -1,7 +1,7 @@
 # CLUTCHPRINT AI Document Studio
 
 PDF tools that run on the customer's own device (nothing is uploaded), in English and Malayalam,
-for T FIX® CUSAT. Designed to be served at `print.tfix.in/studio/`. **Not deployed yet.**
+for T FIX® CUSAT. Live at `https://print.tfix.in/studio/` since 2026-12-05 (not linked from the main page yet; `noindex`).
 
 - What exists and how well it is verified: [`registry/CAPABILITY-MATRIX.json`](registry/CAPABILITY-MATRIX.json),
   readable as [`docs/TOOL-SPECIFICATIONS.md`](docs/TOOL-SPECIFICATIONS.md)

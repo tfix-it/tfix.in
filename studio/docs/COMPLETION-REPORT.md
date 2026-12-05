@@ -1,6 +1,6 @@
 # CLUTCHPRINT AI Document Studio — completion report (Phases A–C)
 
-2026-12-05 · T FIX® CUSAT · branch `claude/hostinger-plugin-install-onz3i1` · **not deployed**
+2026-12-05 · T FIX® CUSAT · branch `claude/hostinger-plugin-install-onz3i1` · **deployed to print.tfix.in/studio/ on 2026-12-05**
 
 ## In one paragraph
 
@@ -92,7 +92,7 @@ Benchmarks on real Android phones and Windows PCs; Firefox and Safari; decompres
 
 ## Decisions waiting for you
 
-1. **Deploy the studio** to `print.tfix.in/studio/` (new folder only) — and whether to link it from the main page.
+1. ~~Deploy the studio~~ — done 2026-12-05. Still open: whether to link it from the print.tfix.in main page.
 2. **T Print and PyMuPDF (AGPL-3.0)**: buy a commercial licence, replace it with permissive libraries, or accept — see `LICENSING-REGISTER.md` §5.
 3. **Membership**: passkey sign-in, founding offer rules, refund window, founders' renewal price, rewards and GST receipts — see `SUBSCRIPTION-SPECIFICATIONS.md`.
 4. **Office conversion online** needs a small paid server; until then it stays at the counter.
