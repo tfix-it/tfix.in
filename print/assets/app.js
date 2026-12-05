@@ -946,7 +946,9 @@
     opt.hidden = false;
     cb.checked = rwUseByUser !== false;
     $("#rw-claim-text").textContent = t("rwClaimUse", { u: rupee(use / 100) });
-    note.textContent = !cb.checked ? "" : total - use <= 0 ? t("rwClaimFree") : t("rwClaimPay", { p: rupee((total - use) / 100) });
+    const floored = use < Math.min(Math.round(rwCheck.balance * 100), total);   // ₹1 left for Razorpay
+    note.textContent = !cb.checked ? "" : total - use <= 0 ? t("rwClaimFree")
+      : t("rwClaimPay", { p: rupee((total - use) / 100) }) + (floored ? " " + t("rwClaimFloor", { u: rupee(use / 100) }) : "");
   }
   // Order page, pay-at-counter order with a confirmed price: use rewards before paying the rest.
   function rewardsPassBox(o, rw, net) {

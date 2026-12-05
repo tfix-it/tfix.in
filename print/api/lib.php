@@ -489,6 +489,7 @@ function rewards_earned_for(float $spent): float
 function rewards_for(string $phone): array
 {
     $pdo = db();
+    rewards_release_stale($phone);   // holds on cancelled / long-unpaid orders count as available again
     // Print orders and repairs both count towards the same rewards.
     $st = $pdo->prepare('SELECT COALESCE(SUM(amount), 0), COALESCE(SUM(reward), 0) FROM (
                              SELECT amount, reward FROM reward_credits WHERE phone = ?
@@ -1369,7 +1370,8 @@ function rewards_unlock(string $phone): void
 /** True when an order counts as paid for rewards purposes. */
 function order_is_paid(array $o): bool
 {
-    return order_online_paid($o) || in_array($o['status'], REWARD_PAID_STATUSES, true);
+    return $o['status'] !== 'cancelled'
+        && (order_online_paid($o) || in_array($o['status'], REWARD_PAID_STATUSES, true));
 }
 
 /** Give back rewards held on cancelled orders and on orders not paid within REWARD_HOLD_DAYS. */
@@ -1450,7 +1452,9 @@ function reward_use_hold(int $orderId, ?int $capPaise = null): void
 /** Give back the rewards held on one order (cancelled, or the customer changed their mind). */
 function reward_release(int $orderId): void
 {
-    db()->prepare("UPDATE orders SET reward_state = 'released', updated_at = ? WHERE id = ? AND reward_state = 'held'")
+    // only while the order is unpaid (a paid order's rewards are used, or returned on cancel)
+    db()->prepare("UPDATE orders SET reward_state = 'released', updated_at = ? WHERE id = ? AND reward_state = 'held'
+                   AND (payment_status <> 'paid' OR status = 'cancelled')")
         ->execute([now(), $orderId]);
 }
 

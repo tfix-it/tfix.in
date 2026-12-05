@@ -1289,3 +1289,4 @@ html[lang="ml"] .section-kicker, html[lang="ml"] .badge, html[lang="ml"] .status
 .rw-claim .file-meta { margin: 0; }
 .rw-claim .file-meta:empty { display: none; }
 .rw-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--gold-hover); }
+html[lang="ml"] { letter-spacing: 0 !important; }

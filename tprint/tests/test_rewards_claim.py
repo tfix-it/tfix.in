@@ -73,6 +73,7 @@ def test_balance_only_for_a_phone_that_ordered_before(site, tmp_path):
     mine = paid_order(site, tmp_path)
     r = rewards_api(site, action='check', phone=PHONE, proofs=proofs(unpaid, mine)).json()
     assert r['verified'] is True and r['balance'] == 10 and r['held'] == 0
+    assert r['earned'] == 10 and r['redeemed'] == 0 and r['ledger'][0]['kind'] == 'credit'
     # typing the number with a stranger's links is not enough to spend them either
     order_with_rewards(site, tmp_path, 3, proofs(other), expect=403)
     assert balance(site) == 10
@@ -202,7 +203,7 @@ def test_counter_order_fully_covered_is_marked_paid_and_prints(site, tmp_path):
     rewards_api(site, action='apply', code=o['code'], token=o['token'], proofs=proofs(proof))
     cloud_sync.apply_reward_claims(client(site))
     job = db.get_job(jobs[0]['id'])
-    assert job['paid'] == 1
+    assert job['paid'] == 1 and '· ₹0 DUE]' in job['original_filename']        # staff see nothing is due
     with db.get_conn() as conn:
         assert conn.execute('SELECT actor FROM payment_audit WHERE job_id=?', (job['id'],)).fetchone()['actor'] == 'online:rewards:' + o['code']
     cloud_sync.push_statuses(client(site))
@@ -221,3 +222,30 @@ def test_customer_can_take_back_a_counter_claim_before_paying(site, tmp_path):
     assert r['payment']['reward'] == {'paise': 0, 'state': ''} and balance(site) == 5
     cloud_sync.apply_reward_claims(client(site))
     assert '· REWARDS' not in db.get_job(jobs[0]['id'])['original_filename']   # label back to normal
+
+
+def test_a_late_payment_after_the_hold_lapsed_still_uses_the_rewards(site, tmp_path):
+    give_rewards(site, 5)
+    proof = paid_order(site, tmp_path)
+    o = order_with_rewards(site, tmp_path, 4, proofs(proof))                  # ₹5 held, ₹3 to pay
+    c = create(site, o).json()                                                 # checkout opened in time (₹3)
+    php(f"db()->exec(\"UPDATE orders SET created_at = '2020-01-01 00:00:00' WHERE code = '{o['code']}'\");", site)
+    assert balance(site) == 5                                                  # hold lapsed: given back
+    webhook(site, 'payment.captured', site.rz.pay(c['provider_order_id']))     # ...but the customer paid anyway
+    assert status(site, o)['payment']['reward'] == {'paise': 500, 'state': 'used'}
+    assert balance(site) == 0 and ledger_ok(site)
+
+
+def test_rewards_endpoint_is_rate_limited(site):
+    codes = [rewards_api(site, action='check', phone=PHONE, proofs=[]).status_code for _ in range(121)]
+    assert codes[:120] == [200] * 120 and codes[120] == 429
+
+
+def test_every_message_exists_in_english_and_malayalam():
+    import re
+    from tests.test_payments import SITE
+    src = (SITE / 'assets' / 'i18n.js').read_text(encoding='utf-8')
+    en = src[src.index('  en: {'):src.index('  ml: {')]
+    ml = src[src.index('  ml: {'):src.index('window.CPI18N_TOOLS_ML')]
+    keys = lambda block: set(re.findall(r'^\s{4}(\w+):', block, re.M)) | set(re.findall(r', (\w+):', block))
+    assert keys(en) == keys(ml) and 'rwClaimUse' in keys(en) and 'rwClaimFloor' in keys(ml)

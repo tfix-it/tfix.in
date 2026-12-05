@@ -239,19 +239,19 @@ def _reward_paise(order: dict) -> int:
     return int(r.get("paise") or 0) if isinstance(r, dict) and r.get("state") in ("held", "used") else 0
 
 
-REWARD_TAG_RE = re.compile(r" · REWARDS −₹[0-9.]+")
+REWARD_TAG_RE = re.compile(r" · REWARDS −₹[0-9.]+( · ₹0 DUE)?")
 
 
-def _reward_tag(paise: int) -> str:
-    return f" · REWARDS −₹{paise / 100:g}"
+def _reward_tag(paise: int, covers_all: bool = False) -> str:
+    return f" · REWARDS −₹{paise / 100:g}" + (" · ₹0 DUE" if covers_all else "")
 
 
-def _set_reward_tag(label: str, paise: int) -> str:
+def _set_reward_tag(label: str, paise: int, covers_all: bool = False) -> str:
     """Put (or replace, or remove) the rewards note inside the [CP-… · name · …] part of a job label."""
     label = REWARD_TAG_RE.sub("", label)
     if paise > 0 and label.startswith("[") and "]" in label:
         i = label.index("]")
-        label = label[:i] + _reward_tag(paise) + label[i:]
+        label = label[:i] + _reward_tag(paise, covers_all) + label[i:]
     return label
 
 
@@ -411,7 +411,8 @@ def apply_reward_claims(client: CloudClient) -> int:
             continue
         c = claims.get(int(r["cloud_order_id"]))
         paise = int(c["reward_paise"]) if c else 0
-        label = _set_reward_tag(job["original_filename"] or "", paise)
+        covers = bool(c and c.get("covers_all") and c.get("mode") == "counter")
+        label = _set_reward_tag(job["original_filename"] or "", paise, covers)
         if label != job["original_filename"]:
             db.update_job(job["id"], original_filename=label)
             changed += 1

@@ -59,7 +59,8 @@ if ($action === 'check') {
     }
     rewards_release_stale($phone);
     $r = rewards_for($phone);
-    send_json(200, ['verified' => true, 'balance' => $r['balance'], 'held' => $r['held'], 'phone' => $r['phone']]);
+    send_json(200, ['verified' => true, 'balance' => $r['balance'], 'held' => $r['held'], 'earned' => $r['earned'],
+                    'redeemed' => $r['redeemed'], 'phone' => $r['phone'], 'ledger' => ledger_for($phone, 10)]);
 }
 
 if ($action === 'apply') {
