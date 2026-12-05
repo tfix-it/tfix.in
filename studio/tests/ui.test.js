@@ -257,3 +257,26 @@ test("merge accepts at most the free tier's 20 files per job and says so", async
   assert.strictEqual(await pageCount(out), 20);
   await ctx.close();
 });
+
+test("header: brand mark is the logo SVG, lines up with the content, and fits on small phones in both languages", async () => {
+  for (const width of [320, 360, 768, 1440]) for (const lang of ["en", "ml"]) {
+    const { ctx, page, errors } = await open({ viewport: { width, height: 800 } });
+    if (lang === "ml") { await page.click("#lang"); await page.waitForFunction(() => document.documentElement.lang === "ml"); }
+    const m = await page.evaluate(() => {
+      const box = s => document.querySelector(s).getBoundingClientRect();
+      const prod = document.querySelector(".brand-product");
+      return { brand: box(".brand").left, content: box("h1").left, langRight: box("#lang").right, contentRight: box("h1").right,
+               svg: !!document.querySelector(".mark svg path"), clipped: prod.scrollWidth > prod.clientWidth,
+               overlap: box(".brand").right > box("#lang").left };
+    });
+    const where = `${width}px ${lang}`;
+    assert.ok(m.svg, where);
+    assert.ok(Math.abs(m.brand - m.content) <= 1, `${where}: logo at ${m.brand}, content at ${m.content}`);
+    assert.ok(Math.abs(m.langRight - m.contentRight) <= 1, `${where}: language button not aligned with the content edge`);
+    assert.ok(!m.clipped, `${where}: product name cut off`);
+    assert.ok(!m.overlap, `${where}: logo runs into the language button`);
+    assert.ok(await noHScroll(page), where);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  }
+});
