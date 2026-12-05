@@ -9,7 +9,7 @@ by the owner (and a lawyer if the business depends on it).
 
 | Component | Version | Licence | Where | Obligations | Status |
 |---|---|---|---|---|---|
-| pdf-lib | 1.17.1 | MIT | `print/assets/vendor/pdf-lib.min.js` | Keep copyright notice (in `vendor/LICENSES.txt`) | Approved |
+| pdf-lib | 1.17.1 | MIT | `print/assets/vendor/pdf-lib.min.js`, `studio/vendor/pdf-lib.min.js` (same file) | Keep copyright notice (in `vendor/LICENSES.txt`) | Approved |
 | Studio engine, page, styles | — | Proprietary (T FIX®) | `studio/` | — | Own code |
 | Inter font | Google Fonts | SIL OFL 1.1 | fonts.googleapis.com | None for use | Approved |
 | Noto Sans Malayalam | Google Fonts | SIL OFL 1.1 | fonts.googleapis.com | None for use | Approved |

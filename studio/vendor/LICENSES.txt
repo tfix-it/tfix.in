@@ -1,0 +1,3 @@
+pdf-lib.min.js - pdf-lib 1.17.1 (unchanged release build), Andrew Dillon, MIT License.
+Same file as print/assets/vendor/pdf-lib.min.js. Kept inside studio/ so the studio deploys as one folder
+and its Content-Security-Policy (script-src 'self') never needs a third-party script host.

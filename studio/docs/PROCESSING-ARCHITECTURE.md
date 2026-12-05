@@ -35,8 +35,9 @@ studio/
   tools/gen_specs.py    TOOL-SPECIFICATIONS.md generator
 ```
 
-The page loads `../assets/tokens.css` (T FIX® brand tokens) and `../assets/vendor/pdf-lib.min.js` from
-print.tfix.in itself, so the studio adds no second copy of either.
+The page loads `../assets/tokens.css` (T FIX® brand tokens, shared with print.tfix.in) and its own
+`vendor/pdf-lib.min.js` (pdf-lib 1.17.1, unchanged), both from print.tfix.in itself. The live site has no
+`/assets/vendor/` folder, so the studio carries pdf-lib rather than depend on a third-party script host.
 
 ## 3. Job lifecycle
 

@@ -4,8 +4,8 @@
  * of its own besides loading those scripts. */
 /* global importScripts, PDFLib, CPEngine */
 "use strict";
-// default = the deployed layout (print.tfix.in/studio/engine/ -> print.tfix.in/assets/vendor/); only same-site paths
-const asked = new URL(self.location.href).searchParams.get("vendor") || "../../assets/vendor/";
+// default = the deployed layout (print.tfix.in/studio/engine/ -> print.tfix.in/studio/vendor/); only same-site paths
+const asked = new URL(self.location.href).searchParams.get("vendor") || "../vendor/";
 const vendor = new URL(asked, self.location.href);
 if (vendor.origin !== self.location.origin) throw new Error("vendor scripts must come from this site");
 importScripts(new URL("pdf-lib.min.js", vendor).href, "core.js", "ranges.js", "pdf-master.js");

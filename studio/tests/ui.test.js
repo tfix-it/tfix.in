@@ -35,7 +35,9 @@ test.before(async () => {
     const u = decodeURIComponent(new URL(req.url, "http://x").pathname);
     let file = null;
     if (u.startsWith("/studio/")) file = path.join(ROOT, "studio", u.slice(8) || "index.html");
-    else if (u.startsWith("/assets/")) file = path.join(ROOT, "print/assets", u.slice(8));
+    // like the live server: print.tfix.in has /assets/tokens.css etc. but no /assets/vendor/ (its pages
+    // fall back to cdnjs), so the studio must bring its own pdf-lib in studio/vendor/
+    else if (u.startsWith("/assets/") && !u.startsWith("/assets/vendor/")) file = path.join(ROOT, "print/assets", u.slice(8));
     if (file && file.endsWith(path.sep)) file += "index.html";
     if (!file || !file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end("nf"); }
     const headers = { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" };

@@ -10,7 +10,7 @@
     get(k, d) { try { const v = localStorage.getItem("cps." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem("cps." + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   };
-  const VENDOR = new URL("../assets/vendor/", location.href).href;
+  const VENDOR = new URL("vendor/", location.href).href;   // studio/vendor/: the studio is self-contained
   const WORKER = new URL("engine/worker.js", location.href);
   WORKER.searchParams.set("vendor", VENDOR);
 

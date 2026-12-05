@@ -5,8 +5,9 @@ existing file, database, or the T Print PC.
 
 ## What goes live
 
-`https://print.tfix.in/studio/` — a static page. It uses files that are already on print.tfix.in:
-`/assets/tokens.css` and `/assets/vendor/pdf-lib.min.js`.
+`https://print.tfix.in/studio/` — a static page. It uses one file that is already on print.tfix.in,
+`/assets/tokens.css` (brand colours), and brings its own copy of pdf-lib 1.17.1 in `studio/vendor/`
+(the live site has no `/assets/vendor/` folder — its own PDF tools load pdf-lib from cdnjs).
 
 Upload into `public_html/print/studio/` (keep the folder structure):
 
@@ -16,6 +17,7 @@ index.html
 app/i18n.js  app/studio.js  app/studio.css
 engine/core.js  engine/ranges.js  engine/pdf-master.js  engine/worker.js
 registry/CAPABILITY-MATRIX.json
+vendor/pdf-lib.min.js  vendor/LICENSES.txt
 ```
 
 Do **not** upload `tests/`, `tools/`, `docs/` or `.gitignore` (the `.htaccess` also blocks them, as a second line).
