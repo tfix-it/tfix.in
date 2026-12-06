@@ -13,11 +13,89 @@ CREATE TABLE IF NOT EXISTS print_dispatches (
 CREATE TABLE IF NOT EXISTS payment_audit (
  id INTEGER PRIMARY KEY, job_id INTEGER NOT NULL, paid INTEGER NOT NULL,
  actor TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS job_events (
+ id INTEGER PRIMARY KEY, job_id INTEGER NOT NULL, event TEXT NOT NULL,
+ actor TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_job_events_job ON job_events(job_id);
 '''
+
+JOB_STATUSES = ('queued', 'printing', 'ready', 'collected')
 
 def initialize():
     with db.get_conn() as conn:
         conn.executescript(SCHEMA)
+
+def set_status(job_id: int, status: str, actor: str = 'staff'):
+    """Staff moved a job to another status: save it and note the time (shown as Ready / Collected times)."""
+    if status not in JOB_STATUSES:
+        raise PrintBlocked('Unknown status.')
+    with db.get_conn() as conn:
+        conn.execute('BEGIN IMMEDIATE')
+        job = conn.execute('SELECT status FROM jobs WHERE id=?', (job_id,)).fetchone()
+        if not job:
+            raise PrintBlocked('Job not found')
+        if job['status'] != status:
+            conn.execute('UPDATE jobs SET status=?, updated_at=? WHERE id=?', (status, db.now(), job_id))
+            conn.execute('INSERT INTO job_events(job_id,event,actor,created_at) VALUES(?,?,?,?)',
+                         (job_id, status, actor, db.now()))
+    return db.get_job(job_id)
+
+
+def _paid_by(actor: str) -> str:
+    if actor.startswith('online:rewards'):
+        return 'rewards'
+    if actor.startswith('online:'):
+        return 'online'
+    return 'staff'
+
+
+def job_times(job_ids) -> dict:
+    """When each job was received, paid, sent to the printer, made ready and collected (UTC, as stored).
+    Built from records T Print already keeps (jobs, payment_audit, print_dispatches) plus job_events."""
+    ids = [int(i) for i in job_ids]
+    if not ids:
+        return {}
+    marks = ','.join('?' * len(ids))
+    out = {}
+    with db.get_conn() as conn:
+        for j in conn.execute(f'SELECT id, created_at, paid FROM jobs WHERE id IN ({marks})', ids):
+            out[j['id']] = {'received': j['created_at'], 'paid_flag': j['paid']}
+        for p in conn.execute(f'SELECT job_id, paid, actor, created_at FROM payment_audit WHERE job_id IN ({marks}) ORDER BY id', ids):
+            t = out.get(p['job_id'])
+            if t is None:
+                continue
+            if p['paid']:
+                t['paid'], t['paid_by'] = p['created_at'], _paid_by(p['actor'])
+            else:
+                t.pop('paid', None); t.pop('paid_by', None)
+        for d in conn.execute(f'SELECT * FROM print_dispatches WHERE job_id IN ({marks})', ids):
+            t = out.get(d['job_id'])
+            if t is not None:
+                t['printed'], t['printer'] = d['created_at'], d['printer']
+                t['printed_by'] = {'auto': 'auto', 'claude_mcp': 'assistant'}.get(d['actor'], 'staff')
+                t['print_state'] = d['state']        # dispatching | submitted | uncertain
+        for e in conn.execute(f'SELECT job_id, event, created_at FROM job_events WHERE job_id IN ({marks}) ORDER BY id', ids):
+            t = out.get(e['job_id'])
+            if t is not None and e['event'] in ('ready', 'collected'):
+                t[e['event']] = e['created_at']
+        try:   # online orders: when the customer sent it on print.tfix.in
+            for o in conn.execute(f'''SELECT i.job_id, o.ordered_at FROM cloud_imports i
+                                       JOIN cloud_orders o ON o.cloud_order_id = i.cloud_order_id
+                                       WHERE i.job_id IN ({marks})''', ids):
+                if o['ordered_at'] and o['job_id'] in out:
+                    out[o['job_id']]['ordered_online'] = o['ordered_at']
+        except Exception:
+            pass   # online orders not set up on this PC
+    for t in out.values():
+        if not t.pop('paid_flag'):
+            t.pop('paid', None); t.pop('paid_by', None)
+    return out
+
+
+def with_times(jobs: list) -> list:
+    times = job_times([j['id'] for j in jobs])
+    return [{**j, 'times': times.get(j['id'], {})} for j in jobs]
+
 
 def confirm_payment(job_id: int, paid: bool):
     with db.get_conn() as conn:

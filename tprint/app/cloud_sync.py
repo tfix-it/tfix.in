@@ -145,6 +145,10 @@ class CloudClient:
 def initialize():
     with db.get_conn() as conn:
         conn.executescript(SCHEMA)
+        try:   # when the customer sent the order on the website (shown in the admin job times)
+            conn.execute("ALTER TABLE cloud_orders ADD COLUMN ordered_at TEXT")
+        except Exception:
+            pass   # column already there
 
 
 def is_configured() -> bool:
@@ -270,6 +274,12 @@ def _apply_online_payment(order: dict, job_id) -> None:
     maybe_auto_print(job)
 
 
+def _ordered_at(order: dict):
+    """The website's order time ('2026-12-06T14:03:10Z') stored like T Print's own times (UTC, no zone)."""
+    t = str(order.get("created_at") or "")
+    return t[:19] if len(t) >= 19 and t[4] == "-" and t[10] == "T" else None
+
+
 def import_order(client: CloudClient, order: dict) -> list:
     """Import one online order. Returns the new local jobs. Safe to call again
     for the same order: files already imported are not imported twice."""
@@ -277,8 +287,8 @@ def import_order(client: CloudClient, order: dict) -> list:
     results = []
     with db.get_conn() as conn:
         conn.execute(
-            "INSERT OR IGNORE INTO cloud_orders (cloud_order_id, order_code, created_at) VALUES (?, ?, ?)",
-            (order["order_id"], order["code"], db.now()),
+            "INSERT OR IGNORE INTO cloud_orders (cloud_order_id, order_code, created_at, ordered_at) VALUES (?, ?, ?, ?)",
+            (order["order_id"], order["code"], db.now(), _ordered_at(order)),
         )
     for f in order["files"]:
         fid = int(f["file_id"])

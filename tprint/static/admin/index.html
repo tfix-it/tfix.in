@@ -14,7 +14,8 @@
   header{ background:var(--ink); color:#fff; padding:16px 24px; display:flex; justify-content:space-between; align-items:center; }
   header h1{ font-size:16px; margin:0; font-weight:600; }
   header button{ background:transparent; border:1px solid #555; color:#fff; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:13px; }
-  main{ max-width:1100px; margin:0 auto; padding:24px; display:grid; gap:24px; grid-template-columns: 2fr 1fr; align-items:start; }
+  main{ max-width:1480px; margin:0 auto; padding:24px; display:grid; gap:24px; grid-template-columns: minmax(0, 3fr) minmax(300px, 1fr); align-items:start; }
+  #jobsBody td:nth-child(3){ min-width:150px; }
   @media (max-width:800px){ main{ grid-template-columns: 1fr; } }
   section.panel{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:18px; }
   section.panel h2{ font-size:14px; margin:0 0 14px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em; }
@@ -27,6 +28,10 @@
   .pill-ready{ background:#DCF0E1; color:var(--ok); }
   .pill-collected{ background:#E7E7E2; color:var(--ink-soft); }
   .pill-auto{ background:#E4DEF7; color:#5B3FA6; margin-left:6px; }
+  .times{ list-style:none; margin:0; padding:0; font-size:11.5px; line-height:1.45; white-space:nowrap; }
+  .times b{ display:inline-block; min-width:58px; font-weight:600; color:var(--ink-soft, #555); }
+  .times .warn{ color:#9B1C1C; }
+  .times .took{ color:#888; }
   .pill-online{ background:#1a1a1d; color:#F3D97D; border:1px solid #D4AF37; margin-bottom:3px; }
   .row-actions{ display:flex; gap:6px; flex-wrap:wrap; }
   .row-actions select, .row-actions button{
@@ -124,7 +129,7 @@
       <p class="filter-summary hidden" id="filterSummary"></p>
       <table>
         <thead>
-          <tr><th>Job code</th><th>File</th><th>Options</th><th>Cost</th><th>Status</th><th>Paid</th><th>Actions</th></tr>
+          <tr><th>Job code</th><th>File</th><th>Options</th><th>Cost</th><th>Status</th><th>Paid</th><th>Times</th><th>Actions</th></tr>
         </thead>
         <tbody id="jobsBody"></tbody>
       </table>
@@ -352,8 +357,8 @@ function applyFilters() {
       if (!matchesSearch) return false;
     }
     if (date) {
-      const jobDate = (job.created_at || '').slice(0, 10); // job dates are stored in UTC
-      if (jobDate !== date) return false;
+      const received = parseUtc(job.created_at);   // stored in UTC; the shop works in Indian time
+      if (!received || istDay(received) !== date) return false;
     }
     return true;
   });
@@ -428,6 +433,7 @@ function renderJobRow(job) {
     <td>₹${Number(job.cost).toFixed(2)}</td>
     <td><span class="pill pill-${job.status}">${job.status}</span>${job.auto_printed ? '<span class="pill pill-auto">Auto</span>' : ''}</td>
     <td>${job.paid ? '✅' : '—'}</td>
+    <td>${timesCell(job)}</td>
     <td>
       <div class="row-actions">
         <select class="printerSelect" data-job="${job.id}">${printerOptions || '<option>No printers</option>'}</select>
@@ -438,6 +444,48 @@ function renderJobRow(job) {
         ${job.paid ? '' : `<button class="paid paidBtn" data-job="${job.id}">Mark paid</button>`}
       </div>
     </td>`;
+}
+
+// ---------- job times (stored in UTC; shown in Indian time) ----------
+const IST = 'Asia/Kolkata';
+function parseUtc(s) {
+  if (!s) return null;
+  const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : s + 'Z');
+  return isNaN(d) ? null : d;
+}
+function istDay(d) { return d.toLocaleDateString('en-CA', { timeZone: IST }); }   // YYYY-MM-DD
+function fmtTime(d) {
+  const time = d.toLocaleTimeString('en-IN', { timeZone: IST, hour: 'numeric', minute: '2-digit' });
+  if (istDay(d) === istDay(new Date())) return time;
+  return d.toLocaleDateString('en-IN', { timeZone: IST, day: 'numeric', month: 'short' }) + ', ' + time;
+}
+function took(from, to) {
+  if (!from || !to) return '';
+  const m = Math.round((to - from) / 60000);
+  if (m < 1) return '';
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`.trim();
+}
+function timesCell(job) {
+  const t = job.times || {};
+  const rec = parseUtc(t.received || job.created_at);
+  const rows = [];
+  const add = (label, d, extra, cls) => { if (d) rows.push(`<li${cls ? ` class="${cls}"` : ''}><b>${label}</b>${esc(fmtTime(d))}${extra ? ` <span class="took">${extra}</span>` : ''}</li>`); };
+  const online = parseUtc(t.ordered_online);
+  if (online && rec && Math.abs(rec - online) >= 60000) add('Ordered', online, 'online');
+  add('Received', rec);
+  const paid = parseUtc(t.paid);
+  add('Paid', paid, esc({ online: 'online', rewards: 'rewards', staff: 'counter' }[t.paid_by] || ''));
+  const printed = parseUtc(t.printed);
+  if (printed) {
+    const who = t.printed_by === 'auto' ? 'auto' : t.printed_by === 'assistant' ? 'assistant' : '';
+    const state = t.print_state === 'uncertain' ? 'check printer' : t.print_state === 'dispatching' ? 'sending…' : '';
+    add('Printed', printed, [who, state].filter(Boolean).join(' · '), state === 'check printer' ? 'warn' : '');
+  }
+  add('Ready', parseUtc(t.ready));
+  const coll = parseUtc(t.collected);
+  add('Collected', coll, took(online || rec, coll) ? 'total ' + took(online || rec, coll) : '');
+  if (printed && t.printer) rows.push(`<li class="took" title="${esc(t.printer)}">on ${esc(truncate(t.printer, 22))}</li>`);
+  return `<ul class="times">${rows.join('')}</ul>`;
 }
 
 function truncate(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }

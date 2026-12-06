@@ -78,12 +78,15 @@ async def admin_change_password(
 
 @router.get("/api/admin/jobs", dependencies=[Depends(require_admin)])
 async def admin_list_jobs(status: Optional[str] = None):
-    return db.list_jobs(status)
+    return print_service.with_times(db.list_jobs(status))
 
 
 @router.post("/api/admin/jobs/{job_id}/status", dependencies=[Depends(require_admin)])
 async def admin_update_status(job_id: int, status: str = Form(...)):
-    job = db.update_job(job_id, status=status)
+    try:
+        job = print_service.set_status(job_id, status)
+    except print_service.PrintBlocked as exc:
+        raise HTTPException(status_code=400 if 'Unknown' in str(exc) else 404, detail=str(exc))
     await hub.broadcast_job(job)
     return job
 

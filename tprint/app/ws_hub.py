@@ -47,9 +47,16 @@ class Hub:
 
     async def broadcast_job(self, job: dict):
         dead = []
+        admin_job = job
+        if self.admin_sockets:
+            try:   # the dashboard shows received / paid / printed / ready / collected times
+                from .print_service import with_times
+                admin_job = with_times([job])[0]
+            except Exception:
+                admin_job = job
         for ws in self.admin_sockets:
             try:
-                await ws.send_json({"type": "job_update", "job": job})
+                await ws.send_json({"type": "job_update", "job": admin_job})
             except Exception:
                 dead.append(ws)
         for ws in dead:
