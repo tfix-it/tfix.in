@@ -538,7 +538,7 @@
   // printed sheet is read sideways, so it is shown that way here: landscape, pages upright, page 1 top-left.
   // 1 per sheet: the page is fitted to the paper in the chosen orientation (SumatraPDF "fit").
   const PAPER_PT = { A4: [595.28, 841.89], A3: [841.89, 1190.55] };
-  const NUP_GRID = { 2: [1, 2], 4: [2, 2], 6: [2, 3], 9: [3, 3], 16: [4, 4] };
+  const NUP_GRID = { 2: [1, 2], 4: [2, 2], 6: [2, 3], 8: [2, 4], 9: [3, 3], 12: [3, 4], 16: [4, 4] };
   const NUP_MARGIN = 14, NUP_GAP = 6, FIT_MARGIN = 12;
   const PP_FIRST = 8;          // sides drawn at once per file; the rest on "Show all"
 
@@ -777,7 +777,7 @@
     orientSel.addEventListener("change", () => { f.orientation = orientSel.value; f.own.orientation = true; renderFiles(); });
 
     const ppsSel = el("select", { class: "select-compact", "aria-label": t("optPps") },
-      ...[1, 2, 4, 6].map(n => el("option", { value: String(n), selected: f.pages_per_sheet === n, text: n === 1 ? "1/sh" : n + "/sh" }))
+      ...[1, 2, 4, 6, 8, 12, 16].map(n => el("option", { value: String(n), selected: f.pages_per_sheet === n, text: n === 1 ? "1/sh" : n + "/sh" }))
     );
     ppsSel.addEventListener("change", () => { f.pages_per_sheet = Number(ppsSel.value); f.own.pages_per_sheet = true; renderFiles(); });
 

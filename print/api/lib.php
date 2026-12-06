@@ -19,7 +19,7 @@ const MAX_FILES_PER_ORDER = 10;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_ORDER_BYTES = 60 * 1024 * 1024;
 const ORDERS_PER_IP_PER_HOUR = 6;
-const ALLOWED_PPS = [1, 2, 4, 6, 9, 16];
+const ALLOWED_PPS = [1, 2, 4, 6, 8, 9, 12, 16];
 const ORDER_STATUSES = ['pending', 'received', 'paid', 'printing', 'ready', 'collected', 'cancelled'];
 const JOB_STATUSES = ['queued', 'printing', 'ready', 'collected', 'failed'];
 // CLUTCH Rewards: every ₹100 of collected (paid) online prints earns ₹5, per mobile number.

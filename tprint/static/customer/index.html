@@ -530,7 +530,9 @@
         <option value="2">2</option>
         <option value="4">4</option>
         <option value="6">6</option>
+        <option value="8">8</option>
         <option value="9">9</option>
+        <option value="12">12</option>
         <option value="16">16</option>
       </select>
     </div>
@@ -673,7 +675,7 @@ function escapeHtml(str) {
 }
 
 // n-up layouts: pages_per_sheet -> [cols, rows]
-const NUP_LAYOUT = { 1: [1, 1], 2: [2, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3], 16: [4, 4] };
+const NUP_LAYOUT = { 1: [1, 1], 2: [2, 1], 4: [2, 2], 6: [3, 2], 8: [4, 2], 9: [3, 3], 12: [3, 4], 16: [4, 4] };
 
 // ---------- upload ----------
 el('dropzone').addEventListener('click', () => el('fileInput').click());

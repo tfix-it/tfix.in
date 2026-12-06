@@ -39,7 +39,7 @@ def labels_in_reading_order(page, turned):
     return [n for _, _, n in sorted(spots)]
 
 
-@pytest.mark.parametrize("pps", [2, 4, 6, 9, 16])
+@pytest.mark.parametrize("pps", [2, 4, 6, 8, 9, 12, 16])
 def test_layout_order_and_size(tmp_path, pps):
     src = make_pdf(tmp_path / "in.pdf", 20)
     info = nup.make_nup(src, str(tmp_path / "out.pdf"), pps, "A4")
@@ -53,8 +53,8 @@ def test_layout_order_and_size(tmp_path, pps):
             seen += got
             assert not page.get_images()            # vectors placed, nothing rasterised
         assert seen == list(range(1, 21))
-    # portrait pages: 2 and 6 per sheet read best turned (like a landscape sheet), 4/9/16 upright
-    assert info["turned"] == (pps in (2, 6))
+    # portrait pages: 2, 6 and 8 per sheet read best turned (like a landscape sheet), 4/9/12/16 upright
+    assert info["turned"] == (pps in (2, 6, 8))
 
 
 def test_range_is_applied_before_layout(tmp_path):
@@ -147,3 +147,22 @@ def test_layout_failure_prints_nothing_and_releases_job(shop):
     make_pdf(tmp / 'bad.pdf', 4)                             # staff fix the file: it can print now
     service.submit(i, 'Test')
     assert printing.print_pdf.call_count == 1
+
+
+def test_every_allowed_choice_has_a_layout_and_matches_the_website():
+    """The counter, the website feed and print.tfix.in all offer the same choices, and each one can be laid out."""
+    import re
+    from pathlib import Path
+    from app import cloud_sync, routes_customer
+    allowed = {1} | set(nup.GRID)
+    assert cloud_sync.ALLOWED_PAGES_PER_SHEET == routes_customer.ALLOWED_PAGES_PER_SHEET == allowed
+    site = Path(__file__).resolve().parents[2] / 'print'
+    php = re.search(r'const ALLOWED_PPS = \[([\d, ]+)\];', (site / 'api' / 'lib.php').read_text()).group(1)
+    assert {int(n) for n in php.split(',')} == allowed
+    js = (site / 'assets' / 'app.js').read_text()
+    grid = re.search(r'const NUP_GRID = \{([^}]*)\};', js).group(1)
+    assert {int(k): (int(c), int(r)) for k, c, r in re.findall(r'(\d+): \[(\d+), (\d+)\]', grid)} == nup.GRID
+    menu = re.search(r'\.\.\.\[([\d, ]+)\]\.map\(n => el\("option"', js).group(1)
+    assert {int(n) for n in menu.split(',')} <= allowed
+    bulk = re.search(r'<select id="bulk-pps"[^>]*>(.*?)</select>', (site / 'index.html').read_text(), re.S).group(1)
+    assert {int(n) for n in re.findall(r'value="(\d+)"', bulk)} == {int(n) for n in menu.split(',')}

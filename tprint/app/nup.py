@@ -3,15 +3,16 @@ Pages per sheet (N-up) for printing.
 
 SumatraPDF's -print-settings has no pages-per-sheet option, so a job with
 pages_per_sheet > 1 is laid out here first: a new PDF whose sheets are the
-paper size of the job (A4/A3, portrait) with 2, 4, 6, 9 or 16 of the
+paper size of the job (A4/A3, portrait) with 2, 4, 6, 8, 9, 12 or 16 of the
 customer's pages on each, in reading order. That file is then printed as an
 ordinary 1-per-sheet job, so what comes out of the printer matches what the
 customer chose and paid for (pricing already charges ceil(pages / pps)).
 
 Layout (portrait sheet, columns x rows):
-    2 -> 1 x 2      4 -> 2 x 2      6 -> 2 x 3      9 -> 3 x 3      16 -> 4 x 4
+    2 -> 1 x 2      4 -> 2 x 2      6 -> 2 x 3      8 -> 2 x 4
+    9 -> 3 x 3      12 -> 3 x 4     16 -> 4 x 4
 When the pages fit their cells better turned a quarter turn (portrait pages
-on 2 or 6 per sheet), every page is turned 90 degrees clockwise and the
+on 2, 6 or 8 per sheet), every page is turned 90 degrees clockwise and the
 order follows the sheet as it is read after turning it anticlockwise (like
 a landscape sheet): page 1 top-left in that view. Long/short-edge duplex
 must then be swapped so the back still reads the right way up; the caller
@@ -26,7 +27,7 @@ import fitz  # PyMuPDF
 
 # PDF points (1/72 inch), portrait.
 PAPER = {"A4": (595.28, 841.89), "A3": (841.89, 1190.55)}
-GRID = {2: (1, 2), 4: (2, 2), 6: (2, 3), 9: (3, 3), 16: (4, 4)}  # columns, rows on the portrait sheet
+GRID = {2: (1, 2), 4: (2, 2), 6: (2, 3), 8: (2, 4), 9: (3, 3), 12: (3, 4), 16: (4, 4)}  # columns, rows on the portrait sheet
 MARGIN = 14.0   # ~5 mm: keeps content off the printer's unprintable edge
 GAP = 6.0       # ~2 mm between pages
 

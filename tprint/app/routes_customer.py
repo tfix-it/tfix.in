@@ -18,7 +18,7 @@ from .ws_hub import hub, public_job
 
 router = APIRouter()
 
-ALLOWED_PAGES_PER_SHEET = {1, 2, 4, 6, 9, 16}
+ALLOWED_PAGES_PER_SHEET = {1, 2, 4, 6, 8, 9, 12, 16}
 MAX_COPIES = 500
 
 def _upload_path(name: str):

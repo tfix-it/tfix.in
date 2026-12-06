@@ -34,7 +34,7 @@ from typing import Optional
 from . import config, convert, db, pricing
 
 MAX_DOWNLOAD_BYTES = 64 * 1024 * 1024
-ALLOWED_PAGES_PER_SHEET = {1, 2, 4, 6, 9, 16}
+ALLOWED_PAGES_PER_SHEET = {1, 2, 4, 6, 8, 9, 12, 16}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cloud_orders (
