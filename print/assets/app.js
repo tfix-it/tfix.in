@@ -777,7 +777,7 @@
     orientSel.addEventListener("change", () => { f.orientation = orientSel.value; f.own.orientation = true; renderFiles(); });
 
     const ppsSel = el("select", { class: "select-compact", "aria-label": t("optPps"), title: t("optPps") },
-      ...[1, 2, 4, 6, 8, 12, 16].map(n => el("option", { value: String(n), selected: f.pages_per_sheet === n, text: n === 1 ? t("ppsOpt1") : t("ppsOptN", { n }) }))
+      ...[1, 2, 4, 6, 8, 9, 12, 16].map(n => el("option", { value: String(n), selected: f.pages_per_sheet === n, text: n === 1 ? t("ppsOpt1") : t("ppsOptN", { n }) }))
     );
     ppsSel.addEventListener("change", () => { f.pages_per_sheet = Number(ppsSel.value); f.own.pages_per_sheet = true; renderFiles(); });
 
