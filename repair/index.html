@@ -33,9 +33,11 @@
     .chip { min-height: 40px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #d8dce3; border-radius: .6rem; padding: .45rem .75rem; font-size: 13px; cursor: pointer; }
     .chip:hover { border-color: rgba(77,141,255,.55); }
     .chip[aria-pressed="true"] { border-color: #D8B04E; background: rgba(216,176,78,.15); color: #F0D58A; font-weight: 600; }
-    .test-btn { min-height: 44px; min-width: 64px; border-radius: .6rem; border: 1px solid rgba(77,141,255,.5); background: rgba(77,141,255,.12); padding: 0 14px; font-size: 13px; font-weight: 700; color: #F6F7F9; cursor: pointer; }
+    .test-btn { flex: none; white-space: nowrap; min-height: 44px; min-width: 64px; border-radius: .6rem; border: 1px solid rgba(77,141,255,.5); background: rgba(77,141,255,.12); padding: 0 14px; font-size: 13px; font-weight: 700; color: #F6F7F9; cursor: pointer; }
     .test-btn:hover:not(:disabled) { background: rgba(77,141,255,.22); }
     .test-btn:disabled { opacity: .4; cursor: not-allowed; }
+    /* Malayalam on tablets / phone landscape (640–1023px): nav + language + CTA squeezed "by T FIX® CUSAT"; the nav already has Book repair */
+    @media (max-width: 1023px) { html[lang=ml] .hdr-cta { display: none !important; } }
     .t-pass { color: #6ee7b7; } .t-fail { color: #fca5a5; } .t-skip { color: #a1a1aa; }
     details.devinfo > summary { cursor: pointer; list-style: none; min-height: 40px; display: flex; align-items: center; gap: 6px; }
     details.devinfo > summary::-webkit-details-marker { display: none; }
@@ -82,7 +84,7 @@
       </nav>
       <div class="flex shrink-0 items-center gap-2">
         <button id="lang-btn" type="button" class="lang-btn" aria-label="Switch language to Malayalam">മലയാളം</button>
-        <a href="#book" class="gold-btn hidden rounded-lg px-4 text-sm font-bold sm:inline-flex" data-i18n="ctaBook">Book repair</a>
+        <a href="#book" class="hdr-cta gold-btn hidden rounded-lg px-4 text-sm font-bold sm:inline-flex" data-i18n="ctaBook">Book repair</a>
       </div>
     </div>
   </header>
