@@ -51,6 +51,8 @@ h1, h2 { text-wrap: balance; }
 .brand-gold, .gold-text { background: var(--gold-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--gold); }
 .brand-ai { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(var(--blue-rgb), .45); background: rgba(var(--blue-rgb), .12); font-size: max(12px, .62em); font-weight: 800; letter-spacing: .08em; color: var(--blue-soft); vertical-align: .15em; line-height: 1.3; -webkit-text-fill-color: var(--blue-soft); }
 .brand-parent { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); white-space: nowrap; }
+/* 320–360px phones: the subtitle ran 8px past the brand block; tighter tracking fits it */
+@media (max-width: 360px) { .brand-parent { letter-spacing: .03em; } }
 .nav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 8px; font-size: 14px; color: var(--text-2); text-decoration: none; }
 .nav-link:hover { color: var(--text); background: rgba(255,255,255,.04); }
 .lang-btn { min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid #3A414D; background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; }

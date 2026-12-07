@@ -347,7 +347,9 @@ a { color: inherit; text-decoration: none; }
 }
 .lang-btn:hover { border-color: var(--blue-primary); color: var(--blue-soft); }
 
-@media (max-width: 420px) {
+/* 421–520px: the header CTA pushed the ☰ menu button off-screen (e.g. 430px iPhone Pro Max).
+   The same "Upload documents" action is the first thing in the page body, so hide it here. */
+@media (max-width: 520px) {
   .header-cta-desktop { display: none; }
 }
 @media (max-width: 374px) {
@@ -1207,6 +1209,8 @@ input[type="date"].input-field {
 .stepper-item { padding: 8px 10px; gap: 6px; align-items: center; }
 .stepper-title { font-size: 13px; margin: 0; }
 @media (max-width: 480px) { .stepper-item { flex-direction: column; align-items: flex-start; padding: 8px; } .stepper-title { font-size: 12px; } }
+/* Malayalam step names are longer than a quarter of a 320–374px screen: use 2 × 2 there */
+@media (max-width: 374px) { :lang(ml) .stepper-rail { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 details.bulk-box > summary { cursor: pointer; list-style: none; }
 details.bulk-box > summary::-webkit-details-marker { display: none; }
 details.bulk-box > summary::after { content: "▾"; margin-left: auto; color: var(--gold-primary); font-size: 14px; transition: transform .15s; }
