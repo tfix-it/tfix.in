@@ -1,3 +1,31 @@
-10 tests passed (Linux, Python 3.12, mocked Windows printer).
-MCP SDK 1.26.0 initialization, discovery and tool calls exercised via ASGI HTTP client.
-Python compilation passed. Live Claude and physical Windows printer testing remain pending.
+T FIX® CUSAT - T Print + print.tfix.in: automatic test results
+
+Last run: 2026-12-29, commit 0ad2171 (branch main)
+Result:   117 of 117 tests passed
+
+  test_cloud_sync.py        28  website <-> T Print end to end (orders, sync, rewards, repairs,
+                                group orders, ready alerts, green counter, backup, config errors)
+  test_customer_api.py      19  in-shop upload page (page count, page ranges, safe file names, privacy)
+  test_nup.py               15  pages per sheet 2/4/6/8/9/12/16, same layouts as the website preview
+  test_payments.py          14  online payment (Razorpay, simulated - no real money)
+  test_rewards_claim.py     13  CLUTCH Rewards claimed before paying (English + Malayalam messages)
+  test_windows_scripts.py   12  shop PC setup / 1-click update scripts
+  test_safety.py            10  no unpaid printing, no double printing, Claude (MCP) connection
+  test_job_times.py          6  admin Times column (received, paid, printed, ready, collected)
+
+How it was run
+  Linux, Python 3.12, PHP 8.3 (the website tests run the real print.tfix.in PHP code on a test copy).
+  FastAPI 0.115.0, PyMuPDF 1.24.10, plus the cryptography package.
+  Windows printers are simulated; no paper is printed by these tests.
+  115 tests run in the normal T Print environment. The 2 Claude (MCP) connection tests run in the
+  separate MCP environment (requirements-mcp.txt), as on the shop PC: the mcp package needs a newer
+  Starlette than T Print's FastAPI supports, so the two must not share one environment.
+
+Run them yourself
+  cd tprint
+  pip install -r requirements.txt pytest httpx cryptography
+  python -m pytest tests
+
+Not covered by these tests
+  Real printing on the shop's Windows printers - check with counter test prints
+  (for example a 4-page file at 2 per sheet double-sided, and a 16-page file at 8 per sheet).
